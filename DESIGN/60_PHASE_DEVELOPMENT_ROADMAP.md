@@ -10,7 +10,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 15. Add cross-ledger case references, a read-only case index, and explicit citation/booking linking.
 16. Add MDT case-level grouping, searchable case IDs, and cross-ledger case summaries.
 17. Add save-slot/profile metadata, profile-scoped ledgers, legacy-save migration, and a non-destructive new-game flow.
-18. Add save diagnostics and user-facing recovery messaging.
+18. Add save diagnostics, unsupported-version backups, and user-facing recovery messaging.
 19. Add bounded retention, export-safe fictional record snapshots, and storage limits.
 20. Audit all gameplay records for restart consistency and duplicate identifiers.
 
@@ -96,3 +96,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Invalid profile catalogs are preserved as timestamped copies before a replacement default catalog is written. No profile deletion or save wiping is provided.
 - `SaveProfileManager` is registered on the runtime world root. The profile creation/selection APIs are available for a future front-end menu; no visible save-slot menu was built in this phase.
 - Static source checks only. Unity compilation, profile switching, legacy migration, JSON round-trip, scene reload, and device tests remain outstanding.
+
+
+## Phase 18 — save diagnostics and recovery messaging (2026-11-28)
+
+- Added session-only `LocalSaveDiagnostics` counters for successful loads, missing ledgers, successful writes, legacy migrations, and failed operations. The settings summary exposes the active profile ID and a concise health state without showing filesystem paths.
+- `LocalJsonSave` records load/write/migration outcomes. Parse-corrupt saves and unsupported schema versions are preserved as timestamped backup copies before a later save can replace the active file. Migration failures and save failures surface a generic recovery warning.
+- Added a compact save-health line to the gameplay Settings panel. If any operation failed, the status explicitly tells the player to keep app data rather than clearing it.
+- Diagnostics are session-only and do not claim a backup succeeded if the copy itself failed. They do not repair data or sync saves to cloud storage.
+- Static source checks only. Unity compilation, settings rendering, actual save-failure simulation, backup restore, and device tests remain outstanding.
