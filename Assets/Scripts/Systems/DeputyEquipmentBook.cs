@@ -139,6 +139,7 @@ namespace SheriffAmericanLife
                 LocalJsonSave.PreserveUnsupportedVersion(SaveFileName);
                 Debug.LogWarning("Deputy equipment save has an unsupported format; starting with the default loadout.");
                 CreateDefaultProfile();
+                Save();
                 return;
             }
 
