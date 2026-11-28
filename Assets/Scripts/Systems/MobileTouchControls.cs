@@ -78,7 +78,7 @@ namespace SheriffAmericanLife
         }
 
         public void SetHomeStorageContext(bool visible, string inventorySummary, string storageSummary,
-            string statusMessage, string[] itemCaptions)
+            string needsSummary, string statusMessage, string[] itemCaptions)
         {
             if (homeStoragePanel == null) return;
             homeStoragePanel.SetActive(visible);
@@ -398,12 +398,14 @@ namespace SheriffAmericanLife
             CreateHomeStorageLabel("HOME STORAGE", new Vector2(.05f,.84f), new Vector2(.95f,.97f), 23f, null);
             CreateHomeStorageLabel("POCKET INVENTORY / HOME STORAGE", new Vector2(.06f,.65f), new Vector2(.94f,.82f), 16f, out homeStorageDetails);
 
-            CreateHomeStorageButton("home_storage_water", "WATER", "water", new Vector2(.05f,.45f), new Vector2(.48f,.62f));
-            CreateHomeStorageButton("home_storage_snack", "SNACK", "snack", new Vector2(.52f,.45f), new Vector2(.95f,.62f));
-            CreateHomeStorageButton("home_storage_first_aid", "FIRST AID", "first_aid", new Vector2(.05f,.25f), new Vector2(.48f,.42f));
-            CreateHomeStorageButton("home_storage_batteries", "BATTERIES", "batteries", new Vector2(.52f,.25f), new Vector2(.95f,.42f));
-            CreateHomeStorageButton("home_storage_close", "CLOSE", null, new Vector2(.05f,.05f), new Vector2(.46f,.18f));
-            CreateHomeStorageButton("home_exit", "EXIT HOME", null, new Vector2(.54f,.05f), new Vector2(.95f,.18f));
+            CreateHomeStorageButton("home_storage_water", "WATER", "water", new Vector2(.05f,.49f), new Vector2(.48f,.63f));
+            CreateHomeStorageButton("home_storage_snack", "SNACK", "snack", new Vector2(.52f,.49f), new Vector2(.95f,.63f));
+            CreateHomeStorageButton("home_storage_first_aid", "FIRST AID", "first_aid", new Vector2(.05f,.33f), new Vector2(.48f,.47f));
+            CreateHomeStorageButton("home_storage_batteries", "BATTERIES", "batteries", new Vector2(.52f,.33f), new Vector2(.95f,.47f));
+            CreateHomeStorageButton("home_use_water", "USE WATER", null, new Vector2(.05f,.17f), new Vector2(.48f,.29f));
+            CreateHomeStorageButton("home_use_snack", "USE SNACK", null, new Vector2(.52f,.17f), new Vector2(.95f,.29f));
+            CreateHomeStorageButton("home_storage_close", "CLOSE", null, new Vector2(.05f,.03f), new Vector2(.46f,.14f));
+            CreateHomeStorageButton("home_exit", "EXIT HOME", null, new Vector2(.54f,.03f), new Vector2(.95f,.14f));
             homeStoragePanel.SetActive(false);
         }
 
