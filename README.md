@@ -505,3 +505,13 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Player-owned vehicle records now track fuel, condition, and odometer. Added save-safe usage, refuel, and repair APIs with bounded inputs and 0–100 percentage limits.
 - MDT displays the values and save audit checks their ranges. These values are not yet connected to driving, fuel consumption, damage, or repair-shop gameplay.
 - Static checks only; Unity compilation, persistence, and device tests remain unverified.
+
+
+## Phase 42 — Ocala Auto Service (2026-11-28)
+
+- Added `VehicleServicePoint` and an Auto Service greybox marker separated from the Quick Stop interaction radius.
+- Added mobile service controls. Service access is restricted to the service-point radius, on-foot play, and off-duty state with no active shift.
+- Refuel adds 20 percentage points for 10 County Credits; repair adds 20 condition points for 25 County Credits. Full values are rejected, values remain capped at 100, and only the registered player-owned starter sedan is eligible.
+- Added save-safe `TrySpendCredits` and `RefundCredits` wallet operations. If the vehicle record update fails after debit, the controller attempts a refund and reports if that refund also fails. Wallet and vehicle records are separate local files, so this is compensating rollback rather than a truly atomic cross-file transaction.
+- The starter sedan is still a registry placeholder: no physical civilian vehicle spawn, garage retrieval, or driving integration exists. The service marker does not imply a functional mechanic NPC, workshop interior, tow service, or production vehicle simulation.
+- Static source checks only; no Unity compilation, Play Mode, wallet/vehicle failure injection, UI layout, or iPhone/iPad test has been performed.
