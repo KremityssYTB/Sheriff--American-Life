@@ -10,6 +10,7 @@ namespace SheriffAmericanLife
         Acknowledged,
         EnRoute,
         OnScene,
+        Cleared,
         Cancelled
     }
 
@@ -124,6 +125,15 @@ namespace SheriffAmericanLife
             return true;
         }
 
+        public bool MarkCleared(string requestId)
+        {
+            BackupRequestRecord request = Find(requestId);
+            if (!IsOnDuty() || request == null || request.status != BackupRequestStatus.OnScene) return false;
+            request.status = BackupRequestStatus.Cleared;
+            Update(request, "Backup unit cleared: " + request.respondingUnit);
+            return true;
+        }
+
         public bool Cancel(string requestId, string reason)
         {
             BackupRequestRecord request = Find(requestId);
@@ -145,7 +155,8 @@ namespace SheriffAmericanLife
                 string.Equals(item.requestingUnit, unitCallsign, StringComparison.OrdinalIgnoreCase) &&
                 (item.status == BackupRequestStatus.Requested ||
                  item.status == BackupRequestStatus.Acknowledged ||
-                 item.status == BackupRequestStatus.EnRoute));
+                 item.status == BackupRequestStatus.EnRoute ||
+                 item.status == BackupRequestStatus.OnScene));
         }
 
         public BackupRequestRecord Find(string requestId)
