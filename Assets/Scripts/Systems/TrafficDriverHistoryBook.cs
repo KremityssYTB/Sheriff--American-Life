@@ -43,7 +43,6 @@ namespace SheriffAmericanLife
         private const string SaveFileName = "traffic-driver-history.json";
 
         private readonly List<DriverHistoryRecord> records = new List<DriverHistoryRecord>();
-        private string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
 
         public IReadOnlyList<DriverHistoryRecord> Records => records;
         public event Action HistoryChanged;
