@@ -17,6 +17,9 @@ namespace SheriffAmericanLife
         private GameObject storePanel;
         private TextMeshProUGUI storePanelTitle;
         private TextMeshProUGUI storePanelDetails;
+        private GameObject homeStoragePanel;
+        private TextMeshProUGUI homeStorageDetails;
+        private readonly Dictionary<string, TextMeshProUGUI> homeStorageLabels = new Dictionary<string, TextMeshProUGUI>();
         private readonly Dictionary<string, Button> contextButtons = new Dictionary<string, Button>();
         private GameObject civilianPanel;
         private TextMeshProUGUI civilianHeader;
@@ -70,6 +73,25 @@ namespace SheriffAmericanLife
         {
             if (actionButtons.TryGetValue("rest", out GameObject restButton))
                 restButton.SetActive(available);
+        }
+
+        public void SetHomeStorageContext(bool visible, string inventorySummary, string storageSummary,
+            string statusMessage, string[] itemCaptions)
+        {
+            if (homeStoragePanel == null) return;
+            homeStoragePanel.SetActive(visible);
+            if (!visible) return;
+            if (homeStorageDetails != null)
+                homeStorageDetails.text = "POCKET INVENTORY: " + (inventorySummary ?? "Empty") +
+                    "\nHOME STORAGE: " + (storageSummary ?? "Empty") +
+                    "\n" + (string.IsNullOrWhiteSpace(statusMessage)
+                        ? "Tap an item to move one unit. All transfers are local."
+                        : statusMessage);
+            string[] ids = { "water", "snack", "first_aid", "batteries" };
+            for (int i = 0; i < ids.Length; i++)
+                if (homeStorageLabels.TryGetValue(ids[i], out TextMeshProUGUI label) &&
+                    itemCaptions != null && i < itemCaptions.Length)
+                    label.text = itemCaptions[i];
         }
 
         public void SetSettingsContext(bool visible, string quality, string frameRate, string performance, string saveStatus = null)
@@ -268,12 +290,14 @@ namespace SheriffAmericanLife
             AddActionButton("settings", "SETTINGS", new Vector2(.84f,.48f), new Vector2(.975f,.59f));
             AddActionButton("store", "ENTER STORE", new Vector2(.84f,.36f), new Vector2(.975f,.47f));
             AddActionButton("home", "ENTER HOME", new Vector2(.84f,.23f), new Vector2(.975f,.34f));
+            AddActionButton("storage", "STORAGE", new Vector2(.68f,.23f), new Vector2(.82f,.34f));
             AddActionButton("rest", "REST 8 HOURS", new Vector2(.84f,.10f), new Vector2(.975f,.21f));
             AddStatusLabel();
             BuildCivilianPanel();
             BuildTrafficPanel();
             BuildTransportPanel();
             BuildStorePanel();
+            BuildHomeStoragePanel();
             BuildSettingsPanel();
         }
 
@@ -356,6 +380,92 @@ namespace SheriffAmericanLife
             CreateStoreProductButton("store_buy_first_aid", "FIRST AID  |  25 CC", new Vector2(.07f,.27f), new Vector2(.48f,.43f));
             CreateStoreProductButton("store_buy_batteries", "BATTERIES  |  5 CC", new Vector2(.52f,.27f), new Vector2(.93f,.43f));
             storePanel.SetActive(false);
+        }
+
+        private void BuildHomeStoragePanel()
+        {
+            homeStoragePanel = new GameObject("Home Storage Panel", typeof(RectTransform), typeof(Image));
+            homeStoragePanel.transform.SetParent(safeRoot, false);
+            RectTransform panel = homeStoragePanel.GetComponent<RectTransform>();
+            panel.anchorMin = new Vector2(.12f,.12f);
+            panel.anchorMax = new Vector2(.88f,.88f);
+            panel.offsetMin = Vector2.zero;
+            panel.offsetMax = Vector2.zero;
+            homeStoragePanel.GetComponent<Image>().color = new Color(.025f,.045f,.055f,.97f);
+
+            CreateHomeStorageLabel("HOME STORAGE", new Vector2(.05f,.84f), new Vector2(.95f,.97f), 23f, null);
+            CreateHomeStorageLabel("POCKET INVENTORY / HOME STORAGE", new Vector2(.06f,.65f), new Vector2(.94f,.82f), 16f, out homeStorageDetails);
+
+            CreateHomeStorageButton("home_storage_water", "WATER", "water", new Vector2(.05f,.45f), new Vector2(.48f,.62f));
+            CreateHomeStorageButton("home_storage_snack", "SNACK", "snack", new Vector2(.52f,.45f), new Vector2(.95f,.62f));
+            CreateHomeStorageButton("home_storage_first_aid", "FIRST AID", "first_aid", new Vector2(.05f,.25f), new Vector2(.48f,.42f));
+            CreateHomeStorageButton("home_storage_batteries", "BATTERIES", "batteries", new Vector2(.52f,.25f), new Vector2(.95f,.42f));
+            CreateHomeStorageButton("home_storage_close", "CLOSE", null, new Vector2(.05f,.05f), new Vector2(.46f,.18f));
+            CreateHomeStorageButton("home_exit", "EXIT HOME", null, new Vector2(.54f,.05f), new Vector2(.95f,.18f));
+            homeStoragePanel.SetActive(false);
+        }
+
+        private void CreateHomeStorageLabel(string value, Vector2 anchorMin, Vector2 anchorMax,
+            float fontSize, out TextMeshProUGUI label)
+        {
+            GameObject obj = new GameObject("Home Storage Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+            obj.transform.SetParent(homeStoragePanel.transform, false);
+            RectTransform rect = obj.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = new Vector2(4f,2f);
+            rect.offsetMax = new Vector2(-4f,-2f);
+            label = obj.GetComponent<TextMeshProUGUI>();
+            label.text = value;
+            label.fontSize = fontSize;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 9f;
+            label.fontSizeMax = fontSize;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Color.white;
+            label.raycastTarget = false;
+        }
+
+        private void CreateHomeStorageLabel(string value, Vector2 anchorMin, Vector2 anchorMax,
+            float fontSize, TextMeshProUGUI ignored)
+        {
+            CreateHomeStorageLabel(value, anchorMin, anchorMax, fontSize, out _);
+        }
+
+        private void CreateHomeStorageButton(string action, string caption, string labelId,
+            Vector2 anchorMin, Vector2 anchorMax)
+        {
+            GameObject obj = new GameObject(action, typeof(RectTransform), typeof(Image), typeof(Button));
+            obj.transform.SetParent(homeStoragePanel.transform, false);
+            RectTransform rect = obj.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            Image image = obj.GetComponent<Image>();
+            image.color = new Color(.1f,.16f,.18f,1f);
+            Button button = obj.GetComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(() => ActionTriggered?.Invoke(action));
+
+            GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelObject.transform.SetParent(obj.transform, false);
+            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = new Vector2(3f,3f);
+            labelRect.offsetMax = new Vector2(-3f,-3f);
+            TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
+            label.text = caption;
+            label.fontSize = 16f;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 8f;
+            label.fontSizeMax = 16f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.fontStyle = FontStyles.Bold;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            if (!string.IsNullOrEmpty(labelId)) homeStorageLabels[labelId] = label;
         }
 
         private void CreateStoreProductButton(string action, string caption, Vector2 anchorMin, Vector2 anchorMax)
