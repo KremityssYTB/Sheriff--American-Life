@@ -13,6 +13,7 @@ namespace SheriffAmericanLife
         public string departmentId;
         public string unitCallsign;
         public string patrolAssignment;
+        public string patrolZoneId;
         public string startedAt;
         public string endedAt;
         public PatrolShiftStatus status;
@@ -54,39 +55,46 @@ namespace SheriffAmericanLife
         private TrafficCitationBook citations;
         private ArrestBookingBook bookings;
         private BackupRequestBook backupBook;
+        private PatrolZoneManager patrolZones;
 
         public PatrolShiftRecord ActiveShift => activeShift;
         public IReadOnlyList<PatrolShiftRecord> RecentShifts => recentShifts;
         public event Action ShiftChanged;
 
         public void ConfigureBackupBook(BackupRequestBook book) => backupBook = book;
+        public void ConfigurePatrolZones(PatrolZoneManager zones) => patrolZones = zones;
 
         private void Awake()
         {
-            Load();
             departmentManager = GetComponent<DepartmentSelectionManager>();
             careerBook = GetComponent<DeputyCareerBook>();
             dispatch = GetComponent<DispatchCallManager>();
             reports = GetComponent<IncidentReportBook>();
             citations = GetComponent<TrafficCitationBook>();
             bookings = GetComponent<ArrestBookingBook>();
+            backupBook = GetComponent<BackupRequestBook>();
+            patrolZones = GetComponent<PatrolZoneManager>();
+            Load();
         }
 
-        public bool StartShift(string unitCallsign, string patrolAssignment = "Ocala Central")
+        public bool StartShift(string unitCallsign, string patrolZoneId = "OCALA_CENTRAL")
         {
-            if (string.IsNullOrWhiteSpace(unitCallsign) || string.IsNullOrWhiteSpace(patrolAssignment))
+            if (string.IsNullOrWhiteSpace(unitCallsign) || string.IsNullOrWhiteSpace(patrolZoneId))
                 return false;
 
             if (activeShift != null && activeShift.status == PatrolShiftStatus.Active)
                 return string.Equals(activeShift.unitCallsign, unitCallsign.Trim(), StringComparison.OrdinalIgnoreCase);
 
+            PatrolZone zone = patrolZones != null ? patrolZones.GetZone(patrolZoneId) : null;
+            if (patrolZones != null && (zone == null || !zone.isPlayable)) return false;
             DepartmentProfile department = departmentManager != null ? departmentManager.CurrentDepartment : null;
             activeShift = new PatrolShiftRecord
             {
                 shiftId = "SHIFT-" + nextSequence.ToString("000000"),
                 departmentId = department != null ? department.departmentId : "MARION_COUNTY_SHERIFF",
                 unitCallsign = unitCallsign.Trim(),
-                patrolAssignment = patrolAssignment.Trim(),
+                patrolZoneId = zone != null ? zone.zoneId : patrolZoneId.Trim(),
+                patrolAssignment = zone != null ? zone.displayName : patrolZoneId.Trim(),
                 startedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                 status = PatrolShiftStatus.Active,
                 reportsAtStart = reports != null ? reports.Reports.Count : 0,
@@ -100,12 +108,15 @@ namespace SheriffAmericanLife
             return true;
         }
 
-        public bool SetPatrolAssignment(string shiftId, string patrolAssignment)
+        public bool SetPatrolAssignment(string shiftId, string patrolZoneId)
         {
             if (activeShift == null || activeShift.status != PatrolShiftStatus.Active ||
-                activeShift.shiftId != shiftId || string.IsNullOrWhiteSpace(patrolAssignment))
+                activeShift.shiftId != shiftId || string.IsNullOrWhiteSpace(patrolZoneId))
                 return false;
-            activeShift.patrolAssignment = patrolAssignment.Trim();
+            PatrolZone zone = patrolZones != null ? patrolZones.GetZone(patrolZoneId) : null;
+            if (patrolZones != null && (zone == null || !zone.isPlayable)) return false;
+            activeShift.patrolZoneId = zone != null ? zone.zoneId : patrolZoneId.Trim();
+            activeShift.patrolAssignment = zone != null ? zone.displayName : patrolZoneId.Trim();
             Save();
             ShiftChanged?.Invoke();
             return true;
@@ -176,6 +187,13 @@ namespace SheriffAmericanLife
             }
             nextSequence = Mathf.Max(1, data.nextSequence);
             activeShift = data.activeShift;
+            if (activeShift != null && string.IsNullOrWhiteSpace(activeShift.patrolZoneId))
+            {
+                PatrolZone legacyZone = patrolZones != null
+                    ? patrolZones.Zones.Find(item => item != null && item.displayName == activeShift.patrolAssignment)
+                    : null;
+                activeShift.patrolZoneId = legacyZone != null ? legacyZone.zoneId : "OCALA_CENTRAL";
+            }
             recentShifts.Clear();
             recentShifts.AddRange(data.recentShifts.FindAll(item => item != null));
             if (recentShifts.Count > MaximumRecentShifts)
