@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace SheriffAmericanLife
 {
@@ -78,7 +79,14 @@ namespace SheriffAmericanLife
         public bool SelectProfile(string profileId)
         {
             if (!profiles.Exists(item => item != null && item.profileId == profileId)) return false;
+            Scene activeScene = SceneManager.GetActiveScene();
+            if (activeScene.buildIndex < 0)
+            {
+                Debug.LogWarning("Cannot switch save profiles because the active scene is not in Build Settings.");
+                return false;
+            }
             SaveProfileContext.SetActiveProfile(profileId);
+            SceneManager.LoadScene(activeScene.buildIndex);
             return true;
         }
 
@@ -102,7 +110,22 @@ namespace SheriffAmericanLife
                 return null;
             }
 
+            return profile;
+        }
+
+        public SaveProfileMetadata StartNewGame(string displayName)
+        {
+            Scene activeScene = SceneManager.GetActiveScene();
+            if (activeScene.buildIndex < 0)
+            {
+                Debug.LogWarning("Cannot start a new save profile because the active scene is not in Build Settings.");
+                return null;
+            }
+
+            SaveProfileMetadata profile = CreateNewGameProfile(displayName);
+            if (profile == null) return null;
             SaveProfileContext.SetActiveProfile(profile.profileId);
+            SceneManager.LoadScene(activeScene.buildIndex);
             return profile;
         }
 
