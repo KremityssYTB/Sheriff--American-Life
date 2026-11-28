@@ -947,6 +947,8 @@ namespace SheriffAmericanLife
         private bool IsAtVehicleServicePoint()
         {
             return !settingsOpen && !inVehicle && player != null &&
+                (dutyState == null || !dutyState.IsOnDuty) &&
+                (shiftBook == null || shiftBook.ActiveShift == null) &&
                 vehicleServicePoint != null && vehicleServicePoint.IsInRange(player.transform.position);
         }
 
