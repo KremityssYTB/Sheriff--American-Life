@@ -302,3 +302,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - The runtime binds the placeholder starter sedan to `OCALA_STARTER_HOME / HOME_DRIVEWAY_SLOT_01`. MDT registry details and save audit now include the slot ID.
 - The driveway is visual/metadata only. No car is spawned, no parking collision or vehicle positioning is implemented, and the garage slot does not control vehicle access.
 - Static source checks passed for balanced braces and driveway/slot/registry/audit wiring. No Unity compilation, scene geometry test, vehicle parking simulation, persistence migration test, or iPhone/iPad test has been performed.
+
+
+## Phase 41 — vehicle maintenance metadata (2026-11-28)
+
+- Extended player-owned vehicle records with fuel percentage, condition percentage, and odometer kilometers. New vehicles start at 100% fuel/condition and 0 km; legacy records without initialized status are migrated to those defaults.
+- Added save-safe APIs for recording driving usage, refueling, and repairing. Usage rejects invalid/negative distances, distances over 1,000 km per call, and fuel/condition changes outside 0–100; fuel and condition are clamped at zero. Refuel/repair are clamped at 100.
+- MDT vehicle registry now displays fuel, condition, and odometer. Save integrity audit validates percentage ranges and rejects negative, NaN, or infinite odometer values.
+- These APIs are not connected to a drivable civilian vehicle. No fuel consumption, damage, breakdown, repair shop, fuel station, maintenance cost, or driving penalty is implemented.
+- Static source checks passed for brace balance and status/audit/MDT references. No Unity compilation, persistence test, usage bounds test, save-failure injection, or iPhone/iPad test has been performed.
