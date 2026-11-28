@@ -69,7 +69,9 @@ namespace SheriffAmericanLife
             if (actionButtons.TryGetValue("vehicle_service_toggle", out GameObject serviceButton))
                 serviceButton.SetActive(inRange);
             if (actionLabels.TryGetValue("vehicle_service_toggle", out TextMeshProUGUI serviceLabel))
-                serviceLabel.text = isOpen ? "CLOSE SERVICE  |  " + balance + " CC" : "AUTO SERVICE  |  " + balance + " CC";
+                serviceLabel.text = isOpen && !string.IsNullOrWhiteSpace(statusMessage)
+                    ? statusMessage
+                    : isOpen ? "CLOSE SERVICE  |  " + balance + " CC" : "AUTO SERVICE  |  " + balance + " CC";
             if (actionButtons.TryGetValue("vehicle_service_refuel", out GameObject refuelButton))
                 refuelButton.SetActive(inRange && isOpen);
             if (actionButtons.TryGetValue("vehicle_service_repair", out GameObject repairButton))
