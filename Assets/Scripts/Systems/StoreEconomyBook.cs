@@ -210,7 +210,7 @@ namespace SheriffAmericanLife
                 if (item == null || FindProduct(item.itemId) == null || item.quantity <= 0) continue;
                 StoreInventoryEntry existing = inventory.Find(value => value.itemId == item.itemId);
                 if (existing == null) inventory.Add(item);
-                else existing.quantity = Mathf.Min(999, existing.quantity + item.quantity);
+                else existing.quantity = Mathf.Min(999, existing.quantity + Mathf.Clamp(item.quantity, 1, 999));
             }
             transactions.Clear();
             transactions.AddRange(data.transactions.FindAll(item => item != null &&
