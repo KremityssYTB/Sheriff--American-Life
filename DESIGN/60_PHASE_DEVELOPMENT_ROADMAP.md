@@ -42,24 +42,24 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 
 ## Vehicles, traffic, and response
 43. Add a drivable-prefab readiness gate and explicit unavailable-state feedback; never spawn the placeholder registry entry.
-44. Connect vehicle driving distance, fuel use, and condition loss to the actual civilian vehicle controller.
-45. Add vehicle collision response and recovery behavior with obstruction regression cases.
-46. Add lane-change and obstacle-avoidance planning for traffic agents.
-47. Add a traffic signal phase controller and intersection conflict checks.
-48. Add emergency vehicle pull-over behavior for civilian traffic.
-49. Add a pursuit state machine and safe termination conditions.
-50. Add vehicle roster validation, prefab fallback rules, and ownership-to-prefab mapping.
-51. Add mobile vehicle camera and control calibration options.
-52. Audit traffic density, physics cost, and mobile performance budgets.
+44. Add a safe civilian vehicle spawn/return lifecycle after a validated drivable prefab and player-control integration exist.
+45. Connect vehicle driving distance, fuel use, and condition loss to the actual civilian vehicle controller.
+46. Add vehicle collision response and recovery behavior with obstruction regression cases.
+47. Add lane-change and obstacle-avoidance planning for traffic agents.
+48. Add a traffic signal phase controller and intersection conflict checks.
+49. Add emergency vehicle pull-over behavior for civilian traffic.
+50. Add a pursuit state machine and safe termination conditions.
+51. Add vehicle roster validation, prefab fallback rules, and ownership-to-prefab mapping.
+52. Add mobile vehicle camera and control calibration options.
+53. Audit traffic density, physics cost, and mobile performance budgets.
 
 ## World, presentation, and release readiness
-53. Improve the Ocala district layout with connected road and block data.
-54. Add county map coordinates and in-game waypoint foundations.
-55. Add route guidance prototype using authored road graph data.
-56. Add weather transitions and wet-road response hooks.
-57. Add audio mix groups, radio levels, and accessibility controls.
-58. Add scalable visual quality tiers, localization-ready UI text, and input accessibility review.
-59. Add automated source validation, build preflight checks, and vertical-slice acceptance tests.
+54. Improve the Ocala district layout with connected road and block data.
+55. Add county map coordinates and in-game waypoint foundations.
+56. Add route guidance prototype using authored road graph data.
+57. Add weather transitions and wet-road response hooks.
+58. Add audio mix groups, radio levels, and accessibility controls.
+59. Add scalable visual quality tiers, localization-ready UI text, automated source validation, and build preflight checks.
 60. Complete the first end-to-end Ocala deputy vertical-slice review and define the county expansion gate.
 
 ## Phase completion rules
