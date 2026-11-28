@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
 using UnityEngine;
 
 namespace SheriffAmericanLife
@@ -48,7 +50,7 @@ namespace SheriffAmericanLife
                 foreach (IncidentReport item in reports.Reports)
                     if (item != null)
                         Add(snapshot, "REPORT", item.incidentNumber, item.caseId,
-                            item.category, item.recordedAt, 0);
+                            "Report", item.recordedAt, 0);
 
             if (witnesses != null)
                 foreach (WitnessStatement item in witnesses.Statements)
@@ -78,6 +80,18 @@ namespace SheriffAmericanLife
             return JsonUtility.ToJson(snapshot, true);
         }
 
+        private static string AnonymizeCaseId(string caseId)
+        {
+            if (string.IsNullOrWhiteSpace(caseId)) return string.Empty;
+            using (SHA256 sha = SHA256.Create())
+            {
+                byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes(caseId));
+                var builder = new StringBuilder("CASE-");
+                for (int i = 0; i < 8; i++) builder.Append(hash[i].ToString("X2"));
+                return builder.ToString();
+            }
+        }
+
         private static void Add(FictionalRecordExportSnapshot snapshot, string type,
             string recordId, string caseId, string status, string recordedAt, int amount)
         {
@@ -85,7 +99,7 @@ namespace SheriffAmericanLife
             {
                 recordType = type,
                 recordId = recordId,
-                caseId = caseId,
+                caseId = AnonymizeCaseId(caseId),
                 status = status,
                 recordedAt = recordedAt,
                 amount = amount
