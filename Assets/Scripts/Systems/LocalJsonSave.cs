@@ -11,7 +11,9 @@ namespace SheriffAmericanLife
         {
             data = null;
             string path = GetPath(fileName);
-            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return false;
+            if (string.IsNullOrEmpty(path)) return false;
+            MigrateLegacyDefaultSave(fileName, path);
+            if (!File.Exists(path)) return false;
 
             try
             {
@@ -36,6 +38,8 @@ namespace SheriffAmericanLife
 
             try
             {
+                string directory = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
                 File.WriteAllText(temporaryPath, JsonUtility.ToJson(data, true));
                 File.Copy(temporaryPath, path, true);
                 File.Delete(temporaryPath);
@@ -63,7 +67,27 @@ namespace SheriffAmericanLife
                 Debug.LogWarning("Rejected invalid local save filename.");
                 return null;
             }
-            return Path.Combine(Application.persistentDataPath, fileName);
+            return Path.Combine(SaveProfileContext.GetProfileDirectory(), fileName);
+        }
+
+        private static void MigrateLegacyDefaultSave(string fileName, string profilePath)
+        {
+            if (SaveProfileContext.ActiveProfileId != SaveProfileContext.DefaultProfileId ||
+                File.Exists(profilePath)) return;
+            string legacyPath = Path.Combine(Application.persistentDataPath, fileName);
+            if (!File.Exists(legacyPath)) return;
+
+            try
+            {
+                string directory = Path.GetDirectoryName(profilePath);
+                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+                File.Copy(legacyPath, profilePath, false);
+                Debug.Log("Migrated legacy local save into the Default profile: " + fileName);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Could not migrate legacy save " + fileName + ": " + exception.Message);
+            }
         }
 
         private static void PreserveInvalidFile(string path, string fileName)
