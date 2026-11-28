@@ -333,3 +333,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Export omits names, free-text details, license/plate/identification numbers, precise positions, and filesystem paths. Case IDs are SHA-256 hashed to preserve grouping without exposing the raw key.
 - The API returns JSON in memory; a user-facing file/share workflow is not implemented.
 - Static brace checks passed for export, retention, profile, and MDT controller sources. Unity compilation, large-ledger behavior, export round-trip/privacy testing, and iPhone/iPad validation remain unverified.
+
+
+## Phase 20 — first save integrity audit (2026-11-28)
+
+- Added `SaveIntegrityAudit`, which checks duplicate and missing internal record IDs across the five case ledgers, counts missing case references, validates the active profile ID, and confirms the active profile directory is scoped under the expected Profiles folder.
+- The audit runs during gameplay initialization and feeds its result into the Settings save diagnostics. Duplicate/missing IDs or a profile-scope failure trigger CHECK REQUIRED messaging.
+- Phases 1–20 are now recorded as completed source-level milestones. This is not a claim of a tested playable release.
+- Static brace checks passed across the audit, save helpers, ledgers, export service, MDT, and runtime controller. Unity compilation, Play Mode, restart/persistence tests, profile switching, automated tests, and iPhone/iPad runtime tests remain outstanding.
