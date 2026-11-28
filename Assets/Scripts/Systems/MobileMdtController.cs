@@ -17,11 +17,16 @@ namespace SheriffAmericanLife
         private TrafficDriverHistoryBook driverHistory;
         private ArrestBookingBook bookingBook;
         private CaseFileIndex caseIndex;
+        private PatrolShiftBook shiftBook;
+        private DeputyCareerBook careerBook;
         private string selectedCallId;
 
         public DispatchCall SelectedCall => dispatch != null ? dispatch.Find(selectedCallId) : null;
         public IReadOnlyList<DispatchCall> Calls => dispatch != null ? dispatch.Calls : Array.Empty<DispatchCall>();
         public bool CanOperateDispatch => dispatch != null && dispatch.CanOperateDispatch;
+        public PatrolShiftRecord ActiveShift => shiftBook != null ? shiftBook.ActiveShift : null;
+        public IReadOnlyList<PatrolShiftRecord> RecentShifts => shiftBook != null ? shiftBook.RecentShifts : Array.Empty<PatrolShiftRecord>();
+        public DeputyCareerProfile CareerProfile => careerBook != null ? careerBook.Profile : null;
         public IReadOnlyList<TrafficCitation> Citations => citations != null ? citations.Citations : Array.Empty<TrafficCitation>();
         public IReadOnlyList<DriverHistoryRecord> DriverHistory => driverHistory != null ? driverHistory.Records : Array.Empty<DriverHistoryRecord>();
         public IReadOnlyList<ArrestBookingRecord> Bookings => bookingBook != null ? bookingBook.Records : Array.Empty<ArrestBookingRecord>();
@@ -39,6 +44,10 @@ namespace SheriffAmericanLife
             bookingBook = arrestBookingBook;
             caseIndex = caseFileIndex != null ? caseFileIndex : GetComponent<CaseFileIndex>();
             if (caseIndex == null) caseIndex = FindObjectOfType<CaseFileIndex>();
+            shiftBook = GetComponent<PatrolShiftBook>();
+            if (shiftBook == null) shiftBook = FindObjectOfType<PatrolShiftBook>();
+            careerBook = GetComponent<DeputyCareerBook>();
+            if (careerBook == null) careerBook = FindObjectOfType<DeputyCareerBook>();
             Subscribe();
             MdtChanged?.Invoke();
         }
@@ -82,6 +91,16 @@ namespace SheriffAmericanLife
                 bookingBook.BookingsChanged -= HandleBookingsChanged;
                 bookingBook.BookingsChanged += HandleBookingsChanged;
             }
+            if (shiftBook != null)
+            {
+                shiftBook.ShiftChanged -= HandleShiftChanged;
+                shiftBook.ShiftChanged += HandleShiftChanged;
+            }
+            if (careerBook != null)
+            {
+                careerBook.CareerChanged -= HandleCareerChanged;
+                careerBook.CareerChanged += HandleCareerChanged;
+            }
         }
 
         private void Unsubscribe()
@@ -100,6 +119,8 @@ namespace SheriffAmericanLife
             }
             if (driverHistory != null) driverHistory.HistoryChanged -= HandleHistoryChanged;
             if (bookingBook != null) bookingBook.BookingsChanged -= HandleBookingsChanged;
+            if (shiftBook != null) shiftBook.ShiftChanged -= HandleShiftChanged;
+            if (careerBook != null) careerBook.CareerChanged -= HandleCareerChanged;
         }
 
         public bool SelectCall(string callId)
@@ -208,5 +229,7 @@ namespace SheriffAmericanLife
 
         private void HandleHistoryChanged() => MdtChanged?.Invoke();
         private void HandleBookingsChanged() => MdtChanged?.Invoke();
+        private void HandleShiftChanged() => MdtChanged?.Invoke();
+        private void HandleCareerChanged() => MdtChanged?.Invoke();
     }
 }
