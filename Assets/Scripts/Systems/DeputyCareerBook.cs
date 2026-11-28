@@ -20,6 +20,7 @@ namespace SheriffAmericanLife
         public string departmentId = "MARION_COUNTY_SHERIFF";
         public int experiencePoints;
         public int completedShifts;
+        public List<string> completedShiftIds = new List<string>();
         public string careerStartedAt;
         public List<CareerExperienceEntry> recentExperience = new List<CareerExperienceEntry>();
     }
@@ -123,11 +124,26 @@ namespace SheriffAmericanLife
             return true;
         }
 
-        public void RecordCompletedShift()
+        public bool RecordCompletedShift(string shiftId)
         {
+            if (string.IsNullOrWhiteSpace(shiftId)) return false;
+            if (profile.completedShiftIds == null) profile.completedShiftIds = new List<string>();
+            if (profile.completedShiftIds.Contains(shiftId)) return false;
+            profile.completedShiftIds.Add(shiftId);
+            while (profile.completedShiftIds.Count > 500)
+                profile.completedShiftIds.RemoveAt(0);
             profile.completedShifts = Mathf.Max(0, profile.completedShifts) + 1;
             Save();
             CareerChanged?.Invoke();
+            return true;
+        }
+
+        public int GetAwardedExperience(string sourceId)
+        {
+            if (string.IsNullOrWhiteSpace(sourceId) || profile.recentExperience == null) return 0;
+            CareerExperienceEntry entry = profile.recentExperience.Find(item =>
+                item != null && item.sourceId == sourceId);
+            return entry != null ? entry.amount : 0;
         }
 
         public void SetDepartment(string departmentId)
@@ -159,6 +175,7 @@ namespace SheriffAmericanLife
             profile.experiencePoints = Mathf.Clamp(profile.experiencePoints, 0, MaximumExperience);
             profile.completedShifts = Mathf.Max(0, profile.completedShifts);
             if (profile.recentExperience == null) profile.recentExperience = new List<CareerExperienceEntry>();
+            if (profile.completedShiftIds == null) profile.completedShiftIds = new List<string>();
             while (profile.recentExperience.Count > MaximumRecentEntries)
                 profile.recentExperience.RemoveAt(0);
             if (string.IsNullOrEmpty(profile.careerStartedAt))
