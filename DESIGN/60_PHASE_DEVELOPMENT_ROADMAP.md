@@ -24,7 +24,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 27. Add profile-scoped radio channel selection and local text radio events tied to dispatch lifecycle.
 28. Add persistent backup request/acknowledge/en-route/on-scene/cleared lifecycle and unit tracking.
 29. Add authored patrol zone metadata, validate shift beat assignments, and expose playable/planned zones in the MDT.
-30. Complete one repeatable deputy shift loop with persisted career results.
+30. Complete and audit one repeatable duty/dispatch/backup/shift/career loop with persisted results.
 
 ## Civilian life and world interactions
 31. Add interaction points for one usable convenience store.
@@ -199,3 +199,13 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - `PatrolShiftBook` now stores a patrol zone ID separately from its display label, validates assignments against playable zones, and migrates legacy active shift labels to the default zone ID when possible.
 - MDT DETAILS lists playable and planned zones and allows assigning the active shift to an available beat. No map polygon, GPS/GIS boundary, route graph, or patrol enforcement radius is defined in this phase.
 - Static source checks only. Unity compilation, save migration, zone assignment, MDT layout, and device tests remain outstanding.
+
+
+## Phase 30 — repeatable deputy shift loop (2026-11-28)
+
+- Hardened shift closure with a runtime duty-blocker callback covering active traffic stops, escorted prisoners, active dispatch calls, and active backup requests. `PatrolShiftBook.EndShift` checks the blocker itself, not only the HUD toggle.
+- Shift start, patrol assignment changes, and shift end write local radio status events. Shift summaries now include resolved calls, reports, citations, bookings, backup requests, and XP.
+- The MDT now offers a local backup workflow: request backup for a selected dispatch call, simulate OCALA-2 acknowledgement, mark en route/on scene/cleared, or cancel before arrival. The UI labels this as simulated; no AI responder is spawned.
+- Extended startup save integrity audit to career shift IDs, active shift unit/zone, backup request IDs, and radio event IDs. Career XP progress and completed shift count are included in audit summary.
+- The complete source-level loop is: go on duty → start/resume shift → assign Ocala Central beat → process dispatch/traffic/custody → optionally request/clear simulated backup → close shift → persist summary and idempotent XP.
+- Static source checks only. No Unity compilation, Play Mode, end-to-end shift simulation, save/restart, XP reward, backup transition, or device tests have been performed.
