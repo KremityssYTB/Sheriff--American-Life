@@ -372,6 +372,20 @@ namespace SheriffAmericanLife
                         "  |  VEST: " + mdt.GetEquippedEquipmentName(DeputyEquipmentSlot.ProtectiveVest), 18);
                     AddContentText("Loadout changes are available only while off duty. Equipment entries are metadata; visual gear and gameplay effects are not implemented.", 17);
                 }
+
+                if (mdt.AppearanceProfile != null)
+                {
+                    AddContentText("UNIFORM & APPEARANCE", 22);
+                    AddContentText("ROLE: " + mdt.AppearanceProfile.role +
+                        "  |  DEPARTMENT: " + mdt.AppearanceProfile.departmentId +
+                        "\nUNIFORM: " + mdt.GetAppearanceName(DeputyAppearanceSlot.Uniform) +
+                        "\nSHIRT: " + mdt.GetAppearanceName(DeputyAppearanceSlot.Shirt) +
+                        "  |  TROUSERS: " + mdt.GetAppearanceName(DeputyAppearanceSlot.Trousers) +
+                        "\nBOOTS: " + mdt.GetAppearanceName(DeputyAppearanceSlot.Boots) +
+                        "  |  HEADWEAR: " + mdt.GetAppearanceName(DeputyAppearanceSlot.Headwear) +
+                        "\nBADGE: " + mdt.GetAppearanceName(DeputyAppearanceSlot.Badge), 18);
+                    AddContentText("Appearance changes are off-duty only. These selections are metadata; no clothing meshes or character rendering changes are implemented.", 17);
+                }
             }
 
             DispatchCall call = mdt.SelectedCall;
