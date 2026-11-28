@@ -498,3 +498,10 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added a driveway greybox with parking lines and a single home parking-slot marker. The placeholder starter sedan is assigned to that slot in profile data.
 - Vehicle records now include a garage slot ID. Assignments are unique among player-owned vehicles and save-failure safe; MDT and save audit display/check the slot.
 - No vehicle is spawned or physically parked. There is no garage door, parking collision, or vehicle access system. Unity compile, migration, and device tests remain unverified.
+
+
+## Phase 41 — vehicle maintenance metadata (2026-11-28)
+
+- Player-owned vehicle records now track fuel, condition, and odometer. Added save-safe usage, refuel, and repair APIs with bounded inputs and 0–100 percentage limits.
+- MDT displays the values and save audit checks their ranges. These values are not yet connected to driving, fuel consumption, damage, or repair-shop gameplay.
+- Static checks only; Unity compilation, persistence, and device tests remain unverified.
