@@ -750,3 +750,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - `MobileMdtController` exposes active/recent shifts, career profile/rank, and assignment editing. The MDT DETAILS view shows career XP/rank, completed shift count, active shift ID/unit/assignment/start time, or last shift summary. No dedicated patrol-zone picker, unit roster, or full shift dashboard exists yet.
 - Static brace checks passed for `DeputyCareerBook`, `PatrolShiftBook`, `MobileMdtController`, `MobileMdtScreen`, and `CountyPlayerRuntimeController`. No Unity compilation, shift restart/resume test, duty transition simulation, dispatch guard test, XP idempotency test, metric accuracy test, or iPhone/iPad runtime test has been performed.
 - Current next phase: Phase 25 — equipment inventory and duty-belt loadout data. Keep equipment data separate from actual weapon/gear asset implementation and ensure duty gating is enforced by gameplay controllers.
+
+
+## Phase 25 — equipment inventory and duty-belt loadout (2026-11-28)
+
+- Added `DeputyEquipmentBook` with profile-scoped `deputy-equipment.json`. Catalog slots: Radio, Flashlight, Restraints, Medical, BodyCamera, ProtectiveVest. The default loadout owns/equips one standard item per slot.
+- `SetEquipped` validates catalog item, slot compatibility, and ownership; it rejects changes while `CountyDutyState.IsOnDuty`. `RemoveItem` is also off-duty-only. `GrantItem` validates catalog membership and rejects duplicates.
+- Runtime world root creates the book and configures it with the active duty state. `MobileMdtController` exposes equipment profile, display-name lookup, and `SetEquipmentLoadout`; MDT DETAILS displays the equipped items and clarifies that they are metadata only.
+- No 3D gear prefabs, visual attachment points, item gameplay effects, weapon handling, equipment animations, locker interaction, or loadout selection UI were added.
+- Static brace checks passed for equipment book, runtime controller, MDT controller/screen. No Unity compilation, JSON round-trip, duty gating runtime test, visual inspection, or iPhone/iPad test has been performed.
+- Current next phase: Phase 26 — uniform selection and role-appropriate appearance slots. Keep appearance metadata separate from production character models and do not claim actual uniform assets are integrated.
