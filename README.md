@@ -316,3 +316,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Default-profile migration copies old root-level JSON ledger files into the Default profile on first load and leaves the original files untouched. Invalid profile catalogs are preserved as timestamped backups.
 - Profile APIs are registered on the runtime world root. A visible profile-selection menu is not included yet.
 - Static brace checks passed for the changed profile and ledger sources. Unity compilation, profile switching, scene reload, legacy migration, JSON round-trip, and iPhone/iPad tests remain unverified.
+
+
+## Phase 18 — save diagnostics and recovery messaging (2026-11-28)
+
+- Added `LocalSaveDiagnostics` to count successful loads, missing ledgers, writes, legacy migrations, and failures. The gameplay Settings panel now displays save health and the active profile ID without exposing storage paths.
+- Corrupt JSON and unsupported schema versions are preserved as timestamped copies before later writes can replace the active save. Write/migration failures are recorded; the settings warning tells players to keep app data rather than clearing it.
+- Diagnostics are session-only. No automatic repair, cloud backup, or restore UI was added.
+- Static brace checks passed for the helper, diagnostics, profile manager, all six ledgers, Settings UI, and player controller. Unity compilation, UI rendering, failure simulation, backup restoration, and device tests remain unverified.
