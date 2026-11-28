@@ -381,3 +381,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Loadout edits and item removal are off-duty-only. MDT exposes the current loadout and controller API for later selection controls.
 - These are data models only; visual gear, gameplay effects, equipment animations, and locker UI are not implemented.
 - Static brace checks only. Unity compilation, save round-trip, duty gating, and device tests remain unverified.
+
+
+## Phase 26 — uniform and appearance selection metadata (2026-11-28)
+
+- Added profile-scoped uniform and appearance slots: uniform, shirt, trousers, boots, headwear, and badge. Only the Marion County Patrol Deputy appearance set is available.
+- Selection is validated by department/role/slot and blocked while on duty. Department changes reset the selected appearance to the matching defaults.
+- MDT DETAILS displays the selected appearance metadata. Actual clothing assets, model swaps, materials, and animations are not implemented.
+- Static brace checks only. Unity compile, save persistence, duty gating, and device visual tests remain unverified.
