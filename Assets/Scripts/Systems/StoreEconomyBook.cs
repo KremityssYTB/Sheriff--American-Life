@@ -97,7 +97,10 @@ namespace SheriffAmericanLife
         {
             Load();
             if (lastNeedsUpdateUtcTicks <= 0)
+            {
                 lastNeedsUpdateUtcTicks = DateTime.UtcNow.Ticks;
+                Save();
+            }
             ApplyElapsedNeeds();
         }
 
@@ -136,7 +139,10 @@ namespace SheriffAmericanLife
             long oldTimestamp = lastNeedsUpdateUtcTicks;
             hydration = Mathf.Max(0, hydration - decaySteps);
             satiety = Mathf.Max(0, satiety - decaySteps);
-            lastNeedsUpdateUtcTicks = now;
+            long intervalTicks = TimeSpan.FromMinutes(30).Ticks;
+            lastNeedsUpdateUtcTicks = elapsedTicks > maximumElapsed
+                ? now
+                : oldTimestamp + decaySteps * intervalTicks;
             if (!Save())
             {
                 hydration = oldHydration;
