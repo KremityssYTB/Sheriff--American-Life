@@ -69,6 +69,7 @@ namespace SheriffAmericanLife
             if (!LocalJsonSave.TryLoad<SaveData>("incident-reports.json", out SaveData data)) return;
             if (data.version != SaveVersion || data.reports == null)
             {
+                LocalJsonSave.PreserveUnsupportedVersion("incident-reports.json");
                 Debug.LogWarning("Incident report save has an unsupported format; starting with an empty in-memory ledger.");
                 return;
             }
