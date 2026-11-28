@@ -45,6 +45,7 @@ namespace SheriffAmericanLife
         private DeputyEquipmentBook equipmentBook;
         private DeputyAppearanceBook appearanceBook;
         private RadioEventBook radioBook;
+        private BackupRequestBook backupBook;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
         private CivilianCharacter focusedCivilian;
@@ -86,6 +87,11 @@ namespace SheriffAmericanLife
             if (radioBook == null)
                 radioBook = worldRoot.gameObject.AddComponent<RadioEventBook>();
             if (radioBook != null) radioBook.Configure(dutyState, departmentManager);
+            backupBook = worldRoot.GetComponent<BackupRequestBook>();
+            if (backupBook == null)
+                backupBook = worldRoot.gameObject.AddComponent<BackupRequestBook>();
+            if (backupBook != null) backupBook.Configure(dutyState, departmentManager, radioBook);
+            if (shiftBook != null) shiftBook.ConfigureBackupBook(backupBook);
             DispatchCallManager dispatchManager = worldRoot.GetComponent<DispatchCallManager>();
             if (dispatchManager != null)
             {
@@ -339,7 +345,7 @@ namespace SheriffAmericanLife
                     if (dutyState != null && dutyState.IsOnDuty)
                     {
                         if (HasOutstandingDutyWork())
-                            Debug.LogWarning("Resolve or cancel active dispatch work, end traffic stops, and complete prisoner transport before going off duty.");
+                            Debug.LogWarning("Resolve dispatch work and backup requests, end traffic stops, and complete prisoner transport before going off duty.");
                         else if (shiftBook != null && shiftBook.ActiveShift != null &&
                             !shiftBook.EndShift(shiftBook.ActiveShift.shiftId))
                             Debug.LogWarning("The patrol shift could not be closed. Check active dispatch work.");
@@ -417,7 +423,10 @@ namespace SheriffAmericanLife
             DispatchCallManager dispatch = worldRoot != null
                 ? worldRoot.GetComponent<DispatchCallManager>()
                 : null;
-            return dispatch != null && dispatch.HasActiveCallsForUnit(departmentManager != null ? departmentManager.CurrentUnitCallsign : "OCALA-1");
+            string unitCallsign = departmentManager != null ? departmentManager.CurrentUnitCallsign : "OCALA-1";
+            bool activeDispatch = dispatch != null && dispatch.HasActiveCallsForUnit(unitCallsign);
+            bool activeBackup = backupBook != null && backupBook.HasActiveRequestForUnit(unitCallsign);
+            return activeDispatch || activeBackup;
         }
 
         private void HandleTouchControlChanged(string control, bool pressed)
