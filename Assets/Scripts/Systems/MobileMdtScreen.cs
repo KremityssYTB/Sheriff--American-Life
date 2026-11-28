@@ -386,6 +386,18 @@ namespace SheriffAmericanLife
                         "\nBADGE: " + mdt.GetAppearanceName(DeputyAppearanceSlot.Badge), 18);
                     AddContentText("Appearance changes are off-duty only. These selections are metadata; no clothing meshes or character rendering changes are implemented.", 17);
                 }
+
+                AddContentText("RADIO  |  " + mdt.CurrentRadioChannel, 22);
+                IReadOnlyList<RadioEventRecord> radioEvents = mdt.RadioEvents;
+                int firstRadioEvent = Mathf.Max(0, radioEvents.Count - 5);
+                if (radioEvents.Count == 0) AddContentText("No radio events recorded this profile.", 18);
+                for (int i = firstRadioEvent; i < radioEvents.Count; i++)
+                {
+                    RadioEventRecord radioEvent = radioEvents[i];
+                    AddContentText(radioEvent.recordedAt + "  |  " + radioEvent.unitCallsign +
+                        "  |  " + radioEvent.eventType + "\n" + radioEvent.message, 17);
+                }
+                AddContentText("Radio is local text event logging only. No voice chat, live radio audio, or multiplayer transmission is implemented.", 16);
             }
 
             DispatchCall call = mdt.SelectedCall;
