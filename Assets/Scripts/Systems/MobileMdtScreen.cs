@@ -406,6 +406,20 @@ namespace SheriffAmericanLife
                         "  |  " + radioEvent.eventType + "\n" + radioEvent.message, 17);
                 }
                 AddContentText("Radio is local text event logging only. No voice chat, live radio audio, or multiplayer transmission is implemented.", 16);
+
+                AddContentText("BACKUP REQUESTS", 22);
+                IReadOnlyList<BackupRequestRecord> backupRequests = mdt.BackupRequests;
+                int firstBackup = Mathf.Max(0, backupRequests.Count - 5);
+                if (backupRequests.Count == 0) AddContentText("No backup requests recorded.", 18);
+                for (int i = firstBackup; i < backupRequests.Count; i++)
+                {
+                    BackupRequestRecord request = backupRequests[i];
+                    AddContentText(request.requestId + "  |  " + request.status +
+                        "\nREQUESTING: " + request.requestingUnit +
+                        "  |  RESPONDING: " + (string.IsNullOrEmpty(request.respondingUnit) ? "UNASSIGNED" : request.respondingUnit) +
+                        "\n" + request.reason + "  |  " + request.updatedAt, 17);
+                }
+                AddContentText("Backup requests track local response state only. No AI deputy is spawned and no networked unit is dispatched.", 16);
             }
 
             DispatchCall call = mdt.SelectedCall;
