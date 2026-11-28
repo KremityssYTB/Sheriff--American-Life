@@ -411,6 +411,18 @@ namespace SheriffAmericanLife
                             : "Exited " + homeInteraction.DisplayName));
                     }
                     break;
+                case "rest":
+                    WorldClockSystem worldClock = worldRoot != null
+                        ? worldRoot.GetComponent<WorldClockSystem>()
+                        : null;
+                    if (homeInteraction != null && homeInteraction.IsInside &&
+                        dutyState != null && !dutyState.IsOnDuty &&
+                        (shiftBook == null || shiftBook.ActiveShift == null) &&
+                        worldClock != null && worldClock.AdvanceHours(8f))
+                        Debug.Log("[HOME] Rested for 8 in-game hours. Current time: " + worldClock.TimeLabel);
+                    else
+                        Debug.LogWarning("[HOME] Rest requires being inside the home and fully off duty.");
+                    break;
                 case "store_buy_water": PurchaseStoreItem("bottled_water"); break;
                 case "store_buy_snack": PurchaseStoreItem("snack_pack"); break;
                 case "store_buy_first_aid": PurchaseStoreItem("first_aid_kit"); break;
@@ -860,6 +872,10 @@ namespace SheriffAmericanLife
                 (!settingsOpen && !inVehicle && player != null &&
                     homeInteraction.IsInRange(player.transform.position));
             touchControls.SetHomeContext(available, homeInteraction.IsInside, homeInteraction.DisplayName);
+            bool canRest = homeInteraction.IsInside && !settingsOpen &&
+                dutyState != null && !dutyState.IsOnDuty &&
+                (shiftBook == null || shiftBook.ActiveShift == null);
+            touchControls.SetRestContext(canRest);
         }
 
         private void RefreshCivilianFocus()
