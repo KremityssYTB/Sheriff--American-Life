@@ -20,7 +20,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 23. Add profile-scoped deputy rank/XP career data, bounded XP history, and duplicate-award protection.
 24. Add persistent shift start/end, patrol assignment, unit-scoped shift metrics, and career rewards.
 25. Add profile-scoped equipment inventory and duty-belt loadout metadata with off-duty-only changes.
-26. Add uniform selection and role-appropriate appearance slots.
+26. Add profile-scoped uniform and role-appropriate appearance metadata with off-duty selection guards.
 27. Add radio channel and basic radio event model.
 28. Add backup request and responding-unit state.
 29. Add patrol zones and beat assignment.
@@ -165,3 +165,11 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Loadout changes/removal are rejected while on duty. The MDT controller exposes the loadout and an API for future selection UI; the DETAILS panel displays equipped items.
 - Inventory/loadout are data only. No 3D gear models, weapon systems, animations, item effects, locker interaction, or visual attachment points were added.
 - Static source checks only. Unity compilation, save round-trip, duty gating, MDT rendering, and device tests remain outstanding.
+
+
+## Phase 26 — uniform and appearance selection metadata (2026-11-28)
+
+- Added `DeputyAppearanceBook` with profile-scoped uniform, shirt, trousers, boots, headwear, and badge selections. The only available appearance role is Marion County Patrol Deputy.
+- Appearance changes are rejected while on duty and validated against department, role, slot, and catalog availability. Department changes reset selections to the new department's defaults.
+- MDT DETAILS displays the selected appearance profile. No clothing meshes, character model swaps, materials, animations, or visible badge/uniform attachments are implemented.
+- Static source checks only. Unity compilation, profile persistence, duty gating, department-change behavior, and device visual tests remain outstanding.
