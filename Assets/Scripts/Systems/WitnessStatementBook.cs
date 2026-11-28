@@ -69,6 +69,7 @@ namespace SheriffAmericanLife
             if (!LocalJsonSave.TryLoad<SaveData>("witness-statements.json", out SaveData data)) return;
             if (data.version != SaveVersion || data.statements == null)
             {
+                LocalJsonSave.PreserveUnsupportedVersion("witness-statements.json");
                 Debug.LogWarning("Witness statement save has an unsupported format; starting with an empty in-memory ledger.");
                 return;
             }
