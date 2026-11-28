@@ -41,7 +41,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 42. Add the Ocala Auto Service marker and off-duty refuel/repair actions using County Credits.
 
 ## Vehicles, traffic, and response
-43. Add a safe civilian vehicle spawn/return lifecycle for the registered starter sedan.
+43. Add a drivable-prefab readiness gate and explicit unavailable-state feedback; never spawn the placeholder registry entry.
 44. Connect vehicle driving distance, fuel use, and condition loss to the actual civilian vehicle controller.
 45. Add vehicle collision response and recovery behavior with obstruction regression cases.
 46. Add lane-change and obstacle-avoidance planning for traffic agents.
