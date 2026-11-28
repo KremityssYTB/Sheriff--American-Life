@@ -82,6 +82,18 @@ namespace SheriffAmericanLife
                 repairLabel.text = condition >= 100 ? "CONDITION FULL" : "REPAIR +20%  |  25 CC";
         }
 
+        public void SetGarageContext(bool inRange, bool prefabReady, string status)
+        {
+            if (actionButtons.TryGetValue("vehicle_garage_status", out GameObject garageButton))
+            {
+                garageButton.SetActive(inRange);
+                Button button = garageButton.GetComponent<Button>();
+                if (button != null) button.interactable = false;
+            }
+            if (actionLabels.TryGetValue("vehicle_garage_status", out TextMeshProUGUI garageLabel))
+                garageLabel.text = prefabReady ? "GARAGE | READY CHECK" : "GARAGE | PREFAB NEEDED";
+        }
+
         public void SetHomeContext(bool available, bool inside, string homeName)
         {
             if (actionButtons.TryGetValue("home", out GameObject homeButton))
@@ -332,6 +344,7 @@ namespace SheriffAmericanLife
             AddActionButton("storage", "STORAGE", new Vector2(.68f,.23f), new Vector2(.82f,.34f));
             AddActionButton("wardrobe", "WARDROBE", new Vector2(.68f,.10f), new Vector2(.82f,.21f));
             AddActionButton("rest", "REST 8 HOURS", new Vector2(.84f,.10f), new Vector2(.975f,.21f));
+            AddActionButton("vehicle_garage_status", "GARAGE", new Vector2(.68f,.74f), new Vector2(.82f,.85f));
             AddActionButton("vehicle_service_toggle", "VEHICLE SERVICE", new Vector2(.68f,.36f), new Vector2(.82f,.47f));
             AddActionButton("vehicle_service_refuel", "REFUEL 20%  |  10 CC", new Vector2(.68f,.48f), new Vector2(.82f,.59f));
             AddActionButton("vehicle_service_repair", "REPAIR 20%  |  25 CC", new Vector2(.68f,.60f), new Vector2(.82f,.71f));
