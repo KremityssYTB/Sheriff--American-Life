@@ -801,3 +801,14 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - No GIS boundaries, GPS coverage, road graph, routing, or zone-enforced gameplay systems are implemented.
 - Static brace checks passed for `PatrolZoneManager`, `PatrolShiftBook`, `MobileMdtController`, `MobileMdtScreen`, and runtime controller. No Unity compilation, legacy shift migration, assignment runtime, MDT layout, or iPhone/iPad test has been performed.
 - Current next phase: Phase 30 — complete one repeatable deputy shift loop with persisted career results. Audit duty start, patrol assignment, dispatch, traffic/custody tasks, shift close, XP, and restart continuity end-to-end.
+
+
+## Phase 30 — repeatable deputy shift loop (2026-11-28)
+
+- `PatrolShiftBook` now accepts `ConfigureDutyBlocker(Func<bool>)`; runtime supplies `HasOutstandingDutyWork`, covering active traffic stop, escorted prisoner, assigned dispatch call, and active backup request. `EndShift` checks this callback itself, in addition to dispatch/backup guards, so direct API calls cannot bypass the runtime blocker.
+- Shift start, beat assignment changes, and shift end produce local radio unit-status events. Shift summaries include reports, citations, bookings, backup requests, unit-resolved calls, and XP. Assignment is validated against `PatrolZoneManager` and stored as zone ID plus display label.
+- `MobileMdtScreen` now includes backup request actions for selected dispatch calls: create request, simulate OCALA-2 acknowledgement, mark en route, on scene, cleared, or cancel before arrival. This is local simulated responder state; no AI deputy, route movement, or network dispatch exists.
+- `SaveIntegrityAudit.Run` accepts career, shift, backup, radio, and patrol-zone managers. It checks duplicate/missing shift/career/backup/radio IDs, active shift unit/zone fields, active zone availability, profile storage scope, and original ledger case references. `LocalSaveDiagnostics` flags audit failures.
+- Career shift completion uses persisted shift IDs for idempotent completed-shift counts and XP source IDs. Shift XP: 50 base + 10 per resolved call, max 200; current source API remains local prototype progression.
+- Static source review: brace balance verified for shift, career, backup, radio, patrol-zone, audit, MDT, and runtime files. No Unity compile, Play Mode, end-to-end deputy shift simulation, restart/resume, XP duplicate-award, backup transition, or iPhone/iPad test has been performed.
+- Phases 1–30 are recorded complete at source level. Current next phase: Phase 31 — add interaction points for one usable convenience store. Keep the first business interaction local, small, and mobile-friendly; do not introduce real-money purchases.
