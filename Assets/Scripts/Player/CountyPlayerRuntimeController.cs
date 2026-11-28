@@ -39,6 +39,7 @@ namespace SheriffAmericanLife
         private Transform vehicleFirst;
         private bool inVehicle;
         private CountyDutyState dutyState;
+        private DepartmentSelectionManager departmentManager;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
         private CivilianCharacter focusedCivilian;
@@ -57,6 +58,9 @@ namespace SheriffAmericanLife
             this.worldRoot = worldRoot;
             if (worldRoot.GetComponent<SaveProfileManager>() == null)
                 worldRoot.gameObject.AddComponent<SaveProfileManager>();
+            departmentManager = worldRoot.GetComponent<DepartmentSelectionManager>();
+            if (departmentManager == null)
+                departmentManager = worldRoot.gameObject.AddComponent<DepartmentSelectionManager>();
             performanceSettings = worldRoot.GetComponent<MobilePerformanceBootstrap>();
             dutyState = gameObject.AddComponent<CountyDutyState>();
             DispatchCallManager dispatchManager = worldRoot.GetComponent<DispatchCallManager>();
@@ -367,7 +371,7 @@ namespace SheriffAmericanLife
             DispatchCallManager dispatch = worldRoot != null
                 ? worldRoot.GetComponent<DispatchCallManager>()
                 : null;
-            return dispatch != null && dispatch.HasActiveCallsForUnit("OCALA-1");
+            return dispatch != null && dispatch.HasActiveCallsForUnit(departmentManager != null ? departmentManager.CurrentUnitCallsign : "OCALA-1");
         }
 
         private void HandleTouchControlChanged(string control, bool pressed)
@@ -684,7 +688,7 @@ namespace SheriffAmericanLife
                 Vector3 stopPosition = activeTrafficStop.transform.position;
                 string location = "Marion County road, grid X " + stopPosition.x.ToString("0") +
                     " / Z " + stopPosition.z.ToString("0");
-                TrafficCitation citation = citationBook.Issue(activeDriverProfile, location, "OCALA-1");
+                TrafficCitation citation = citationBook.Issue(activeDriverProfile, location, departmentManager != null ? departmentManager.CurrentUnitCallsign : "OCALA-1");
                 if (citation != null)
                 {
                     if (driverHistoryBook != null) driverHistoryBook.RecordCitation(activeDriverProfile, citation);
