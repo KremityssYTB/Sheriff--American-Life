@@ -73,6 +73,13 @@ namespace SheriffAmericanLife
             UpdateLighting();
         }
 
+        public bool AdvanceHours(float hours)
+        {
+            if (hours <= 0f || hours > 12f) return false;
+            SetTime(CurrentHour + hours);
+            return true;
+        }
+
         public void SetWeather(FloridaWeather nextWeather)
         {
             weather = nextWeather;
