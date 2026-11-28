@@ -60,7 +60,23 @@ namespace SheriffAmericanLife
                 new Vector3(15,.25f,.35f), new Color(.9f,.82f,.18f));
             Make("Jail Intake Sign", PrimitiveType.Cube, new Vector3(-125,9.5f,0),
                 new Vector3(12,1.2f,.3f), new Color(.12f,.18f,.24f));
-            Make("Gas Station", PrimitiveType.Cube, new Vector3(55,3,120), new Vector3(28,6,22), new Color(.78f,.72f,.48f));
+            Transform storeRoot = new GameObject("Ocala Quick Stop").transform;
+            storeRoot.SetParent(root, false);
+            storeRoot.position = new Vector3(55f, 0f, 120f);
+            storeRoot.gameObject.AddComponent<ConvenienceStoreInteraction>()
+                .Configure("OCALA_QUICK_STOP", "Ocala Quick Stop", 19f);
+            Make("Quick Stop Floor", PrimitiveType.Cube, new Vector3(55,.1f,120), new Vector3(28,.2f,22), new Color(.32f,.31f,.27f));
+            Make("Quick Stop Back Wall", PrimitiveType.Cube, new Vector3(55,3.1f,131), new Vector3(28,6f,.6f), new Color(.78f,.72f,.48f));
+            Make("Quick Stop West Wall", PrimitiveType.Cube, new Vector3(41,3.1f,120), new Vector3(.6f,6f,22), new Color(.72f,.67f,.48f));
+            Make("Quick Stop East Wall", PrimitiveType.Cube, new Vector3(69,3.1f,120), new Vector3(.6f,6f,22), new Color(.72f,.67f,.48f));
+            Make("Quick Stop Front Left Wall", PrimitiveType.Cube, new Vector3(47,3.1f,109), new Vector3(12f,6f,.6f), new Color(.78f,.72f,.48f));
+            Make("Quick Stop Front Right Wall", PrimitiveType.Cube, new Vector3(66,3.1f,109), new Vector3(6f,6f,.6f), new Color(.78f,.72f,.48f));
+            Make("Quick Stop Roof", PrimitiveType.Cube, new Vector3(55,6.2f,120), new Vector3(28.5f,.5f,22.5f), new Color(.16f,.17f,.18f));
+            Make("Quick Stop Front Window", PrimitiveType.Cube, new Vector3(47,3.3f,108.65f), new Vector3(8.5f,2.2f,.16f), new Color(.18f,.34f,.4f));
+            Make("Quick Stop Sign", PrimitiveType.Cube, new Vector3(55,6.4f,108.55f), new Vector3(14f,.8f,.3f), new Color(.08f,.22f,.18f));
+            Make("Quick Stop Shelf A", PrimitiveType.Cube, new Vector3(45,1.1f,117), new Vector3(1.2f,2.2f,8f), new Color(.42f,.35f,.25f));
+            Make("Quick Stop Shelf B", PrimitiveType.Cube, new Vector3(50,1.1f,124), new Vector3(7f,2.2f,1.2f), new Color(.42f,.35f,.25f));
+            Make("Quick Stop Counter", PrimitiveType.Cube, new Vector3(63,1f,124), new Vector3(5f,2f,1.4f), new Color(.24f,.22f,.2f));
             Make("Rural Barn", PrimitiveType.Cube, new Vector3(210,5,210), new Vector3(30,10,24), new Color(.42f,.16f,.12f));
 
             RenderSettings.ambientLight = new Color(.55f,.58f,.62f);
