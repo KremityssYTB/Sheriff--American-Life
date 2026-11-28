@@ -18,7 +18,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 21. Gate dispatch operations and enforcement interactions by duty state, and block ending duty with active response work.
 22. Add department selection foundations with Marion County Sheriff as the only playable department and profile-scoped selection.
 23. Add profile-scoped deputy rank/XP career data, bounded XP history, and duplicate-award protection.
-24. Add shift start/end, patrol assignment, and shift summary.
+24. Add persistent shift start/end, patrol assignment, unit-scoped shift metrics, and career rewards.
 25. Add equipment inventory and duty-belt loadout data.
 26. Add uniform selection and role-appropriate appearance slots.
 27. Add radio channel and basic radio event model.
@@ -148,3 +148,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - XP awards require a positive amount, nonblank reason, and source ID; a source ID already present in the retained history cannot award again. The event history is bounded, so this is a recent-window duplicate guard rather than a permanent reward ledger.
 - The career book is registered on the runtime world root and updates its department association when department selection changes. No XP rewards are issued by gameplay yet; future shift milestones will call the API.
 - Static source checks only. Unity compilation, save round-trip, rank threshold behavior, duplicate reward behavior, and runtime UI remain outstanding.
+
+
+## Phase 24 — patrol shifts and shift summaries (2026-11-28)
+
+- Added profile-scoped `PatrolShiftBook` with unique shift IDs, active shift restoration, unit callsign, department, patrol assignment, start/end timestamps, and a bounded 100-shift history.
+- The runtime starts/resumes a shift when entering duty and ends the active shift when going off duty, after the existing active-work guard passes. Shift closure also rejects while the assigned unit has unresolved active dispatch calls.
+- Shift summaries count unit-resolved dispatch calls plus reports, citations, and bookings created during the shift. XP award is 50 base plus 10 per resolved call, capped at 200; career shift completion and XP source IDs are idempotent within their retained history.
+- Patrol assignment can be changed through `MobileMdtController.SetActivePatrolAssignment`; the MDT details view displays active assignment, shift ID, start time, career rank, XP, and completed shifts. No patrol-zone picker or full duty roster UI is included yet.
+- Static source checks only. Unity compilation, shift restart behavior, duty transitions, reward idempotency, summary metric accuracy, and device tests remain outstanding.
