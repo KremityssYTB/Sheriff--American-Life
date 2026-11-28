@@ -59,9 +59,11 @@ namespace SheriffAmericanLife
         private int nextSequence = 1;
         private IncidentReportBook reportBook;
         private CountyDutyState dutyState;
+        private RadioEventBook radioBook;
 
         public void Configure(IncidentReportBook reports) => reportBook = reports;
         public void ConfigureDutyState(CountyDutyState state) => dutyState = state;
+        public void ConfigureRadioBook(RadioEventBook book) => radioBook = book;
         private bool CanOperate => dutyState == null || dutyState.IsOnDuty;
         public bool CanOperateDispatch => CanOperate;
 
@@ -141,6 +143,7 @@ namespace SheriffAmericanLife
             if (call == null || call.status != DispatchCallStatus.OnScene) return false;
             call.status = DispatchCallStatus.Resolved;
             call.disposition = disposition.Trim();
+            RecordRadioUpdate(call, "Call cleared: " + call.disposition);
             if (reportBook != null)
                 reportBook.AddReport("Dispatch resolution", call.title, "Responded to call", call.disposition,
                     "Call " + call.callId + " resolved by " + call.assignedUnit + ". " + call.description,
@@ -158,6 +161,7 @@ namespace SheriffAmericanLife
                 call.status == DispatchCallStatus.Cancelled) return false;
             call.status = DispatchCallStatus.Cancelled;
             call.disposition = reason.Trim();
+            RecordRadioUpdate(call, "Call cancelled: " + call.disposition);
             if (reportBook != null)
                 reportBook.AddReport("Dispatch cancellation", call.title, "Cancel call", call.disposition,
                     "Call " + call.callId + " was cancelled. " + call.description,
@@ -190,9 +194,16 @@ namespace SheriffAmericanLife
             if (call == null || call.status != required) return false;
             call.status = next;
             if (!string.IsNullOrWhiteSpace(unitName)) call.assignedUnit = unitName;
+            RecordRadioUpdate(call, "Dispatch status: " + next);
             Save();
             CallUpdated?.Invoke(call);
             return true;
+        }
+
+        private void RecordRadioUpdate(DispatchCall call, string message)
+        {
+            if (radioBook == null || call == null) return;
+            radioBook.RecordSystemEvent(call.assignedUnit, call.callId, message);
         }
 
         private void Load()
