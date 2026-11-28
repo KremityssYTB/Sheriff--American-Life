@@ -23,7 +23,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 26. Add profile-scoped uniform and role-appropriate appearance metadata with off-duty selection guards.
 27. Add profile-scoped radio channel selection and local text radio events tied to dispatch lifecycle.
 28. Add persistent backup request/acknowledge/en-route/on-scene/cleared lifecycle and unit tracking.
-29. Add patrol zones and beat assignment.
+29. Add authored patrol zone metadata, validate shift beat assignments, and expose playable/planned zones in the MDT.
 30. Complete one repeatable deputy shift loop with persisted career results.
 
 ## Civilian life and world interactions
@@ -191,3 +191,11 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Active backup requests block going off duty and block patrol shift closure until cleared/cancelled. MDT displays the latest five requests and responding-unit status.
 - This is local state only. Acknowledgement is supplied through the controller API; no AI deputy is spawned, no actual route is simulated, and no networked unit is dispatched.
 - Static source checks only. Unity compilation, state transition tests, restart persistence, duty/shift guards, and device tests remain outstanding.
+
+
+## Phase 29 — patrol zones and beat assignment (2026-11-28)
+
+- Added `PatrolZoneManager` with authored zone IDs, display names, and descriptions. Ocala Central is the only playable zone; Ocala North, Ocala South, and Belleview are explicitly marked planned/unavailable.
+- `PatrolShiftBook` now stores a patrol zone ID separately from its display label, validates assignments against playable zones, and migrates legacy active shift labels to the default zone ID when possible.
+- MDT DETAILS lists playable and planned zones and allows assigning the active shift to an available beat. No map polygon, GPS/GIS boundary, route graph, or patrol enforcement radius is defined in this phase.
+- Static source checks only. Unity compilation, save migration, zone assignment, MDT layout, and device tests remain outstanding.
