@@ -20,6 +20,10 @@ namespace SheriffAmericanLife
         public int careerExperience;
         public int completedShifts;
         public int invalidPatrolZoneCount;
+        public int storeBalance;
+        public int storeTransactionCount;
+        public int storeInventoryItemCount;
+        public int invalidStoreDataCount;
         public int duplicateIdCount;
         public int missingRecordIdCount;
         public int missingCaseReferenceCount;
@@ -33,7 +37,7 @@ namespace SheriffAmericanLife
             " | DUPLICATE IDS " + duplicateIdCount +
             " | MISSING IDS " + missingRecordIdCount +
             " | SHIFTS " + shiftCount + " | BACKUP " + backupRequestCount +
-            " | RADIO " + radioEventCount + " | INVALID ZONES " + invalidPatrolZoneCount +
+            " | RADIO " + radioEventCount + " | INVALID ZONES " + invalidPatrolZoneCount + " | STORE TX " + storeTransactionCount +
             " | MISSING CASE LINKS " + missingCaseReferenceCount;
     }
 
@@ -50,7 +54,8 @@ namespace SheriffAmericanLife
             PatrolShiftBook shifts = null,
             BackupRequestBook backups = null,
             RadioEventBook radio = null,
-            PatrolZoneManager patrolZones = null)
+            PatrolZoneManager patrolZones = null,
+            StoreEconomyBook storeEconomy = null)
         {
             var result = new SaveIntegrityAuditResult
             {
@@ -157,8 +162,28 @@ namespace SheriffAmericanLife
                     item => item != null ? item.eventId : null, "radio event");
             }
 
+            if (storeEconomy != null)
+            {
+                result.storeBalance = storeEconomy.Balance;
+                result.storeTransactionCount = storeEconomy.Transactions.Count;
+                result.storeInventoryItemCount = storeEconomy.Inventory.Count;
+                CheckUniqueIds(result, storeEconomy.Transactions,
+                    item => item != null ? item.transactionId : null, "store transaction");
+                if (storeEconomy.Balance < 0) result.invalidStoreDataCount++;
+                foreach (StoreInventoryEntry item in storeEconomy.Inventory)
+                    if (item == null || string.IsNullOrWhiteSpace(item.itemId) || item.quantity <= 0 ||
+                        storeEconomy.FindProduct(item.itemId) == null)
+                        result.invalidStoreDataCount++;
+                foreach (StoreTransactionRecord item in storeEconomy.Transactions)
+                    if (item == null || item.quantity <= 0 || item.unitPrice < 0 ||
+                        item.totalPrice != item.unitPrice * item.quantity || item.balanceAfter < 0)
+                        result.invalidStoreDataCount++;
+                if (result.invalidStoreDataCount > 0)
+                    result.issues.Add("Store wallet, inventory, or transaction data failed validation.");
+            }
+
             result.passed = result.profileIdValid && result.profileStorageScoped &&
-                result.duplicateIdCount == 0 && result.missingRecordIdCount == 0 && result.invalidPatrolZoneCount == 0;
+                result.duplicateIdCount == 0 && result.missingRecordIdCount == 0 && result.invalidPatrolZoneCount == 0 && result.invalidStoreDataCount == 0;
             if (result.duplicateIdCount > 0)
                 result.issues.Add("Duplicate record identifiers were found. Avoid clearing app data; preserve the profile for review.");
             if (result.missingRecordIdCount > 0)
