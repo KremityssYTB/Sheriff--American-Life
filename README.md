@@ -364,3 +364,12 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - XP awards require a source ID and reject duplicate IDs still present in the bounded history. The career book tracks department changes and is registered on the gameplay world root.
 - No gameplay XP rewards or career UI are active yet; later shift progression phases will use the model.
 - Static brace checks only. Unity compilation, save round-trip, progression behavior, and device tests remain unverified.
+
+
+## Phase 24 — patrol shifts and shift summaries (2026-11-28)
+
+- Added profile-scoped patrol shift records with start/resume/end, unit callsign, department, patrol assignment, unique IDs, and up to 100 recent summaries.
+- Going on duty starts or resumes the current unit shift. Going off duty ends the shift after active calls/traffic stops/prisoner transport are cleared. Shift closure also checks unresolved dispatch calls.
+- Summaries track unit-resolved calls, reports, citations, and bookings. Completion awards 50 base XP plus 10 per resolved call (maximum 200) and records the shift ID for duplicate protection in career progression.
+- MDT details show career rank/XP, active shift, assignment, and latest completed shift. Patrol assignment has a controller API but no zone-picker UI.
+- Static brace checks passed for shift, career, MDT, and player sources. Unity compile, restart, duty transition, XP idempotency, and device tests remain unverified.
