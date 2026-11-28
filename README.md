@@ -447,3 +447,10 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - On foot and near the exterior door, the mobile HUD shows ENTER HOME. Inside, it shows EXIT HOME and returns the player to the exterior door location. This is a local teleport-based greybox, not an interior streaming system.
 - No property ownership, rent, sleep, wardrobe, storage, household NPCs, burglary, or home customization exists yet.
 - Static source checks passed for brace balance and required method/UI references. Unity compile, Play Mode, movement/collision, visual layout, and device tests remain unverified.
+
+
+## Phase 34 — home rest and bounded time advance (2026-11-28)
+
+- Added a REST 8 HOURS action inside the starter home. It is shown only while off duty with no active shift and advances the in-game clock by eight hours.
+- Time advancement is bounded to a positive value no greater than 12 hours. Rest changes only world time; no health/energy/needs restoration or clock persistence is implemented.
+- Static brace checks passed. Unity compilation, lighting behavior, duty gating, and device tests remain unverified.
