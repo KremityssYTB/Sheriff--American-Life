@@ -232,7 +232,10 @@ namespace SheriffAmericanLife
             AddActionButton("duty", "GO ON DUTY", new Vector2(.84f,.71f), new Vector2(.975f,.82f));
             AddActionButton("camera", "CAMERA", new Vector2(.84f,.58f), new Vector2(.975f,.69f));
             AddActionButton("settings", "SETTINGS", new Vector2(.84f,.48f), new Vector2(.975f,.59f));
-            AddStatusLabel();\n            BuildCivilianPanel();\n            BuildTrafficPanel();\n            BuildTransportPanel();
+            AddStatusLabel();
+            BuildCivilianPanel();
+            BuildTrafficPanel();
+            BuildTransportPanel();
             BuildSettingsPanel();
         }
 
