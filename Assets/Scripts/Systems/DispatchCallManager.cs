@@ -58,8 +58,11 @@ namespace SheriffAmericanLife
         private readonly Dictionary<string, DispatchCall> callsByIncident = new Dictionary<string, DispatchCall>();
         private int nextSequence = 1;
         private IncidentReportBook reportBook;
+        private CountyDutyState dutyState;
 
         public void Configure(IncidentReportBook reports) => reportBook = reports;
+        public void ConfigureDutyState(CountyDutyState state) => dutyState = state;
+        private bool CanOperate => dutyState == null || dutyState.IsOnDuty;
 
         public IReadOnlyList<DispatchCall> Calls => calls;
         public event Action<DispatchCall> CallCreated;
@@ -114,23 +117,25 @@ namespace SheriffAmericanLife
 
         public bool Accept(string callId, string unitName)
         {
-            if (string.IsNullOrWhiteSpace(unitName)) return false;
+            if (!CanOperate || string.IsNullOrWhiteSpace(unitName)) return false;
             return Transition(callId, DispatchCallStatus.Available, DispatchCallStatus.Accepted, unitName.Trim());
         }
 
         public bool MarkEnRoute(string callId)
         {
+            if (!CanOperate) return false;
             return Transition(callId, DispatchCallStatus.Accepted, DispatchCallStatus.EnRoute);
         }
 
         public bool MarkOnScene(string callId)
         {
+            if (!CanOperate) return false;
             return Transition(callId, DispatchCallStatus.EnRoute, DispatchCallStatus.OnScene);
         }
 
         public bool Resolve(string callId, string disposition)
         {
-            if (string.IsNullOrWhiteSpace(disposition)) return false;
+            if (!CanOperate || string.IsNullOrWhiteSpace(disposition)) return false;
             DispatchCall call = Find(callId);
             if (call == null || call.status != DispatchCallStatus.OnScene) return false;
             call.status = DispatchCallStatus.Resolved;
@@ -146,7 +151,7 @@ namespace SheriffAmericanLife
 
         public bool Cancel(string callId, string reason)
         {
-            if (string.IsNullOrWhiteSpace(reason)) return false;
+            if (!CanOperate || string.IsNullOrWhiteSpace(reason)) return false;
             DispatchCall call = Find(callId);
             if (call == null || call.status == DispatchCallStatus.Resolved ||
                 call.status == DispatchCallStatus.Cancelled) return false;
@@ -159,6 +164,17 @@ namespace SheriffAmericanLife
             Save();
             CallUpdated?.Invoke(call);
             return true;
+        }
+
+        public bool HasActiveCallsForUnit(string unitName)
+        {
+            if (string.IsNullOrWhiteSpace(unitName)) return false;
+            string unit = unitName.Trim();
+            return calls.Exists(call => call != null &&
+                string.Equals(call.assignedUnit, unit, StringComparison.OrdinalIgnoreCase) &&
+                (call.status == DispatchCallStatus.Accepted ||
+                 call.status == DispatchCallStatus.EnRoute ||
+                 call.status == DispatchCallStatus.OnScene));
         }
 
         public DispatchCall Find(string callId)
