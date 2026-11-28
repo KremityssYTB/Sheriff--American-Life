@@ -719,3 +719,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Existing `OfficerInteractionController.RequireOnDuty` gates identification, warnings, citations, detain, arrest, and release. Greeting/questions remain off-duty community interactions. Prisoner transport already independently checks duty.
 - Static brace checks passed for `DispatchCallManager`, `CountyPlayerRuntimeController`, `MobileMdtController`, `MobileMdtScreen`, and `CountyDutyState`. No Unity compile, Play Mode, event workflow, duty-toggle regression, or iPhone/iPad test has been performed.
 - Current next phase: Phase 22 — add department selection foundations, beginning with Marion County Sheriff. Preserve the current single-department playable setup and avoid claiming multi-agency gameplay.
+
+
+## Phase 22 — department selection foundation (2026-11-28)
+
+- Added `DepartmentProfile` and `DepartmentSelectionManager`. Profile metadata includes department ID, display name, jurisdiction, default unit callsign, radio channel, and `isPlayable`.
+- Only `MARION_COUNTY_SHERIFF` / Marion County Sheriff's Office is currently playable. `SelectDepartment` rejects any ID not present and marked playable. Selection persists per active save profile using a profile-keyed PlayerPrefs preference.
+- `CountyPlayerRuntimeController.Initialize` ensures the manager exists. Traffic citation officer-unit metadata and active-dispatch duty checks use `CurrentUnitCallsign`. `MobileMdtScreen` discovers the manager, displays the current callsign, and subscribes to `DepartmentChanged` for refresh.
+- No Ocala PD, FHP, fire/rescue department gameplay, agency-specific missions, or multi-department progression is implemented.
+- Static brace checks passed for `DepartmentSelectionManager`, `CountyPlayerRuntimeController`, `MobileMdtScreen`, and `DispatchCallManager`. No Unity compilation, profile persistence test, department event runtime test, or iPhone/iPad test has been performed.
+- Current next phase: Phase 23 — add rank and XP career progression data models, keeping progression profile-scoped and separate from legal/case records.
