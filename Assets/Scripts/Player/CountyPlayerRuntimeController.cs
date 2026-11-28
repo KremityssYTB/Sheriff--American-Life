@@ -42,6 +42,7 @@ namespace SheriffAmericanLife
         private DepartmentSelectionManager departmentManager;
         private DeputyCareerBook careerBook;
         private VehicleOwnershipBook vehicleOwnershipBook;
+        private VehiclePrefabReadinessGate vehiclePrefabReadinessGate;
         private ResidentialGarageSlot homeGarageSlot;
         private PatrolShiftBook shiftBook;
         private DeputyEquipmentBook equipmentBook;
@@ -87,6 +88,7 @@ namespace SheriffAmericanLife
             if (departmentManager == null)
                 departmentManager = worldRoot.gameObject.AddComponent<DepartmentSelectionManager>();
             vehicleOwnershipBook = worldRoot.GetComponent<VehicleOwnershipBook>();
+            vehiclePrefabReadinessGate = worldRoot.GetComponent<VehiclePrefabReadinessGate>();
             if (vehicleOwnershipBook == null)
                 vehicleOwnershipBook = worldRoot.gameObject.AddComponent<VehicleOwnershipBook>();
             homeGarageSlot = worldRoot.GetComponentInChildren<ResidentialGarageSlot>();
@@ -1026,6 +1028,13 @@ namespace SheriffAmericanLife
                 (!settingsOpen && !inVehicle && player != null &&
                     homeInteraction.IsInRange(player.transform.position));
             touchControls.SetHomeContext(available, homeInteraction.IsInside, homeInteraction.DisplayName);
+            bool garageInRange = !settingsOpen && !inVehicle && player != null &&
+                homeGarageSlot != null && homeGarageSlot.IsInRange(player.transform.position);
+            touchControls.SetGarageContext(garageInRange,
+                vehiclePrefabReadinessGate != null && vehiclePrefabReadinessGate.IsReady,
+                vehiclePrefabReadinessGate != null
+                    ? vehiclePrefabReadinessGate.Status
+                    : "Vehicle prefab readiness gate unavailable.");
             bool canRest = homeInteraction.IsInside && !settingsOpen &&
                 dutyState != null && !dutyState.IsOnDuty &&
                 (shiftBook == null || shiftBook.ActiveShift == null);
