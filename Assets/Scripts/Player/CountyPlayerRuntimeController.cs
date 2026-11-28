@@ -44,6 +44,7 @@ namespace SheriffAmericanLife
         private PatrolShiftBook shiftBook;
         private DeputyEquipmentBook equipmentBook;
         private DeputyAppearanceBook appearanceBook;
+        private RadioEventBook radioBook;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
         private CivilianCharacter focusedCivilian;
@@ -81,8 +82,16 @@ namespace SheriffAmericanLife
             if (appearanceBook == null)
                 appearanceBook = worldRoot.gameObject.AddComponent<DeputyAppearanceBook>();
             if (appearanceBook != null) appearanceBook.ConfigureDutyState(dutyState);
+            radioBook = worldRoot.GetComponent<RadioEventBook>();
+            if (radioBook == null)
+                radioBook = worldRoot.gameObject.AddComponent<RadioEventBook>();
+            if (radioBook != null) radioBook.Configure(dutyState, departmentManager);
             DispatchCallManager dispatchManager = worldRoot.GetComponent<DispatchCallManager>();
-            if (dispatchManager != null) dispatchManager.ConfigureDutyState(dutyState);
+            if (dispatchManager != null)
+            {
+                dispatchManager.ConfigureDutyState(dutyState);
+                dispatchManager.ConfigureRadioBook(radioBook);
+            }
             if (shiftBook != null && !shiftBook.StartShift(
                 departmentManager != null ? departmentManager.CurrentUnitCallsign : "OCALA-1"))
             {
