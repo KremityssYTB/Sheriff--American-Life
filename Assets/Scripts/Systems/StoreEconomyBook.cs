@@ -206,8 +206,12 @@ namespace SheriffAmericanLife
             nextSequence = Mathf.Max(1, data.nextSequence);
             inventory.Clear();
             foreach (StoreInventoryEntry item in data.inventory)
-                if (item != null && FindProduct(item.itemId) != null && item.quantity > 0)
-                    inventory.Add(item);
+            {
+                if (item == null || FindProduct(item.itemId) == null || item.quantity <= 0) continue;
+                StoreInventoryEntry existing = inventory.Find(value => value.itemId == item.itemId);
+                if (existing == null) inventory.Add(item);
+                else existing.quantity = Mathf.Min(999, existing.quantity + item.quantity);
+            }
             transactions.Clear();
             transactions.AddRange(data.transactions.FindAll(item => item != null &&
                 !string.IsNullOrEmpty(item.transactionId)));
