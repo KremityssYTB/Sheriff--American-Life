@@ -123,6 +123,8 @@ namespace SheriffAmericanLife
 
             int oldBalance = balance;
             int oldQuantity = GetInventoryQuantity(itemId);
+            if (oldQuantity + quantity > 999)
+                return Result(false, "Inventory stack limit reached.");
             int oldSequence = nextSequence;
             StoreInventoryEntry entry = inventory.Find(item => item != null && item.itemId == itemId);
             bool createdInventoryEntry = entry == null;
