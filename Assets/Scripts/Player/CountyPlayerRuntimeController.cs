@@ -59,6 +59,8 @@ namespace SheriffAmericanLife
                 worldRoot.gameObject.AddComponent<SaveProfileManager>();
             performanceSettings = worldRoot.GetComponent<MobilePerformanceBootstrap>();
             dutyState = gameObject.AddComponent<CountyDutyState>();
+            DispatchCallManager dispatchManager = worldRoot.GetComponent<DispatchCallManager>();
+            if (dispatchManager != null) dispatchManager.ConfigureDutyState(dutyState);
             reportBook = worldRoot.GetComponent<IncidentReportBook>();
             if (worldRoot.GetComponent<CaseFileIndex>() == null)
                 worldRoot.gameObject.AddComponent<CaseFileIndex>();
@@ -297,7 +299,10 @@ namespace SheriffAmericanLife
                     ToggleVehicle();
                     break;
                 case "duty":
-                    if (dutyState != null) dutyState.ToggleDuty();
+                    if (dutyState != null && dutyState.IsOnDuty && HasOutstandingDutyWork())
+                        Debug.LogWarning("Resolve or cancel active dispatch work, end traffic stops, and complete prisoner transport before going off duty.");
+                    else if (dutyState != null)
+                        dutyState.ToggleDuty();
                     break;
                 case "camera":
                     if (cameraModes != null) cameraModes.ToggleCameraMode();
@@ -354,6 +359,15 @@ namespace SheriffAmericanLife
                 case "traffic_end": EndTrafficStop(); break;
                 case "transport_book": CompletePrisonerTransport(FindPendingTransportBooking()); break;
             }
+        }
+
+        private bool HasOutstandingDutyWork()
+        {
+            if (activeTrafficStop != null || escortedPrisoner != null) return true;
+            DispatchCallManager dispatch = worldRoot != null
+                ? worldRoot.GetComponent<DispatchCallManager>()
+                : null;
+            return dispatch != null && dispatch.HasActiveCallsForUnit("OCALA-1");
         }
 
         private void HandleTouchControlChanged(string control, bool pressed)
