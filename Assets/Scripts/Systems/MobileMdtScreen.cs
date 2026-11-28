@@ -425,6 +425,16 @@ namespace SheriffAmericanLife
                 AddContentText("Radio is local text event logging only. No voice chat, live radio audio, or multiplayer transmission is implemented.", 16);
 
                 AddContentText("BACKUP REQUESTS", 22);
+                DispatchCall selectedForBackup = mdt.SelectedCall;
+                if (selectedForBackup != null && mdt.CanOperateDispatch)
+                {
+                    GameObject requestButton = MakeButtonObject("REQUEST BACKUP FOR " + selectedForBackup.callId,
+                        detailsContent, () => {
+                            mdt.RequestBackup("Assistance requested for " + selectedForBackup.callId, selectedForBackup.location);
+                            RefreshDetails();
+                        });
+                    requestButton.AddComponent<LayoutElement>().preferredHeight = 52f;
+                }
                 IReadOnlyList<BackupRequestRecord> backupRequests = mdt.BackupRequests;
                 int firstBackup = Mathf.Max(0, backupRequests.Count - 5);
                 if (backupRequests.Count == 0) AddContentText("No backup requests recorded.", 18);
@@ -435,8 +445,21 @@ namespace SheriffAmericanLife
                         "\nREQUESTING: " + request.requestingUnit +
                         "  |  RESPONDING: " + (string.IsNullOrEmpty(request.respondingUnit) ? "UNASSIGNED" : request.respondingUnit) +
                         "\n" + request.reason + "  |  " + request.updatedAt, 17);
+
+                    if (mdt.CanOperateDispatch && request.status == BackupRequestStatus.Requested)
+                        AddSmallAction("SIMULATE OCALA-2 ACK", () => mdt.AcknowledgeBackup(request.requestId, "OCALA-2"));
+                    else if (mdt.CanOperateDispatch && request.status == BackupRequestStatus.Acknowledged)
+                        AddSmallAction("MARK BACKUP EN ROUTE", () => mdt.MarkBackupEnRoute(request.requestId));
+                    else if (mdt.CanOperateDispatch && request.status == BackupRequestStatus.EnRoute)
+                        AddSmallAction("MARK BACKUP ON SCENE", () => mdt.MarkBackupOnScene(request.requestId));
+                    else if (mdt.CanOperateDispatch && request.status == BackupRequestStatus.OnScene)
+                        AddSmallAction("MARK BACKUP CLEARED", () => mdt.MarkBackupCleared(request.requestId));
+
+                    if (mdt.CanOperateDispatch && (request.status == BackupRequestStatus.Requested ||
+                        request.status == BackupRequestStatus.Acknowledged || request.status == BackupRequestStatus.EnRoute))
+                        AddSmallAction("CANCEL BACKUP REQUEST", () => mdt.CancelBackup(request.requestId, "Cancelled by requesting unit"));
                 }
-                AddContentText("Backup requests track local response state only. No AI deputy is spawned and no networked unit is dispatched.", 16);
+                AddContentText("Responding unit actions are simulated local state. No AI deputy is spawned and no networked unit is dispatched.", 16);
             }
 
             DispatchCall call = mdt.SelectedCall;
@@ -515,6 +538,16 @@ namespace SheriffAmericanLife
             input.text = value ?? string.Empty;
             go.AddComponent<LayoutElement>().preferredHeight = 62f;
             return input;
+        }
+
+        private void AddSmallAction(string label, UnityEngine.Events.UnityAction action)
+        {
+            GameObject button = MakeButtonObject(label, detailsContent, () =>
+            {
+                action?.Invoke();
+                RefreshDetails();
+            });
+            button.AddComponent<LayoutElement>().preferredHeight = 48f;
         }
 
         private void AddContentText(string value, int size)
