@@ -422,3 +422,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - MDT supports simulated backup request progression using OCALA-2 as a manually acknowledged responder; no AI unit or network dispatch is created.
 - Startup integrity audit now checks career, shifts, backup requests, radio events, and active patrol-zone validity in addition to the earlier ledgers.
 - Phases 1–30 are complete as source-level milestones. Unity compilation, Play Mode, end-to-end workflow, persistence/restart, and iPhone/iPad validation remain outstanding.
+
+
+## Phase 31 — first usable convenience store interaction (2026-11-28)
+
+- Added the Ocala Quick Stop greybox with a front entrance opening, window/sign, shelves, counter, and a local interaction point.
+- On foot and within range, the mobile HUD shows ENTER STORE. The panel opens/closes and automatically closes when leaving the area or opening Settings.
+- Purchases, stock, prices, and in-game currency are not implemented yet; those are Phase 32.
+- Static brace/escape checks passed for store, bootstrap, player controller, and touch UI sources. Unity compile, collision testing, mobile layout, and device tests remain unverified.
