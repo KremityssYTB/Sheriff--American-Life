@@ -669,3 +669,14 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Static brace-balance checks passed for `MobileMdtScreen`, `MobileMdtController`, `CaseFileIndex`, `DispatchCallManager`, `TrafficCitationBook`, `ArrestBookingBook`, and `CountyPlayerRuntimeController`. This does not prove C# compilation or Unity UI behavior.
 - No Unity compilation, Play Mode, TMP input interaction, case-search runtime test, portrait/landscape/iPad layout inspection, or iPhone/iPad device test has been performed.
 - Current next phase: Phase 17 — add save-slot/profile metadata and a clean new-game flow. First inspect current save ownership and avoid overwriting a user's existing local ledgers.
+
+
+## Phase 17 — save profiles and clean new game (2026-11-28)
+
+- Added `SaveProfileManager` and static `SaveProfileContext`. The profile catalog is versioned JSON at the persistent-data root; active profile ID is stored in PlayerPrefs. IDs are restricted to letters, digits, hyphens, and underscores.
+- `CreateNewGameProfile` adds an isolated metadata slot but does not activate it. `StartNewGame` creates a profile, switches active ID, and reloads the current scene only if it is in Build Settings. `SelectProfile` validates catalog membership and reloads the current build-settings scene after switching. This avoids active in-memory ledgers writing to a different slot after selection.
+- `LocalJsonSave` writes to `Profiles/<activeProfileId>/<fileName>`. On the Default profile only, if no scoped save exists, it copies an existing legacy root-level file into the Default folder before reading; the original root file is retained. Other profiles never import Default/root legacy data.
+- Migrated `ArrestBookingBook`, `TrafficCitationBook`, and `TrafficDriverHistoryBook` to `LocalJsonSave`; the incident, witness, and dispatch books already used it. All six persistent gameplay ledgers are now profile-scoped.
+- Invalid profile catalog content is copied to a timestamped `.invalid-*` backup before the default catalog is recreated. No profile deletion/wipe API exists. The manager is added to the runtime world root. A visible front-end profile menu remains future work.
+- Static brace checks passed for the profile manager, helper, six ledgers, and runtime controller. No Unity compilation, profile switching, scene reload, legacy migration, JSON round-trip, iOS filesystem, or device test has been performed.
+- Current next phase: Phase 18 — add save diagnostics and user-facing recovery messaging. Inspect existing settings/MDT surfaces and avoid exposing raw filesystem paths or personal device data.
