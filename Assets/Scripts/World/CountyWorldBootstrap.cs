@@ -77,6 +77,17 @@ namespace SheriffAmericanLife
             Make("Quick Stop Shelf A", PrimitiveType.Cube, new Vector3(45,1.1f,117), new Vector3(1.2f,2.2f,8f), new Color(.42f,.35f,.25f));
             Make("Quick Stop Shelf B", PrimitiveType.Cube, new Vector3(50,1.1f,124), new Vector3(7f,2.2f,1.2f), new Color(.42f,.35f,.25f));
             Make("Quick Stop Counter", PrimitiveType.Cube, new Vector3(63,1f,124), new Vector3(5f,2f,1.4f), new Color(.24f,.22f,.2f));
+            Transform serviceRoot = new GameObject("Ocala Auto Service").transform;
+            serviceRoot.SetParent(root, false);
+            serviceRoot.position = new Vector3(82f, 0f, 120f);
+            serviceRoot.gameObject.AddComponent<VehicleServicePoint>()
+                .Configure("OCALA_AUTO_SERVICE", "Ocala Auto Service", 17f);
+            Make("Auto Service Pad", PrimitiveType.Cube, new Vector3(82f,.08f,120f),
+                new Vector3(20f,.16f,18f), new Color(.28f,.3f,.32f));
+            Make("Auto Service Sign", PrimitiveType.Cube, new Vector3(82f,3.4f,111f),
+                new Vector3(9f,2.4f,.35f), new Color(.08f,.2f,.22f));
+            Make("Auto Service Lift Marker", PrimitiveType.Cube, new Vector3(82f,.22f,120f),
+                new Vector3(8f,.12f,12f), new Color(.85f,.72f,.16f));
 
             Transform homeRoot = new GameObject("Ocala Starter Home").transform;
             homeRoot.SetParent(root, false);
