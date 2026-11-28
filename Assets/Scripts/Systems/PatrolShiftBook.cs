@@ -56,6 +56,8 @@ namespace SheriffAmericanLife
         private ArrestBookingBook bookings;
         private BackupRequestBook backupBook;
         private PatrolZoneManager patrolZones;
+        private RadioEventBook radioBook;
+        private Func<bool> dutyBlocker;
 
         public PatrolShiftRecord ActiveShift => activeShift;
         public IReadOnlyList<PatrolShiftRecord> RecentShifts => recentShifts;
@@ -63,6 +65,8 @@ namespace SheriffAmericanLife
 
         public void ConfigureBackupBook(BackupRequestBook book) => backupBook = book;
         public void ConfigurePatrolZones(PatrolZoneManager zones) => patrolZones = zones;
+        public void ConfigureRadioBook(RadioEventBook radio) => radioBook = radio;
+        public void ConfigureDutyBlocker(Func<bool> blocker) => dutyBlocker = blocker;
 
         private void Awake()
         {
@@ -74,6 +78,7 @@ namespace SheriffAmericanLife
             bookings = GetComponent<ArrestBookingBook>();
             backupBook = GetComponent<BackupRequestBook>();
             patrolZones = GetComponent<PatrolZoneManager>();
+            radioBook = GetComponent<RadioEventBook>();
             Load();
         }
 
@@ -104,6 +109,8 @@ namespace SheriffAmericanLife
             };
             nextSequence++;
             Save();
+            if (radioBook != null) radioBook.RecordUnitStatus(activeShift.unitCallsign,
+                "Shift started. Patrol assignment: " + activeShift.patrolAssignment);
             ShiftChanged?.Invoke();
             return true;
         }
@@ -128,6 +135,7 @@ namespace SheriffAmericanLife
             if (activeShift == null || activeShift.status != PatrolShiftStatus.Active ||
                 activeShift.shiftId != shiftId)
                 return false;
+            if (dutyBlocker != null && dutyBlocker()) return false;
             if (dispatch != null && dispatch.HasActiveCallsForUnit(activeShift.unitCallsign))
                 return false;
             if (backupBook != null && backupBook.HasActiveRequestForUnit(activeShift.unitCallsign))
@@ -158,6 +166,8 @@ namespace SheriffAmericanLife
                 ". Reports: " + activeShift.reportsCreated + ". Citations: " + activeShift.citationsIssued +
                 ". Bookings: " + activeShift.bookingsCreated + ". XP: " + activeShift.experienceAwarded + ".";
 
+            if (radioBook != null)
+                radioBook.RecordUnitStatus(activeShift.unitCallsign, "Shift ended. " + activeShift.summary);
             recentShifts.Insert(0, activeShift);
             if (recentShifts.Count > MaximumRecentShifts)
                 recentShifts.RemoveAt(recentShifts.Count - 1);
