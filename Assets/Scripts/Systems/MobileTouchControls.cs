@@ -82,7 +82,7 @@ namespace SheriffAmericanLife
                 repairLabel.text = condition >= 100 ? "CONDITION FULL" : "REPAIR +20%  |  25 CC";
         }
 
-        public void SetGarageContext(bool inRange, bool prefabReady, string status)
+        public void SetGarageContext(bool inRange, bool prefabReady)
         {
             if (actionButtons.TryGetValue("vehicle_garage_status", out GameObject garageButton))
             {
