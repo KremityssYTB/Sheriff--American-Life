@@ -40,6 +40,7 @@ namespace SheriffAmericanLife
         private bool inVehicle;
         private CountyDutyState dutyState;
         private DepartmentSelectionManager departmentManager;
+        private DeputyCareerBook careerBook;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
         private CivilianCharacter focusedCivilian;
@@ -61,6 +62,9 @@ namespace SheriffAmericanLife
             departmentManager = worldRoot.GetComponent<DepartmentSelectionManager>();
             if (departmentManager == null)
                 departmentManager = worldRoot.gameObject.AddComponent<DepartmentSelectionManager>();
+            careerBook = worldRoot.GetComponent<DeputyCareerBook>();
+            if (careerBook == null)
+                careerBook = worldRoot.gameObject.AddComponent<DeputyCareerBook>();
             performanceSettings = worldRoot.GetComponent<MobilePerformanceBootstrap>();
             dutyState = gameObject.AddComponent<CountyDutyState>();
             DispatchCallManager dispatchManager = worldRoot.GetComponent<DispatchCallManager>();
