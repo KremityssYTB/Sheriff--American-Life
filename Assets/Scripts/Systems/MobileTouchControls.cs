@@ -86,6 +86,7 @@ namespace SheriffAmericanLife
             if (homeStorageDetails != null)
                 homeStorageDetails.text = "POCKET INVENTORY: " + (inventorySummary ?? "Empty") +
                     "\nHOME STORAGE: " + (storageSummary ?? "Empty") +
+                    "\n" + (needsSummary ?? "NEEDS UNAVAILABLE") +
                     "\n" + (string.IsNullOrWhiteSpace(statusMessage)
                         ? "Tap an item to move one unit. All transfers are local."
                         : statusMessage);
