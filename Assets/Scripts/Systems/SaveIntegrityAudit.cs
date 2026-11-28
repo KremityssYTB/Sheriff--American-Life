@@ -200,7 +200,8 @@ namespace SheriffAmericanLife
                         string.IsNullOrWhiteSpace(item.ownershipType) || string.IsNullOrWhiteSpace(item.garageId) ||
                         string.IsNullOrWhiteSpace(item.garageSlotId) || item.fuelPercent < 0 ||
                         item.fuelPercent > 100 || item.conditionPercent < 0 ||
-                        item.conditionPercent > 100 || item.odometerKm < 0f)
+                        item.conditionPercent > 100 || float.IsNaN(item.odometerKm) ||
+                        float.IsInfinity(item.odometerKm) || item.odometerKm < 0f)
                         result.invalidVehicleOwnershipCount++;
                 if (result.invalidVehicleOwnershipCount > 0)
                     result.issues.Add("Vehicle ownership or garage records failed validation.");
