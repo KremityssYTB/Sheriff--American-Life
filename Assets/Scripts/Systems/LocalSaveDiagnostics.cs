@@ -19,7 +19,7 @@ namespace SheriffAmericanLife
             {
                 string state = failedOperations > 0 ? "CHECK REQUIRED" : "OK";
                 return "SAVE " + state + "  |  LOADS " + successfulLoads +
-                    "  |  WRITES " + successfulWrites + "  |  MIGRATED " + migratedFiles +
+                    "  |  EMPTY " + missingLoads + "  |  WRITES " + successfulWrites + "  |  MIGRATED " + migratedFiles +
                     "  |  PROFILE " + SaveProfileContext.ActiveProfileId;
             }
         }
