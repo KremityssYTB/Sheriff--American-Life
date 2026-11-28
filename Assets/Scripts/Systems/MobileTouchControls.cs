@@ -66,7 +66,9 @@ namespace SheriffAmericanLife
             if (actionButtons.TryGetValue("home", out GameObject homeButton))
                 homeButton.SetActive(available);
             if (actionLabels.TryGetValue("home", out TextMeshProUGUI homeLabel))
-                homeLabel.text = inside ? "EXIT HOME" : "ENTER HOME";
+                homeLabel.text = inside ? "HOME" : "ENTER HOME";
+            if (actionButtons.TryGetValue("storage", out GameObject storageButton))
+                storageButton.SetActive(inside && available);
         }
 
         public void SetRestContext(bool available)
