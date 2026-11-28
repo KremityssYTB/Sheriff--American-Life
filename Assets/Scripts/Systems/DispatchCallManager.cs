@@ -63,6 +63,7 @@ namespace SheriffAmericanLife
         public void Configure(IncidentReportBook reports) => reportBook = reports;
         public void ConfigureDutyState(CountyDutyState state) => dutyState = state;
         private bool CanOperate => dutyState == null || dutyState.IsOnDuty;
+        public bool CanOperateDispatch => CanOperate;
 
         public IReadOnlyList<DispatchCall> Calls => calls;
         public event Action<DispatchCall> CallCreated;
