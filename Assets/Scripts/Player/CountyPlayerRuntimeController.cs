@@ -65,6 +65,13 @@ namespace SheriffAmericanLife
             citationBook = worldRoot.GetComponent<TrafficCitationBook>();
             driverHistoryBook = worldRoot.GetComponent<TrafficDriverHistoryBook>();
             arrestBookingBook = worldRoot.GetComponent<ArrestBookingBook>();
+            SaveIntegrityAuditResult saveAudit = SaveIntegrityAudit.Run(
+                reportBook,
+                worldRoot.GetComponent<WitnessStatementBook>(),
+                worldRoot.GetComponent<DispatchCallManager>(),
+                citationBook,
+                arrestBookingBook);
+            LocalSaveDiagnostics.RecordAudit(saveAudit);
             if (arrestBookingBook != null) arrestBookingBook.BookingsChanged += HandleBookingsChanged;
             interactions = worldRoot.GetComponent<OfficerInteractionController>();
             if (interactions != null)
