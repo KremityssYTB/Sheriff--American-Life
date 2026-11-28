@@ -446,6 +446,8 @@ namespace SheriffAmericanLife
                 case "home_storage_snack": TransferHomeItem("snack_pack"); break;
                 case "home_storage_first_aid": TransferHomeItem("first_aid_kit"); break;
                 case "home_storage_batteries": TransferHomeItem("flashlight_batteries"); break;
+                case "home_use_water": UseHomeConsumable("bottled_water"); break;
+                case "home_use_snack": UseHomeConsumable("snack_pack"); break;
                 case "store_buy_water": PurchaseStoreItem("bottled_water"); break;
                 case "store_buy_snack": PurchaseStoreItem("snack_pack"); break;
                 case "store_buy_first_aid": PurchaseStoreItem("first_aid_kit"); break;
@@ -916,6 +918,7 @@ namespace SheriffAmericanLife
             touchControls.SetHomeStorageContext(homeStorageOpen && homeInteraction.IsInside,
                 storeEconomy != null ? storeEconomy.GetInventorySummary() : "Inventory unavailable",
                 storeEconomy != null ? storeEconomy.GetHomeStorageSummary() : "Storage unavailable",
+                storeEconomy != null ? storeEconomy.NeedsSummary : "Needs unavailable",
                 homeStorageStatusMessage, storageCaptions);
         }
 
@@ -940,6 +943,22 @@ namespace SheriffAmericanLife
             homeStorageStatusMessage = transferred
                 ? "Moved one " + name + " between pocket inventory and home storage."
                 : "No transferable " + name + " available or storage stack is full.";
+        }
+
+        private void UseHomeConsumable(string itemId)
+        {
+            if (homeInteraction == null || !homeInteraction.IsInside || storeEconomy == null)
+            {
+                homeStorageStatusMessage = "Consumables can only be used from the home inventory panel.";
+                return;
+            }
+
+            bool used = storeEconomy.UseConsumable(itemId);
+            StoreProduct product = storeEconomy.FindProduct(itemId);
+            string name = product != null ? product.displayName : itemId;
+            homeStorageStatusMessage = used
+                ? "Used one " + name + ". " + storeEconomy.NeedsSummary
+                : "Cannot use " + name + ": no pocket stock or need is already full.";
         }
 
         private void RefreshCivilianFocus()
