@@ -299,3 +299,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added `CaseFileIndex`, automatically attached to the runtime world root, to build a read-only `CaseFileSnapshot` across the five ledgers for a supplied case ID.
 - Dispatch resolution/cancellation reports retain the dispatch case reference. Arrest and jail-intake reports retain the booking case reference. Citation follow-up reports retain the citation case reference. New citations/bookings receive stable default case IDs and expose `LinkToCase` for explicit joining.
 - No automatic identity inference, cloud sync, or legal records integration. Static source checks only; Unity compile, Play Mode, runtime index behavior, save compatibility, and device testing remain unverified.
+
+
+## Phase 16 — MDT case search and grouping (2026-11-28)
+
+- Added case-ID search to the MDT through the `CaseFileIndex` and `MobileMdtController` APIs.
+- Added a CASES tab to the runtime-generated MDT screen. It includes a text input, search action, matching case IDs, record counts by ledger, and a selected-case summary across incident reports, witness statements, dispatch calls, citations, and bookings.
+- Selected dispatch-call report/witness views now use the shared case index first and preserve their previous incident-reference fallback when the index is unavailable.
+- Static brace checks passed for the changed MDT and case-index sources. Unity compilation, runtime UI/input behavior, actual layout, and device tests remain unverified.
