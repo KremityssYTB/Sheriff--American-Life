@@ -103,8 +103,13 @@ namespace SheriffAmericanLife
         public bool SetRole(DeputyRole role)
         {
             if (IsOnDuty() || role != DeputyRole.PatrolDeputy) return false;
+            DeputyRole previousRole = profile.role;
             profile.role = role;
-            Save();
+            if (!Save())
+            {
+                profile.role = previousRole;
+                return false;
+            }
             AppearanceChanged?.Invoke();
             return true;
         }
@@ -118,13 +123,20 @@ namespace SheriffAmericanLife
                 return false;
 
             AppearanceSelection selection = profile.selections.Find(item => item != null && item.slot == slot);
-            if (selection == null)
+            bool created = selection == null;
+            if (created)
             {
                 selection = new AppearanceSelection { slot = slot };
                 profile.selections.Add(selection);
             }
+            string previousOptionId = selection.optionId;
             selection.optionId = optionId;
-            Save();
+            if (!Save())
+            {
+                if (created) profile.selections.Remove(selection);
+                else selection.optionId = previousOptionId;
+                return false;
+            }
             AppearanceChanged?.Invoke();
             return true;
         }
@@ -229,9 +241,9 @@ namespace SheriffAmericanLife
             }
         }
 
-        private void Save()
+        private bool Save()
         {
-            LocalJsonSave.TrySave(SaveFileName, new SaveData { profile = profile });
+            return LocalJsonSave.TrySave(SaveFileName, new SaveData { profile = profile });
         }
     }
 }
