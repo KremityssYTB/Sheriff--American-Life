@@ -9,7 +9,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 14. Add shared local-save infrastructure, schema migration policy, and corruption recovery.
 15. Add cross-ledger case references, a read-only case index, and explicit citation/booking linking.
 16. Add MDT case-level grouping, searchable case IDs, and cross-ledger case summaries.
-17. Add save-slot/profile metadata and a clean new-game flow.
+17. Add save-slot/profile metadata, profile-scoped ledgers, legacy-save migration, and a non-destructive new-game flow.
 18. Add save diagnostics and user-facing recovery messaging.
 19. Add bounded retention, export-safe fictional record snapshots, and storage limits.
 20. Audit all gameplay records for restart consistency and duplicate identifiers.
@@ -86,3 +86,13 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - The selected-call witness/report panels now prefer the shared case index while retaining the legacy incident lookup fallback if the index is unavailable. The MDT controller accepts an optional index reference and can locate one in the scene.
 - The seven MDT tabs use narrower equal-width buttons to retain the existing top-row layout. This is source-authored responsive UI; actual touch target sizes and readability have not been device-tested.
 - Static source checks only. Unity compilation, TMP input behavior, case search results, portrait/landscape layout, and iPhone/iPad tests remain outstanding.
+
+
+## Phase 17 — save profiles and clean new game (2026-11-28)
+
+- Added `SaveProfileManager` and `SaveProfileContext` with a versioned local profile catalog, a persistent active-profile preference, profile selection, and new-game profile creation. Starting a new profile or selecting another profile reloads the active scene so existing in-memory ledgers do not accidentally write into the newly selected slot.
+- `LocalJsonSave` now writes under `Application.persistentDataPath/Profiles/<profileId>/`. When the Default profile has no scoped copy, it copies any legacy root-level ledger save into the Default folder before loading; the original legacy file is retained.
+- Migrated all six persistent gameplay ledgers—incident reports, witness statements, dispatch calls, bookings, citations, and driver history—to the shared profile-aware JSON helper.
+- Invalid profile catalogs are preserved as timestamped copies before a replacement default catalog is written. No profile deletion or save wiping is provided.
+- `SaveProfileManager` is registered on the runtime world root. The profile creation/selection APIs are available for a future front-end menu; no visible save-slot menu was built in this phase.
+- Static source checks only. Unity compilation, profile switching, legacy migration, JSON round-trip, scene reload, and device tests remain outstanding.
