@@ -53,10 +53,13 @@ namespace SheriffAmericanLife
         private IncidentReportBook reports;
         private TrafficCitationBook citations;
         private ArrestBookingBook bookings;
+        private BackupRequestBook backupBook;
 
         public PatrolShiftRecord ActiveShift => activeShift;
         public IReadOnlyList<PatrolShiftRecord> RecentShifts => recentShifts;
         public event Action ShiftChanged;
+
+        public void ConfigureBackupBook(BackupRequestBook book) => backupBook = book;
 
         private void Awake()
         {
@@ -114,6 +117,8 @@ namespace SheriffAmericanLife
                 activeShift.shiftId != shiftId)
                 return false;
             if (dispatch != null && dispatch.HasActiveCallsForUnit(activeShift.unitCallsign))
+                return false;
+            if (backupBook != null && backupBook.HasActiveRequestForUnit(activeShift.unitCallsign))
                 return false;
 
             activeShift.endedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
