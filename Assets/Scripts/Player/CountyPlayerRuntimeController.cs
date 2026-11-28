@@ -46,6 +46,7 @@ namespace SheriffAmericanLife
         private DeputyAppearanceBook appearanceBook;
         private RadioEventBook radioBook;
         private BackupRequestBook backupBook;
+        private PatrolZoneManager patrolZoneManager;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
         private CivilianCharacter focusedCivilian;
@@ -70,6 +71,9 @@ namespace SheriffAmericanLife
             careerBook = worldRoot.GetComponent<DeputyCareerBook>();
             if (careerBook == null)
                 careerBook = worldRoot.gameObject.AddComponent<DeputyCareerBook>();
+            patrolZoneManager = worldRoot.GetComponent<PatrolZoneManager>();
+            if (patrolZoneManager == null)
+                patrolZoneManager = worldRoot.gameObject.AddComponent<PatrolZoneManager>();
             shiftBook = worldRoot.GetComponent<PatrolShiftBook>();
             if (shiftBook == null)
                 shiftBook = worldRoot.gameObject.AddComponent<PatrolShiftBook>();
@@ -91,7 +95,11 @@ namespace SheriffAmericanLife
             if (backupBook == null)
                 backupBook = worldRoot.gameObject.AddComponent<BackupRequestBook>();
             if (backupBook != null) backupBook.Configure(dutyState, departmentManager, radioBook);
-            if (shiftBook != null) shiftBook.ConfigureBackupBook(backupBook);
+            if (shiftBook != null)
+            {
+                shiftBook.ConfigureBackupBook(backupBook);
+                shiftBook.ConfigurePatrolZones(patrolZoneManager);
+            }
             DispatchCallManager dispatchManager = worldRoot.GetComponent<DispatchCallManager>();
             if (dispatchManager != null)
             {
