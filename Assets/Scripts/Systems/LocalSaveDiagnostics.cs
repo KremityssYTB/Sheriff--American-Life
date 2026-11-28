@@ -12,6 +12,7 @@ namespace SheriffAmericanLife
         private static int failedOperations;
         private static int migratedFiles;
         private static string lastIssue = string.Empty;
+        private static string lastAuditSummary = string.Empty;
 
         public static string Summary
         {
@@ -20,7 +21,8 @@ namespace SheriffAmericanLife
                 string state = failedOperations > 0 ? "CHECK REQUIRED - KEEP APP DATA" : "OK";
                 return "SAVE " + state + "  |  LOADS " + successfulLoads +
                     "  |  EMPTY " + missingLoads + "  |  WRITES " + successfulWrites + "  |  MIGRATED " + migratedFiles +
-                    "  |  PROFILE " + SaveProfileContext.ActiveProfileId;
+                    "  |  PROFILE " + SaveProfileContext.ActiveProfileId +
+                    (string.IsNullOrEmpty(lastAuditSummary) ? "" : "  |  " + lastAuditSummary);
             }
         }
 
@@ -52,6 +54,14 @@ namespace SheriffAmericanLife
             Debug.LogWarning("[SAVE DIAGNOSTICS] " + lastIssue);
         }
 
+        public static void RecordAudit(SaveIntegrityAuditResult result)
+        {
+            if (result == null) return;
+            lastAuditSummary = result.Summary;
+            if (result.duplicateIdCount > 0)
+                RecordIssue("Duplicate record identifiers were found. Preserve app data for review.");
+        }
+
         public static void ResetSessionCounters()
         {
             successfulLoads = 0;
@@ -60,6 +70,7 @@ namespace SheriffAmericanLife
             failedOperations = 0;
             migratedFiles = 0;
             lastIssue = string.Empty;
+            lastAuditSummary = string.Empty;
         }
     }
 }
