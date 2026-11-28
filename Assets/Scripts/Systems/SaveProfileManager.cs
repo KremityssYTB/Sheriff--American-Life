@@ -62,6 +62,7 @@ namespace SheriffAmericanLife
         }
 
         private const int CatalogVersion = 1;
+        private const int MaximumProfiles = 10;
         private const string CatalogFileName = "save-profiles.json";
         private readonly List<SaveProfileMetadata> profiles = new List<SaveProfileMetadata>();
 
@@ -92,6 +93,12 @@ namespace SheriffAmericanLife
 
         public SaveProfileMetadata CreateNewGameProfile(string displayName)
         {
+            if (profiles.Count >= MaximumProfiles)
+            {
+                Debug.LogWarning("Save profile limit reached. Existing profiles were left untouched.");
+                return null;
+            }
+
             string safeName = string.IsNullOrWhiteSpace(displayName)
                 ? "New Game"
                 : displayName.Trim();
