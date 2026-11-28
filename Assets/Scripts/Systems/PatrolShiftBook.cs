@@ -21,11 +21,13 @@ namespace SheriffAmericanLife
         public int callsResolved;
         public int citationsIssued;
         public int bookingsCreated;
+        public int backupRequestsCreated;
         public int experienceAwarded;
         public string summary;
         public int reportsAtStart;
         public int citationsAtStart;
         public int bookingsAtStart;
+        public int backupRequestsAtStart;
         public int resolvedCallsAtStart;
     }
 
@@ -105,6 +107,7 @@ namespace SheriffAmericanLife
                 reportsAtStart = reports != null ? reports.Reports.Count : 0,
                 citationsAtStart = citations != null ? citations.Citations.Count : 0,
                 bookingsAtStart = bookings != null ? bookings.Records.Count : 0,
+                backupRequestsAtStart = backupBook != null ? backupBook.Requests.Count : 0,
                 resolvedCallsAtStart = CountResolvedCalls(unitCallsign)
             };
             nextSequence++;
@@ -151,6 +154,8 @@ namespace SheriffAmericanLife
                 (citations != null ? citations.Citations.Count : 0) - activeShift.citationsAtStart);
             activeShift.bookingsCreated = Mathf.Max(0,
                 (bookings != null ? bookings.Records.Count : 0) - activeShift.bookingsAtStart);
+            activeShift.backupRequestsCreated = Mathf.Max(0,
+                (backupBook != null ? backupBook.Requests.Count : 0) - activeShift.backupRequestsAtStart);
             activeShift.callsResolved = Mathf.Max(0, CountResolvedCalls(activeShift.unitCallsign) - activeShift.resolvedCallsAtStart);
 
             int xp = Mathf.Clamp(50 + activeShift.callsResolved * 10, 50, 200);
@@ -166,7 +171,8 @@ namespace SheriffAmericanLife
             activeShift.summary =
                 "Shift " + activeShift.shiftId + " completed. Calls resolved: " + activeShift.callsResolved +
                 ". Reports: " + activeShift.reportsCreated + ". Citations: " + activeShift.citationsIssued +
-                ". Bookings: " + activeShift.bookingsCreated + ". XP: " + activeShift.experienceAwarded + ".";
+                ". Bookings: " + activeShift.bookingsCreated + ". Backup requests: " + activeShift.backupRequestsCreated +
+                ". XP: " + activeShift.experienceAwarded + ".";
 
             if (radioBook != null)
                 radioBook.RecordUnitStatus(activeShift.unitCallsign, "Shift ended. " + activeShift.summary);
