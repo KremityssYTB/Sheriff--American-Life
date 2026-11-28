@@ -157,6 +157,12 @@ namespace SheriffAmericanLife
             return FindCase(key);
         }
 
+        public string BuildPrivacySafeExport()
+        {
+            return FictionalRecordExportService.BuildJson(
+                reports, witnesses, dispatch, citations, bookingBook);
+        }
+
         public bool AcceptSelectedCall(string unitName)
         {
             DispatchCall call = SelectedCall;
