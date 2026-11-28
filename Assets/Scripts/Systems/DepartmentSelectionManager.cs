@@ -33,6 +33,14 @@ namespace SheriffAmericanLife
 
         [SerializeField] private string selectedDepartmentId = "MARION_COUNTY_SHERIFF";
 
+        private string PreferenceKey => "SheriffAmericanLife.Department." + SaveProfileContext.ActiveProfileId;
+
+        private void Awake()
+        {
+            string saved = PlayerPrefs.GetString(PreferenceKey, selectedDepartmentId);
+            if (!SelectDepartment(saved)) SelectDepartment("MARION_COUNTY_SHERIFF");
+        }
+
         public IReadOnlyList<DepartmentProfile> Departments => departments;
         public DepartmentProfile CurrentDepartment =>
             departments.Find(item => item != null && item.departmentId == selectedDepartmentId && item.isPlayable);
@@ -46,6 +54,8 @@ namespace SheriffAmericanLife
                 string.Equals(item.departmentId, departmentId, StringComparison.Ordinal));
             if (selected == null) return false;
             selectedDepartmentId = selected.departmentId;
+            PlayerPrefs.SetString(PreferenceKey, selectedDepartmentId);
+            PlayerPrefs.Save();
             DepartmentChanged?.Invoke(selected);
             return true;
         }
