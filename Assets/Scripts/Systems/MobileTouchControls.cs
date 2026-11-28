@@ -20,6 +20,8 @@ namespace SheriffAmericanLife
         private GameObject homeStoragePanel;
         private TextMeshProUGUI homeStorageDetails;
         private readonly Dictionary<string, TextMeshProUGUI> homeStorageLabels = new Dictionary<string, TextMeshProUGUI>();
+        private GameObject wardrobePanel;
+        private readonly Dictionary<string, TextMeshProUGUI> wardrobeLabels = new Dictionary<string, TextMeshProUGUI>();
         private readonly Dictionary<string, Button> contextButtons = new Dictionary<string, Button>();
         private GameObject civilianPanel;
         private TextMeshProUGUI civilianHeader;
@@ -69,6 +71,19 @@ namespace SheriffAmericanLife
                 homeLabel.text = inside ? "HOME" : "ENTER HOME";
             if (actionButtons.TryGetValue("storage", out GameObject storageButton))
                 storageButton.SetActive(inside && available);
+        }
+
+        public void SetWardrobeContext(bool visible, string uniform, string shirt, string headwear)
+        {
+            if (wardrobePanel == null) return;
+            wardrobePanel.SetActive(visible);
+            if (!visible) return;
+            if (wardrobeLabels.TryGetValue("uniform", out TextMeshProUGUI uniformLabel))
+                uniformLabel.text = "UNIFORM  |  " + (uniform ?? "Not selected");
+            if (wardrobeLabels.TryGetValue("shirt", out TextMeshProUGUI shirtLabel))
+                shirtLabel.text = "SHIRT  |  " + (shirt ?? "Not selected");
+            if (wardrobeLabels.TryGetValue("headwear", out TextMeshProUGUI headwearLabel))
+                headwearLabel.text = "HEADWEAR  |  " + (headwear ?? "Not selected");
         }
 
         public void SetRestContext(bool available)
@@ -294,6 +309,7 @@ namespace SheriffAmericanLife
             AddActionButton("store", "ENTER STORE", new Vector2(.84f,.36f), new Vector2(.975f,.47f));
             AddActionButton("home", "ENTER HOME", new Vector2(.84f,.23f), new Vector2(.975f,.34f));
             AddActionButton("storage", "STORAGE", new Vector2(.68f,.23f), new Vector2(.82f,.34f));
+            AddActionButton("wardrobe", "WARDROBE", new Vector2(.68f,.10f), new Vector2(.82f,.21f));
             AddActionButton("rest", "REST 8 HOURS", new Vector2(.84f,.10f), new Vector2(.975f,.21f));
             AddStatusLabel();
             BuildCivilianPanel();
@@ -301,6 +317,7 @@ namespace SheriffAmericanLife
             BuildTransportPanel();
             BuildStorePanel();
             BuildHomeStoragePanel();
+            BuildWardrobePanel();
             BuildSettingsPanel();
         }
 
@@ -408,6 +425,82 @@ namespace SheriffAmericanLife
             CreateHomeStorageButton("home_storage_close", "CLOSE", null, new Vector2(.05f,.03f), new Vector2(.46f,.14f));
             CreateHomeStorageButton("home_exit", "EXIT HOME", null, new Vector2(.54f,.03f), new Vector2(.95f,.14f));
             homeStoragePanel.SetActive(false);
+        }
+
+        private void BuildWardrobePanel()
+        {
+            wardrobePanel = new GameObject("Home Wardrobe Panel", typeof(RectTransform), typeof(Image));
+            wardrobePanel.transform.SetParent(safeRoot, false);
+            RectTransform panel = wardrobePanel.GetComponent<RectTransform>();
+            panel.anchorMin = new Vector2(.18f,.18f);
+            panel.anchorMax = new Vector2(.82f,.82f);
+            panel.offsetMin = Vector2.zero;
+            panel.offsetMax = Vector2.zero;
+            wardrobePanel.GetComponent<Image>().color = new Color(.025f,.045f,.055f,.97f);
+
+            CreateWardrobeLabel("WARDROBE", new Vector2(.05f,.84f), new Vector2(.95f,.97f), 23f, null);
+            CreateWardrobeButton("wardrobe_uniform", "UNIFORM", "uniform", new Vector2(.06f,.62f), new Vector2(.94f,.78f));
+            CreateWardrobeButton("wardrobe_shirt", "SHIRT", "shirt", new Vector2(.06f,.42f), new Vector2(.94f,.58f));
+            CreateWardrobeButton("wardrobe_headwear", "HEADWEAR", "headwear", new Vector2(.06f,.22f), new Vector2(.94f,.38f));
+            CreateWardrobeButton("wardrobe_close", "CLOSE", null, new Vector2(.3f,.04f), new Vector2(.7f,.17f));
+            wardrobePanel.SetActive(false);
+        }
+
+        private void CreateWardrobeLabel(string value, Vector2 anchorMin, Vector2 anchorMax,
+            float fontSize, TextMeshProUGUI ignored)
+        {
+            GameObject obj = new GameObject("Wardrobe Title", typeof(RectTransform), typeof(TextMeshProUGUI));
+            obj.transform.SetParent(wardrobePanel.transform, false);
+            RectTransform rect = obj.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = new Vector2(4f,2f);
+            rect.offsetMax = new Vector2(-4f,-2f);
+            TextMeshProUGUI label = obj.GetComponent<TextMeshProUGUI>();
+            label.text = value;
+            label.fontSize = fontSize;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 9f;
+            label.fontSizeMax = fontSize;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Color.white;
+            label.raycastTarget = false;
+        }
+
+        private void CreateWardrobeButton(string action, string caption, string labelId,
+            Vector2 anchorMin, Vector2 anchorMax)
+        {
+            GameObject obj = new GameObject(action, typeof(RectTransform), typeof(Image), typeof(Button));
+            obj.transform.SetParent(wardrobePanel.transform, false);
+            RectTransform rect = obj.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            Image image = obj.GetComponent<Image>();
+            image.color = new Color(.1f,.16f,.18f,1f);
+            Button button = obj.GetComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(() => ActionTriggered?.Invoke(action));
+
+            GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelObject.transform.SetParent(obj.transform, false);
+            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = new Vector2(3f,3f);
+            labelRect.offsetMax = new Vector2(-3f,-3f);
+            TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
+            label.text = caption;
+            label.fontSize = 16f;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 8f;
+            label.fontSizeMax = 16f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.fontStyle = FontStyles.Bold;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            if (!string.IsNullOrEmpty(labelId)) wardrobeLabels[labelId] = label;
         }
 
         private void CreateHomeStorageLabel(string value, Vector2 anchorMin, Vector2 anchorMax,
