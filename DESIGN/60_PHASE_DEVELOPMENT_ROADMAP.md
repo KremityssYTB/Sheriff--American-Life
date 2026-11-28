@@ -283,3 +283,13 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Appearance selection remains off-duty-only and validates department, role, slot, and catalog membership. `SetAppearance` now rolls back its in-memory change if persistence fails.
 - The wardrobe is metadata-only. No clothing meshes, materials, badge rendering, character model swaps, or visible avatar changes are implemented.
 - Static source checks passed for brace balance and expected appearance/UI/controller references. No Unity compilation, save-failure injection, wardrobe interaction, visual rendering, or iPhone/iPad test has been performed.
+
+
+## Phase 39 — vehicle ownership and garage registry (2026-11-28)
+
+- Added `VehicleOwnershipBook` with profile-scoped `vehicle-ownership.json`, unique vehicle IDs, ownership type, display name, garage ID, stored/assigned state, and registration timestamp.
+- New profiles receive a placeholder player-owned starter sedan record stored at the Ocala starter home and a separate Marion County Sheriff fleet SUV record assigned to the station. These are registry entries, not spawned vehicles.
+- Registration and stored-state changes validate required metadata and roll back in-memory state if persistence fails. Duplicate vehicle IDs are rejected.
+- The MDT DETAILS view now lists registered vehicles and garage metadata. Startup save-integrity audit checks vehicle record IDs and required fields.
+- No garage building, civilian vehicle model, vehicle purchase/sale, spawn/selection, keys, fuel, damage, or ownership transfer is implemented. The starter sedan is explicitly marked as a placeholder.
+- Static source checks passed for balanced braces and registry/MDT/audit wiring. No Unity compilation, profile save round-trip, duplicate registration, save-failure injection, or iPhone/iPad test has been performed.
