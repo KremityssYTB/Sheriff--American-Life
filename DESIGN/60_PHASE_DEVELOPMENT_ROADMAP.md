@@ -8,7 +8,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 13. Persist dispatch calls and validate call lifecycle restoration.
 14. Add shared local-save infrastructure, schema migration policy, and corruption recovery.
 15. Add cross-ledger case references, a read-only case index, and explicit citation/booking linking.
-16. Add case-level grouping and case search in the MDT.
+16. Add MDT case-level grouping, searchable case IDs, and cross-ledger case summaries.
 17. Add save-slot/profile metadata and a clean new-game flow.
 18. Add save diagnostics and user-facing recovery messaging.
 19. Add bounded retention, export-safe fictional record snapshots, and storage limits.
@@ -77,3 +77,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Dispatch-generated reports inherit the call's case ID. Arrest reports and jail-intake reports inherit the booking case ID. Citation-generated follow-up reports inherit the citation case ID. Citations and bookings receive stable default case IDs and expose explicit `LinkToCase` methods for joining an existing case.
 - This is a local prototype index, not a real records-management system. It does not merge unrelated cases, infer identity, provide legal authority, or synchronize across devices. Witness/dispatch records with an existing world incident ID naturally group under that ID; separately created arrest/citation cases remain separate until explicitly linked.
 - Static source checks only. Unity compilation, runtime component wiring, lookup behavior, save compatibility, and device tests remain outstanding.
+
+
+## Phase 16 — MDT case search and grouping (2026-11-28)
+
+- Added case-ID discovery/filtering to `CaseFileIndex` and exposed it through `MobileMdtController`.
+- Added a CASES tab to `MobileMdtScreen` with a text search field, search action, matching case list, per-case record counts, and grouped summaries for reports, witnesses, dispatch calls, citations, and bookings.
+- The selected-call witness/report panels now prefer the shared case index while retaining the legacy incident lookup fallback if the index is unavailable. The MDT controller accepts an optional index reference and can locate one in the scene.
+- The seven MDT tabs use narrower equal-width buttons to retain the existing top-row layout. This is source-authored responsive UI; actual touch target sizes and readability have not been device-tested.
+- Static source checks only. Unity compilation, TMP input behavior, case search results, portrait/landscape layout, and iPhone/iPad tests remain outstanding.
