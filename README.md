@@ -491,3 +491,10 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added profile-backed vehicle ownership records. The starter profile receives a placeholder player-owned sedan at the Ocala home and a separate department-fleet patrol SUV at the sheriff station.
 - MDT DETAILS lists vehicle names, ownership type, garage location, and stored/assigned metadata. Save audit validates IDs and required fields.
 - These records do not spawn vehicles or add garage buildings, purchase/sale, keys, fuel, damage, or vehicle selection. Unity compile, persistence, and device tests remain unverified.
+
+
+## Phase 40 — starter home driveway and parking slot (2026-11-28)
+
+- Added a driveway greybox with parking lines and a single home parking-slot marker. The placeholder starter sedan is assigned to that slot in profile data.
+- Vehicle records now include a garage slot ID. Assignments are unique among player-owned vehicles and save-failure safe; MDT and save audit display/check the slot.
+- No vehicle is spawned or physically parked. There is no garage door, parking collision, or vehicle access system. Unity compile, migration, and device tests remain unverified.
