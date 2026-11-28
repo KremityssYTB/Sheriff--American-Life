@@ -37,6 +37,7 @@ namespace SheriffAmericanLife
             driverHistory = driverHistoryBook;
             bookingBook = arrestBookingBook;
             caseIndex = caseFileIndex != null ? caseFileIndex : GetComponent<CaseFileIndex>();
+            if (caseIndex == null) caseIndex = FindObjectOfType<CaseFileIndex>();
             Subscribe();
             MdtChanged?.Invoke();
         }
