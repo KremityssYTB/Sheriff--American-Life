@@ -470,3 +470,10 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - The home inventory panel displays current values and has USE WATER / USE SNACK actions. Items are consumed from pocket inventory only; home storage items must be withdrawn first.
 - Item removal and need restoration save together, with in-memory rollback if persistence fails. Save audit checks both values stay within 0–100.
 - Needs do not decay over time or affect gameplay yet. First-aid kits and batteries are not usable items. Unity compile, persistence, UI, and device tests remain unverified.
+
+
+## Phase 37 — bounded needs progression (2026-11-28)
+
+- Hydration and satiety now decrease by one point per 30 minutes of real elapsed time, down to zero. The game checks periodically while active and on application resume.
+- Offline processing is capped at eight hours per check, so extended app suspension cannot cause unlimited needs loss. Failed saves roll back the values and timestamp.
+- This remains a prototype-only meter with no movement, health, or mission penalties. Unity compilation, pause/resume, persistence, and device tests remain unverified.
