@@ -293,3 +293,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - The MDT DETAILS view now lists registered vehicles and garage metadata. Startup save-integrity audit checks vehicle record IDs and required fields.
 - No garage building, civilian vehicle model, vehicle purchase/sale, spawn/selection, keys, fuel, damage, or ownership transfer is implemented. The starter sedan is explicitly marked as a placeholder.
 - Static source checks passed for balanced braces and registry/MDT/audit wiring. No Unity compilation, profile save round-trip, duplicate registration, save-failure injection, or iPhone/iPad test has been performed.
+
+
+## Phase 40 — starter home driveway and parking slot (2026-11-28)
+
+- Added a greybox driveway slab and two parking boundary lines outside the Ocala starter home. A `ResidentialGarageSlot` marks the single home driveway slot with garage and slot IDs plus a local interaction radius.
+- Extended vehicle ownership records with `garageSlotId` and an idempotent `AssignGarageSlot` API. Player-owned vehicles cannot share the same garage/slot pair; changes roll back if persistence fails. Legacy records missing the field are retained with `UNASSIGNED` before the starter sedan is bound to the home slot.
+- The runtime binds the placeholder starter sedan to `OCALA_STARTER_HOME / HOME_DRIVEWAY_SLOT_01`. MDT registry details and save audit now include the slot ID.
+- The driveway is visual/metadata only. No car is spawned, no parking collision or vehicle positioning is implemented, and the garage slot does not control vehicle access.
+- Static source checks passed for balanced braces and driveway/slot/registry/audit wiring. No Unity compilation, scene geometry test, vehicle parking simulation, persistence migration test, or iPhone/iPad test has been performed.
