@@ -462,3 +462,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - The home interior has a STORAGE action. The panel shows pocket/home quantities; tapping an item moves one unit between them. Stack limit is 999, transfer quantity is bounded, and failed saves roll back the in-memory transfer.
 - Save integrity audit now checks home-storage item IDs and quantities. No additional item catalog, furniture, storage capacity upgrades, or item-use effects are implemented.
 - Static brace/reference checks passed. Unity compilation, save round-trip, failure injection, mobile layout, and device tests remain unverified.
+
+
+## Phase 36 — basic consumable use and needs values (2026-11-28)
+
+- Added hydration and satiety values to the local profile economy. Bottled water restores up to 25 hydration; snack packs restore up to 20 satiety. Both values are capped at 100.
+- The home inventory panel displays current values and has USE WATER / USE SNACK actions. Items are consumed from pocket inventory only; home storage items must be withdrawn first.
+- Item removal and need restoration save together, with in-memory rollback if persistence fails. Save audit checks both values stay within 0–100.
+- Needs do not decay over time or affect gameplay yet. First-aid kits and batteries are not usable items. Unity compile, persistence, UI, and device tests remain unverified.
