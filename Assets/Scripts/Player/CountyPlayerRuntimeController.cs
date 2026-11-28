@@ -52,6 +52,7 @@ namespace SheriffAmericanLife
         private ResidentialHomeInteraction homeInteraction;
         private string storeStatusMessage = string.Empty;
         private bool homeStorageOpen;
+        private bool wardrobeOpen;
         private string homeStorageStatusMessage = string.Empty;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
@@ -407,6 +408,7 @@ namespace SheriffAmericanLife
                     {
                         if (convenienceStore != null) convenienceStore.Close();
                         homeStorageOpen = false;
+                        wardrobeOpen = false;
                         player.transform.position = homeDestination + Vector3.up;
                         ClearTouchState();
                         Debug.Log("[HOME] " + (homeInteraction.IsInside
@@ -428,7 +430,34 @@ namespace SheriffAmericanLife
                     break;
                 case "storage":
                     if (homeInteraction != null && homeInteraction.IsInside)
+                    {
                         homeStorageOpen = !homeStorageOpen;
+                        if (homeStorageOpen) wardrobeOpen = false;
+                    }
+                    break;
+                case "wardrobe":
+                    if (homeInteraction != null && homeInteraction.IsInside &&
+                        dutyState != null && !dutyState.IsOnDuty &&
+                        (shiftBook == null || shiftBook.ActiveShift == null))
+                    {
+                        wardrobeOpen = !wardrobeOpen;
+                        if (wardrobeOpen) homeStorageOpen = false;
+                    }
+                    break;
+                case "wardrobe_uniform":
+                    CycleHomeAppearance(DeputyAppearanceSlot.Uniform,
+                        "marion_patrol_uniform", "marion_lightweight_patrol_uniform");
+                    break;
+                case "wardrobe_shirt":
+                    CycleHomeAppearance(DeputyAppearanceSlot.Shirt,
+                        "tan_patrol_shirt", "short_sleeve_tan_patrol_shirt");
+                    break;
+                case "wardrobe_headwear":
+                    CycleHomeAppearance(DeputyAppearanceSlot.Headwear,
+                        "marion_sheriff_cap", "marion_sheriff_campaign_hat");
+                    break;
+                case "wardrobe_close":
+                    wardrobeOpen = false;
                     break;
                 case "home_storage_close":
                     homeStorageOpen = false;
@@ -455,7 +484,7 @@ namespace SheriffAmericanLife
                 case "settings":
                     settingsOpen = !settingsOpen;
                     if (settingsOpen && convenienceStore != null) convenienceStore.Close();
-                    if (settingsOpen) homeStorageOpen = false;
+                    if (settingsOpen) { homeStorageOpen = false; wardrobeOpen = false; }
                     if (touchControls != null) touchControls.SetControlsVisible(!settingsOpen);
                     break;
                 case "settings_close":
@@ -920,6 +949,13 @@ namespace SheriffAmericanLife
                 storeEconomy != null ? storeEconomy.GetHomeStorageSummary() : "Storage unavailable",
                 storeEconomy != null ? storeEconomy.NeedsSummary : "Needs unavailable",
                 homeStorageStatusMessage, storageCaptions);
+            bool canUseWardrobe = homeInteraction.IsInside && !settingsOpen &&
+                dutyState != null && !dutyState.IsOnDuty &&
+                (shiftBook == null || shiftBook.ActiveShift == null);
+            touchControls.SetWardrobeContext(wardrobeOpen && canUseWardrobe,
+                appearanceBook != null ? appearanceBook.GetSelectedAppearance(DeputyAppearanceSlot.Uniform) : "Unavailable",
+                appearanceBook != null ? appearanceBook.GetSelectedAppearance(DeputyAppearanceSlot.Shirt) : "Unavailable",
+                appearanceBook != null ? appearanceBook.GetSelectedAppearance(DeputyAppearanceSlot.Headwear) : "Unavailable");
         }
 
         private void TransferHomeItem(string itemId)
@@ -943,6 +979,19 @@ namespace SheriffAmericanLife
             homeStorageStatusMessage = transferred
                 ? "Moved one " + name + " between pocket inventory and home storage."
                 : "No transferable " + name + " available or storage stack is full.";
+        }
+
+        private void CycleHomeAppearance(DeputyAppearanceSlot slot, string standardId, string alternateId)
+        {
+            if (homeInteraction == null || !homeInteraction.IsInside ||
+                dutyState == null || dutyState.IsOnDuty ||
+                (shiftBook != null && shiftBook.ActiveShift != null) || appearanceBook == null)
+                return;
+
+            string current = appearanceBook.GetSelectedOptionId(slot);
+            string next = current == standardId ? alternateId : standardId;
+            if (!appearanceBook.SetAppearance(slot, next))
+                Debug.LogWarning("[WARDROBE] Could not save the selected appearance option.");
         }
 
         private void UseHomeConsumable(string itemId)
