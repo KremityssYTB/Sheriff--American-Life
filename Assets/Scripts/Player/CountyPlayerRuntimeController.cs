@@ -99,6 +99,8 @@ namespace SheriffAmericanLife
             {
                 shiftBook.ConfigureBackupBook(backupBook);
                 shiftBook.ConfigurePatrolZones(patrolZoneManager);
+                shiftBook.ConfigureRadioBook(radioBook);
+                shiftBook.ConfigureDutyBlocker(HasOutstandingDutyWork);
             }
             DispatchCallManager dispatchManager = worldRoot.GetComponent<DispatchCallManager>();
             if (dispatchManager != null)
