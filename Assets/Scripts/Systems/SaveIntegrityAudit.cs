@@ -14,14 +14,17 @@ namespace SheriffAmericanLife
         public int citationCount;
         public int bookingCount;
         public int duplicateIdCount;
+        public int missingRecordIdCount;
         public int missingCaseReferenceCount;
         public bool profileIdValid;
+        public bool profileStorageScoped;
         public bool passed;
         public List<string> issues = new List<string>();
 
         public string Summary =>
             (passed ? "AUDIT OK" : "AUDIT CHECK REQUIRED") +
             " | DUPLICATE IDS " + duplicateIdCount +
+            " | MISSING IDS " + missingRecordIdCount +
             " | MISSING CASE LINKS " + missingCaseReferenceCount;
     }
 
@@ -38,11 +41,14 @@ namespace SheriffAmericanLife
             var result = new SaveIntegrityAuditResult
             {
                 profileId = SaveProfileContext.ActiveProfileId,
-                profileIdValid = SaveProfileContext.IsSafeProfileId(SaveProfileContext.ActiveProfileId)
+                profileIdValid = SaveProfileContext.IsSafeProfileId(SaveProfileContext.ActiveProfileId),
+                profileStorageScoped = IsProfileStorageScoped()
             };
 
             if (!result.profileIdValid)
                 result.issues.Add("Active profile identifier is invalid.");
+            if (!result.profileStorageScoped)
+                result.issues.Add("Active profile storage is outside the expected profile directory.");
 
             if (reports != null)
             {
@@ -92,14 +98,33 @@ namespace SheriffAmericanLife
                         result.missingCaseReferenceCount++;
             }
 
-            result.passed = result.profileIdValid && result.duplicateIdCount == 0;
+            result.passed = result.profileIdValid && result.profileStorageScoped &&
+                result.duplicateIdCount == 0 && result.missingRecordIdCount == 0;
             if (result.duplicateIdCount > 0)
                 result.issues.Add("Duplicate record identifiers were found. Avoid clearing app data; preserve the profile for review.");
+            if (result.missingRecordIdCount > 0)
+                result.issues.Add("Some records are missing their internal record identifier.");
             if (result.missingCaseReferenceCount > 0)
                 result.issues.Add("Some records have no case reference and will not appear in grouped case search.");
 
             Debug.Log("[SAVE INTEGRITY] " + result.Summary);
             return result;
+        }
+
+        private static bool IsProfileStorageScoped()
+        {
+            try
+            {
+                string profileRoot = Path.GetFullPath(Path.Combine(
+                    Application.persistentDataPath, "Profiles")) + Path.DirectorySeparatorChar;
+                string activeDirectory = Path.GetFullPath(SaveProfileContext.GetProfileDirectory()) +
+                    Path.DirectorySeparatorChar;
+                return activeDirectory.StartsWith(profileRoot, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static void CheckUniqueIds<T>(SaveIntegrityAuditResult result,
@@ -109,7 +134,11 @@ namespace SheriffAmericanLife
             foreach (T item in items)
             {
                 string id = getId(item);
-                if (string.IsNullOrWhiteSpace(id)) continue;
+                if (string.IsNullOrWhiteSpace(id))
+                {
+                    result.missingRecordIdCount++;
+                    continue;
+                }
                 if (!seen.Add(id))
                 {
                     result.duplicateIdCount++;
