@@ -52,6 +52,7 @@ namespace SheriffAmericanLife
         private static readonly int[] RankThresholds = { 0, 100, 300, 600, 1000, 1600 };
 
         private DeputyCareerProfile profile = new DeputyCareerProfile();
+        private DepartmentSelectionManager departmentManager;
 
         public DeputyCareerProfile Profile => profile;
         public string CurrentRank => RankNames[GetRankIndex(profile.experiencePoints)];
@@ -72,9 +73,24 @@ namespace SheriffAmericanLife
         private void Awake()
         {
             Load();
-            DepartmentSelectionManager department = GetComponent<DepartmentSelectionManager>();
-            if (department != null && department.CurrentDepartment != null)
-                profile.departmentId = department.CurrentDepartment.departmentId;
+            departmentManager = GetComponent<DepartmentSelectionManager>();
+            if (departmentManager != null && departmentManager.CurrentDepartment != null)
+                profile.departmentId = departmentManager.CurrentDepartment.departmentId;
+        }
+
+        private void OnEnable()
+        {
+            if (departmentManager != null) departmentManager.DepartmentChanged += HandleDepartmentChanged;
+        }
+
+        private void OnDisable()
+        {
+            if (departmentManager != null) departmentManager.DepartmentChanged -= HandleDepartmentChanged;
+        }
+
+        private void HandleDepartmentChanged(DepartmentProfile department)
+        {
+            if (department != null) SetDepartment(department.departmentId);
         }
 
         public bool AwardExperience(int amount, string reason, string sourceId)
