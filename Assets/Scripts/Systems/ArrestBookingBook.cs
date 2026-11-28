@@ -108,6 +108,7 @@ namespace SheriffAmericanLife
             if (!LocalJsonSave.TryLoad<SaveData>("arrest-bookings.json", out SaveData data)) return;
             if (data.version != SaveVersion || data.records == null)
             {
+                LocalJsonSave.PreserveUnsupportedVersion("arrest-bookings.json");
                 Debug.LogWarning("Arrest booking save has an unsupported format; starting with an empty in-memory ledger.");
                 return;
             }
