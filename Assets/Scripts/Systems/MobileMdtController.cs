@@ -24,6 +24,7 @@ namespace SheriffAmericanLife
         private RadioEventBook radioBook;
         private BackupRequestBook backupBook;
         private PatrolZoneManager patrolZoneManager;
+        private VehicleOwnershipBook vehicleOwnershipBook;
         private string selectedCallId;
 
         public DispatchCall SelectedCall => dispatch != null ? dispatch.Find(selectedCallId) : null;
@@ -40,6 +41,7 @@ namespace SheriffAmericanLife
         public string CurrentRadioChannel => radioBook != null ? radioBook.CurrentChannel : "Unavailable";
         public IReadOnlyList<BackupRequestRecord> BackupRequests => backupBook != null ? backupBook.Requests : Array.Empty<BackupRequestRecord>();
         public IReadOnlyList<PatrolZone> PatrolZones => patrolZoneManager != null ? patrolZoneManager.Zones : Array.Empty<PatrolZone>();
+        public IReadOnlyList<VehicleOwnershipRecord> VehicleOwnerships => vehicleOwnershipBook != null ? vehicleOwnershipBook.Records : Array.Empty<VehicleOwnershipRecord>();
         public IReadOnlyList<string> AvailableRadioChannels => radioBook != null ? radioBook.AvailableChannels : Array.Empty<string>();
         public IReadOnlyList<TrafficCitation> Citations => citations != null ? citations.Citations : Array.Empty<TrafficCitation>();
         public IReadOnlyList<DriverHistoryRecord> DriverHistory => driverHistory != null ? driverHistory.Records : Array.Empty<DriverHistoryRecord>();
@@ -72,6 +74,8 @@ namespace SheriffAmericanLife
             if (backupBook == null) backupBook = FindObjectOfType<BackupRequestBook>();
             patrolZoneManager = GetComponent<PatrolZoneManager>();
             if (patrolZoneManager == null) patrolZoneManager = FindObjectOfType<PatrolZoneManager>();
+            vehicleOwnershipBook = GetComponent<VehicleOwnershipBook>();
+            if (vehicleOwnershipBook == null) vehicleOwnershipBook = FindObjectOfType<VehicleOwnershipBook>();
             Subscribe();
             MdtChanged?.Invoke();
         }
