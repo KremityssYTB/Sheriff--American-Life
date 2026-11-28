@@ -760,3 +760,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - No 3D gear prefabs, visual attachment points, item gameplay effects, weapon handling, equipment animations, locker interaction, or loadout selection UI were added.
 - Static brace checks passed for equipment book, runtime controller, MDT controller/screen. No Unity compilation, JSON round-trip, duty gating runtime test, visual inspection, or iPhone/iPad test has been performed.
 - Current next phase: Phase 26 — uniform selection and role-appropriate appearance slots. Keep appearance metadata separate from production character models and do not claim actual uniform assets are integrated.
+
+
+## Phase 26 — uniform and appearance selection metadata (2026-11-28)
+
+- Added `DeputyAppearanceBook` with profile-scoped `deputy-appearance.json`; slots: Uniform, Shirt, Trousers, Boots, Headwear, Badge. `DeputyRole` includes PatrolDeputy/Supervisor/Detective, but only PatrolDeputy is currently allowed in `SetRole` and has catalog entries.
+- Appearance options are validated for catalog availability, selected department, role, and slot. `SetAppearance` and `SetRole` are off-duty-only. Department changes reset appearance to defaults and persist the new department association.
+- Runtime world root creates the appearance book and configures duty state. `MobileMdtController` exposes profile, selected appearance names, and a setter; MDT DETAILS displays role, department, and selected appearance names.
+- These are metadata only. No clothing meshes, character model swaps, materials, badge attachment, uniform animations, or visual appearance application are implemented.
+- Static brace checks passed for `DeputyAppearanceBook`, `DeputyEquipmentBook`, runtime controller, MDT controller/screen. No Unity compile, save round-trip, duty-gating, department-change runtime test, or iPhone/iPad visual test has been performed.
+- Current next phase: Phase 27 — add radio channel and basic radio event model. Keep radio events local and avoid implying voice chat or multiplayer dispatch.
