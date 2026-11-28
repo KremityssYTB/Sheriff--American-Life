@@ -353,6 +353,19 @@ namespace SheriffAmericanLife
                         "  |  NEXT RANK " + mdt.ExperienceToNextRank + " XP" +
                         "  |  COMPLETED SHIFTS " + career.completedShifts, 19);
 
+                AddContentText("VEHICLE OWNERSHIP / GARAGE REGISTRY", 22);
+                if (mdt.VehicleOwnerships.Count == 0)
+                    AddContentText("No vehicles are registered to this profile.", 17);
+                foreach (VehicleOwnershipRecord vehicleRecord in mdt.VehicleOwnerships)
+                {
+                    if (vehicleRecord == null) continue;
+                    AddContentText(vehicleRecord.displayName +
+                        "\\n" + vehicleRecord.ownershipType +
+                        "  |  " + (vehicleRecord.isStored ? "STORED" : "ASSIGNED") +
+                        "\\nGARAGE: " + vehicleRecord.garageId, 17);
+                }
+                AddContentText("Vehicle entries are ownership metadata only. No civilian vehicle spawning, garage door, driving selection, or production vehicle models are connected.", 16);
+
                 PatrolShiftRecord activeShift = mdt.ActiveShift;
                 if (activeShift != null)
                     AddContentText("ACTIVE SHIFT  |  " + activeShift.shiftId +
