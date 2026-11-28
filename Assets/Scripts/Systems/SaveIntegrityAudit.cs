@@ -174,12 +174,16 @@ namespace SheriffAmericanLife
                     if (item == null || string.IsNullOrWhiteSpace(item.itemId) || item.quantity <= 0 ||
                         storeEconomy.FindProduct(item.itemId) == null)
                         result.invalidStoreDataCount++;
+                foreach (StoreInventoryEntry item in storeEconomy.HomeStorage)
+                    if (item == null || string.IsNullOrWhiteSpace(item.itemId) || item.quantity <= 0 ||
+                        item.quantity > 999 || storeEconomy.FindProduct(item.itemId) == null)
+                        result.invalidStoreDataCount++;
                 foreach (StoreTransactionRecord item in storeEconomy.Transactions)
                     if (item == null || item.quantity <= 0 || item.unitPrice < 0 ||
                         (long)item.totalPrice != (long)item.unitPrice * item.quantity || item.balanceAfter < 0)
                         result.invalidStoreDataCount++;
                 if (result.invalidStoreDataCount > 0)
-                    result.issues.Add("Store wallet, inventory, or transaction data failed validation.");
+                    result.issues.Add("Store wallet, pocket inventory, home storage, or transaction data failed validation.");
             }
 
             result.passed = result.profileIdValid && result.profileStorageScoped &&
