@@ -31,6 +31,9 @@ namespace SheriffAmericanLife
         private void Awake()
         {
             mdt = GetComponent<MobileMdtController>();
+            DepartmentSelectionManager department = GetComponent<DepartmentSelectionManager>();
+            if (department == null) department = FindObjectOfType<DepartmentSelectionManager>();
+            if (department != null) unitName = department.CurrentUnitCallsign;
             BuildScreen();
             SetVisible(false);
         }
