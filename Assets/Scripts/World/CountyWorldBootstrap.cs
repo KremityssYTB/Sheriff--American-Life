@@ -77,6 +77,32 @@ namespace SheriffAmericanLife
             Make("Quick Stop Shelf A", PrimitiveType.Cube, new Vector3(45,1.1f,117), new Vector3(1.2f,2.2f,8f), new Color(.42f,.35f,.25f));
             Make("Quick Stop Shelf B", PrimitiveType.Cube, new Vector3(50,1.1f,124), new Vector3(7f,2.2f,1.2f), new Color(.42f,.35f,.25f));
             Make("Quick Stop Counter", PrimitiveType.Cube, new Vector3(63,1f,124), new Vector3(5f,2f,1.4f), new Color(.24f,.22f,.2f));
+
+            Transform homeRoot = new GameObject("Ocala Starter Home").transform;
+            homeRoot.SetParent(root, false);
+            homeRoot.position = new Vector3(-170f, 0f, 100f);
+            homeRoot.gameObject.AddComponent<ResidentialHomeInteraction>();
+            Make("Starter Home Foundation", PrimitiveType.Cube, new Vector3(-170f,.15f,100f), new Vector3(22f,.3f,18f), new Color(.42f,.4f,.36f));
+            Make("Starter Home Front Wall Left", PrimitiveType.Cube, new Vector3(-176f,2.2f,91f), new Vector3(10f,4.4f,.5f), new Color(.72f,.68f,.58f));
+            Make("Starter Home Front Wall Right", PrimitiveType.Cube, new Vector3(-162f,2.2f,91f), new Vector3(6f,4.4f,.5f), new Color(.72f,.68f,.58f));
+            Make("Starter Home Rear Wall", PrimitiveType.Cube, new Vector3(-170f,2.2f,109f), new Vector3(22f,4.4f,.5f), new Color(.72f,.68f,.58f));
+            Make("Starter Home West Wall", PrimitiveType.Cube, new Vector3(-181f,2.2f,100f), new Vector3(.5f,4.4f,18f), new Color(.72f,.68f,.58f));
+            Make("Starter Home East Wall", PrimitiveType.Cube, new Vector3(-159f,2.2f,100f), new Vector3(.5f,4.4f,18f), new Color(.72f,.68f,.58f));
+            Make("Starter Home Roof", PrimitiveType.Cube, new Vector3(-170f,4.6f,100f), new Vector3(22.5f,.5f,18.5f), new Color(.24f,.2f,.18f));
+            Make("Starter Home Door", PrimitiveType.Cube, new Vector3(-166f,1.5f,90.7f), new Vector3(2.2f,3f,.2f), new Color(.25f,.16f,.1f));
+            Make("Starter Home Window", PrimitiveType.Cube, new Vector3(-176f,2.5f,90.7f), new Vector3(4f,1.8f,.12f), new Color(.18f,.34f,.4f));
+
+            Make("Home Interior Floor", PrimitiveType.Cube, new Vector3(340f,.1f,340f), new Vector3(18f,.2f,14f), new Color(.55f,.48f,.38f));
+            Make("Home Interior Rear Wall", PrimitiveType.Cube, new Vector3(340f,2.1f,347f), new Vector3(18f,4f,.25f), new Color(.82f,.78f,.68f));
+            Make("Home Interior West Wall", PrimitiveType.Cube, new Vector3(331f,2.1f,340f), new Vector3(.25f,4f,14f), new Color(.82f,.78f,.68f));
+            Make("Home Interior East Wall", PrimitiveType.Cube, new Vector3(349f,2.1f,340f), new Vector3(.25f,4f,14f), new Color(.82f,.78f,.68f));
+            Make("Home Interior Front Wall Left", PrimitiveType.Cube, new Vector3(335f,2.1f,333f), new Vector3(8f,4f,.25f), new Color(.82f,.78f,.68f));
+            Make("Home Interior Front Wall Right", PrimitiveType.Cube, new Vector3(347f,2.1f,333f), new Vector3(4f,4f,.25f), new Color(.82f,.78f,.68f));
+            Make("Home Interior Ceiling", PrimitiveType.Cube, new Vector3(340f,4.2f,340f), new Vector3(18.2f,.25f,14.2f), new Color(.3f,.29f,.27f));
+            Make("Home Living Room Sofa", PrimitiveType.Cube, new Vector3(336f,.8f,343f), new Vector3(5f,1.2f,1.8f), new Color(.28f,.32f,.38f));
+            Make("Home Living Room Table", PrimitiveType.Cube, new Vector3(340f,.45f,340f), new Vector3(2.4f,.8f,1.4f), new Color(.32f,.22f,.14f));
+            Make("Home Kitchen Counter", PrimitiveType.Cube, new Vector3(345f,1f,344f), new Vector3(4f,2f,1.1f), new Color(.4f,.4f,.38f));
+            Make("Home Bedroom Bed", PrimitiveType.Cube, new Vector3(344f,.45f,336f), new Vector3(3.5f,.8f,5f), new Color(.38f,.42f,.5f));
             Make("Rural Barn", PrimitiveType.Cube, new Vector3(210,5,210), new Vector3(30,10,24), new Color(.42f,.16f,.12f));
 
             RenderSettings.ambientLight = new Color(.55f,.58f,.62f);
