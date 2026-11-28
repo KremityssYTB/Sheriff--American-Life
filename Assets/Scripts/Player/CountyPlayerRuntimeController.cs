@@ -1031,10 +1031,7 @@ namespace SheriffAmericanLife
             bool garageInRange = !settingsOpen && !inVehicle && player != null &&
                 homeGarageSlot != null && homeGarageSlot.IsInRange(player.transform.position);
             touchControls.SetGarageContext(garageInRange,
-                vehiclePrefabReadinessGate != null && vehiclePrefabReadinessGate.IsReady,
-                vehiclePrefabReadinessGate != null
-                    ? vehiclePrefabReadinessGate.Status
-                    : "Vehicle prefab readiness gate unavailable.");
+                vehiclePrefabReadinessGate != null && vehiclePrefabReadinessGate.IsReady);
             bool canRest = homeInteraction.IsInside && !settingsOpen &&
                 dutyState != null && !dutyState.IsOnDuty &&
                 (shiftBook == null || shiftBook.ActiveShift == null);
