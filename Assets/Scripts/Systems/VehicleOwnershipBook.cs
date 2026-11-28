@@ -94,6 +94,8 @@ namespace SheriffAmericanLife
             if (record == null || !record.isPlayerOwned ||
                 string.IsNullOrWhiteSpace(garageId) || string.IsNullOrWhiteSpace(garageSlotId))
                 return false;
+            if (record.garageId == garageId && record.garageSlotId == garageSlotId)
+                return true;
             foreach (VehicleOwnershipRecord other in records)
                 if (other != null && other != record && other.isPlayerOwned &&
                     other.garageId == garageId && other.garageSlotId == garageSlotId)
