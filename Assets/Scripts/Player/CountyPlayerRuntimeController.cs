@@ -51,6 +51,8 @@ namespace SheriffAmericanLife
         private StoreEconomyBook storeEconomy;
         private ResidentialHomeInteraction homeInteraction;
         private string storeStatusMessage = string.Empty;
+        private bool homeStorageOpen;
+        private string homeStorageStatusMessage = string.Empty;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
         private CivilianCharacter focusedCivilian;
@@ -404,6 +406,7 @@ namespace SheriffAmericanLife
                         homeInteraction.TryToggle(player.transform.position, out Vector3 homeDestination))
                     {
                         if (convenienceStore != null) convenienceStore.Close();
+                        homeStorageOpen = false;
                         player.transform.position = homeDestination + Vector3.up;
                         ClearTouchState();
                         Debug.Log("[HOME] " + (homeInteraction.IsInside
@@ -423,6 +426,26 @@ namespace SheriffAmericanLife
                     else
                         Debug.LogWarning("[HOME] Rest requires being inside the home and fully off duty.");
                     break;
+                case "storage":
+                    if (homeInteraction != null && homeInteraction.IsInside)
+                        homeStorageOpen = !homeStorageOpen;
+                    break;
+                case "home_storage_close":
+                    homeStorageOpen = false;
+                    break;
+                case "home_exit":
+                    if (homeInteraction != null && homeInteraction.IsInside && player != null &&
+                        homeInteraction.TryToggle(player.transform.position, out Vector3 homeExitDestination))
+                    {
+                        homeStorageOpen = false;
+                        player.transform.position = homeExitDestination + Vector3.up;
+                        ClearTouchState();
+                    }
+                    break;
+                case "home_storage_water": TransferHomeItem("bottled_water"); break;
+                case "home_storage_snack": TransferHomeItem("snack_pack"); break;
+                case "home_storage_first_aid": TransferHomeItem("first_aid_kit"); break;
+                case "home_storage_batteries": TransferHomeItem("flashlight_batteries"); break;
                 case "store_buy_water": PurchaseStoreItem("bottled_water"); break;
                 case "store_buy_snack": PurchaseStoreItem("snack_pack"); break;
                 case "store_buy_first_aid": PurchaseStoreItem("first_aid_kit"); break;
@@ -430,6 +453,7 @@ namespace SheriffAmericanLife
                 case "settings":
                     settingsOpen = !settingsOpen;
                     if (settingsOpen && convenienceStore != null) convenienceStore.Close();
+                    if (settingsOpen) homeStorageOpen = false;
                     if (touchControls != null) touchControls.SetControlsVisible(!settingsOpen);
                     break;
                 case "settings_close":
@@ -876,6 +900,46 @@ namespace SheriffAmericanLife
                 dutyState != null && !dutyState.IsOnDuty &&
                 (shiftBook == null || shiftBook.ActiveShift == null);
             touchControls.SetRestContext(canRest);
+            string[] storageCaptions = storeEconomy == null
+                ? new[] { "WATER", "SNACK", "FIRST AID", "BATTERIES" }
+                : new[]
+                {
+                    "WATER  |  POCKET " + storeEconomy.GetInventoryQuantity("bottled_water") +
+                        " / HOME " + storeEconomy.GetHomeStorageQuantity("bottled_water"),
+                    "SNACK  |  POCKET " + storeEconomy.GetInventoryQuantity("snack_pack") +
+                        " / HOME " + storeEconomy.GetHomeStorageQuantity("snack_pack"),
+                    "FIRST AID  |  POCKET " + storeEconomy.GetInventoryQuantity("first_aid_kit") +
+                        " / HOME " + storeEconomy.GetHomeStorageQuantity("first_aid_kit"),
+                    "BATTERIES  |  POCKET " + storeEconomy.GetInventoryQuantity("flashlight_batteries") +
+                        " / HOME " + storeEconomy.GetHomeStorageQuantity("flashlight_batteries")
+                };
+            touchControls.SetHomeStorageContext(homeStorageOpen && homeInteraction.IsInside,
+                storeEconomy != null ? storeEconomy.GetInventorySummary() : "Inventory unavailable",
+                storeEconomy != null ? storeEconomy.GetHomeStorageSummary() : "Storage unavailable",
+                homeStorageStatusMessage, storageCaptions);
+        }
+
+        private void TransferHomeItem(string itemId)
+        {
+            if (homeInteraction == null || !homeInteraction.IsInside || storeEconomy == null)
+            {
+                homeStorageStatusMessage = "Home storage is unavailable.";
+                return;
+            }
+
+            bool transferred;
+            if (storeEconomy.GetInventoryQuantity(itemId) > 0)
+                transferred = storeEconomy.DepositToHomeStorage(itemId, 1);
+            else if (storeEconomy.GetHomeStorageQuantity(itemId) > 0)
+                transferred = storeEconomy.WithdrawFromHomeStorage(itemId, 1);
+            else
+                transferred = false;
+
+            StoreProduct product = storeEconomy.FindProduct(itemId);
+            string name = product != null ? product.displayName : itemId;
+            homeStorageStatusMessage = transferred
+                ? "Moved one " + name + " between pocket inventory and home storage."
+                : "No transferable " + name + " available or storage stack is full.";
         }
 
         private void RefreshCivilianFocus()
