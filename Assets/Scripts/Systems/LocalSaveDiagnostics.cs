@@ -17,7 +17,7 @@ namespace SheriffAmericanLife
         {
             get
             {
-                string state = failedOperations > 0 ? "CHECK REQUIRED" : "OK";
+                string state = failedOperations > 0 ? "CHECK REQUIRED - KEEP APP DATA" : "OK";
                 return "SAVE " + state + "  |  LOADS " + successfulLoads +
                     "  |  EMPTY " + missingLoads + "  |  WRITES " + successfulWrites + "  |  MIGRATED " + migratedFiles +
                     "  |  PROFILE " + SaveProfileContext.ActiveProfileId;
