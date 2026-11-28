@@ -17,7 +17,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 ## Deputy career and duty loop
 21. Gate dispatch operations and enforcement interactions by duty state, and block ending duty with active response work.
 22. Add department selection foundations with Marion County Sheriff as the only playable department and profile-scoped selection.
-23. Add rank, XP, and career progression data models.
+23. Add profile-scoped deputy rank/XP career data, bounded XP history, and duplicate-award protection.
 24. Add shift start/end, patrol assignment, and shift summary.
 25. Add equipment inventory and duty-belt loadout data.
 26. Add uniform selection and role-appropriate appearance slots.
@@ -139,3 +139,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Runtime traffic citations and active-duty checks now use the selected department's callsign. The MDT displays that callsign and refreshes if the selected department changes.
 - No second agency, alternate jurisdiction, separate agency gameplay loop, or multi-department progression has been implemented.
 - Static source checks only. Unity compilation, profile-specific selection persistence, MDT event behavior, and device tests remain outstanding.
+
+
+## Phase 23 — deputy career progression model (2026-11-28)
+
+- Added `DeputyCareerBook` with profile-scoped JSON persistence, XP totals, completed shift count, department association, rank thresholds, XP-to-next-rank calculation, and a bounded 200-entry XP history.
+- Rank ladder: Deputy Trainee (0), Deputy I (100), Deputy II (300), Corporal (600), Sergeant (1,000), Lieutenant (1,600). XP is capped at 1,000,000.
+- XP awards require a positive amount, nonblank reason, and source ID; a source ID already present in the retained history cannot award again. The event history is bounded, so this is a recent-window duplicate guard rather than a permanent reward ledger.
+- The career book is registered on the runtime world root and updates its department association when department selection changes. No XP rewards are issued by gameplay yet; future shift milestones will call the API.
+- Static source checks only. Unity compilation, save round-trip, rank threshold behavior, duplicate reward behavior, and runtime UI remain outstanding.
