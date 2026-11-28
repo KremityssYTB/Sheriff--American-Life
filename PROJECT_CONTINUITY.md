@@ -843,3 +843,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - The home is one local single-player property. No ownership/rent economy, persisted residence, spawn point selection, sleep/time skip, wardrobe, storage, NPC household, burglary, furnishing, or customization system exists. No scene streaming is involved.
 - Static checks passed: brace balances are zero with no negative nesting in all four changed C# files; expected home interaction, bootstrap geometry, HUD action, and runtime wiring references are present; no accidental escaped-newline token found. No Unity compilation, Play Mode, teleport/collision, interior geometry, mobile HUD layout, or iPhone/iPad test has been performed.
 - Current next phase: Phase 34 — add home utility interactions (sleep/rest and time advance) with explicit time-control bounds and save-safe behavior. Do not add health restoration or persistent player needs unless separately implemented and tested.
+
+
+## Phase 34 — home rest and bounded time advance (2026-11-28)
+
+- `WorldClockSystem.AdvanceHours(float hours)` rejects values <= 0 or > 12 and otherwise calls `SetTime(CurrentHour + hours)`, preserving the existing lighting refresh behavior. This API is intentionally bounded.
+- `MobileTouchControls` adds a REST 8 HOURS action. `SetRestContext` controls visibility independently of the home enter/exit action.
+- `CountyPlayerRuntimeController.RefreshHomeFocus` enables rest only while the deputy is inside the home, off duty, and `PatrolShiftBook.ActiveShift` is null. The `rest` action repeats these checks before calling `AdvanceHours(8f)`, so direct HUD invocation cannot bypass them.
+- Rest advances only world time and writes a debug log with the resulting time label. It does not restore player health/energy/needs, skip NPC schedules, persist time, or trigger a saved-game checkpoint. Time remains runtime-only and resets from `WorldClockSystem.startHour` on world creation.
+- Static checks passed: brace balances are zero with no negative nesting in clock, touch UI, and player controller sources; expected `AdvanceHours`, rest button, visibility gate, and runtime guard references are present. No Unity compilation, Play Mode, lighting update, rest workflow, duty/shift guard, or iPhone/iPad test has been performed.
+- Current next phase: Phase 35 — add a basic home storage container with validated item IDs and bounded stack quantities, using the existing store inventory catalog as the only allowed item source until a broader item catalog exists.
