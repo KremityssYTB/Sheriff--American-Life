@@ -28,7 +28,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 
 ## Civilian life and world interactions
 31. Add one enterable-style convenience store greybox with a nearby mobile interaction point and open/close panel.
-32. Add purchase/refuel transaction model using fictional in-game currency.
+32. Add profile-scoped County Credits, convenience-store catalog, inventory, and persisted local checkout transactions.
 33. Add one enterable residential interior and home interaction loop.
 34. Add vehicle ownership and personal-vehicle selection foundations.
 35. Add civilian schedule profiles and time-of-day routine transitions.
@@ -217,3 +217,13 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Added `ConvenienceStoreInteraction` with range checking, open/close state, and store identity. The runtime discovers the store, shows an ENTER STORE action when on foot and nearby, and closes the panel when the player leaves or enters settings.
 - Added a mobile store panel with a close action and clear placeholder text. It currently provides entry/exit only; stock, prices, purchases, and currency arrive in Phase 32.
 - Static source checks passed for balanced braces and no escaped newline tokens outside strings in the four changed files. Unity compilation, collision/entry behavior, mobile layout, and device tests remain outstanding.
+
+
+## Phase 32 — fictional currency and convenience-store checkout (2026-11-28)
+
+- Added `StoreEconomyBook` with a starting balance of 250 County Credits, a four-item catalog, profile-scoped inventory, and up to 200 recent purchase transactions.
+- Products: bottled water (2 CC), snack pack (3 CC), basic first-aid kit (25 CC), and flashlight batteries (5 CC). Each purchase is one item per tap; API quantity is limited to 1–10 and each inventory stack is capped at 999.
+- Checkout requires the Ocala Quick Stop to be open and the player to be in range. Insufficient funds, invalid quantity, or save failure rejects the purchase; failed persistence rolls back the in-memory wallet/inventory change.
+- Store UI displays balance and inventory, with purchase buttons. Wallet/inventory/transactions are local profile data; no real-money payment, ads, external purchase provider, or item gameplay effects exist.
+- Extended save integrity audit to validate wallet balance, inventory item IDs/quantities, transaction IDs, and transaction arithmetic.
+- Static source checks only. Unity compilation, checkout/save failure injection, purchase round-trip, store range, and device UI tests remain outstanding.
