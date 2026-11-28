@@ -324,3 +324,12 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Corrupt JSON and unsupported schema versions are preserved as timestamped copies before later writes can replace the active save. Write/migration failures are recorded; the settings warning tells players to keep app data rather than clearing it.
 - Diagnostics are session-only. No automatic repair, cloud backup, or restore UI was added.
 - Static brace checks passed for the helper, diagnostics, profile manager, all six ledgers, Settings UI, and player controller. Unity compilation, UI rendering, failure simulation, backup restoration, and device tests remain unverified.
+
+
+## Phase 19 — retention and privacy-safe exports (2026-11-28)
+
+- Added a 2,000-citation retention cap. Current local ledger limits: incident reports 1,000; witness statements 2,000; dispatch calls 1,000; bookings 500; citations 2,000; driver-history records 500 with up to 20 events per driver; save profiles 10.
+- Added `FictionalRecordExportService` plus `MobileMdtController.BuildPrivacySafeExport()`. It produces a JSON snapshot containing record types, internal record IDs, hashed case-group keys, status labels, timestamps, and citation amounts.
+- Export omits names, free-text details, license/plate/identification numbers, precise positions, and filesystem paths. Case IDs are SHA-256 hashed to preserve grouping without exposing the raw key.
+- The API returns JSON in memory; a user-facing file/share workflow is not implemented.
+- Static brace checks passed for export, retention, profile, and MDT controller sources. Unity compilation, large-ledger behavior, export round-trip/privacy testing, and iPhone/iPad validation remain unverified.
