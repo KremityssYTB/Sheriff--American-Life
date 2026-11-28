@@ -49,6 +49,7 @@ namespace SheriffAmericanLife
         private PatrolZoneManager patrolZoneManager;
         private ConvenienceStoreInteraction convenienceStore;
         private StoreEconomyBook storeEconomy;
+        private ResidentialHomeInteraction homeInteraction;
         private string storeStatusMessage = string.Empty;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
@@ -67,6 +68,7 @@ namespace SheriffAmericanLife
         {
             this.worldRoot = worldRoot;
             convenienceStore = worldRoot.GetComponentInChildren<ConvenienceStoreInteraction>();
+            homeInteraction = worldRoot.GetComponentInChildren<ResidentialHomeInteraction>();
             storeEconomy = worldRoot.GetComponent<StoreEconomyBook>();
             if (storeEconomy == null)
                 storeEconomy = worldRoot.gameObject.AddComponent<StoreEconomyBook>();
@@ -251,6 +253,7 @@ namespace SheriffAmericanLife
             RefreshTrafficTarget();
             UpdatePrisonerEscort();
             RefreshStoreFocus();
+            RefreshHomeFocus();
             if (touchControls != null)
             {
                 touchControls.SetHudState(dutyState != null && dutyState.IsOnDuty, inVehicle);
@@ -395,6 +398,18 @@ namespace SheriffAmericanLife
                 case "store_close":
                     if (convenienceStore != null) convenienceStore.Close();
                     storeStatusMessage = "Store closed.";
+                    break;
+                case "home":
+                    if (!settingsOpen && !inVehicle && player != null && homeInteraction != null &&
+                        homeInteraction.TryToggle(player.transform.position, out Vector3 homeDestination))
+                    {
+                        if (convenienceStore != null) convenienceStore.Close();
+                        player.transform.position = homeDestination + Vector3.up;
+                        ClearTouchState();
+                        Debug.Log("[HOME] " + (homeInteraction.IsInside
+                            ? "Entered " + homeInteraction.DisplayName
+                            : "Exited " + homeInteraction.DisplayName));
+                    }
                     break;
                 case "store_buy_water": PurchaseStoreItem("bottled_water"); break;
                 case "store_buy_snack": PurchaseStoreItem("snack_pack"); break;
@@ -836,6 +851,15 @@ namespace SheriffAmericanLife
                 storeEconomy != null ? storeEconomy.Balance : 0,
                 storeEconomy != null ? storeEconomy.GetInventorySummary() : "Inventory unavailable",
                 storeStatusMessage);
+        }
+
+        private void RefreshHomeFocus()
+        {
+            if (homeInteraction == null || touchControls == null) return;
+            bool available = homeInteraction.IsInside ||
+                (!settingsOpen && !inVehicle && player != null &&
+                    homeInteraction.IsInRange(player.transform.position));
+            touchControls.SetHomeContext(available, homeInteraction.IsInside, homeInteraction.DisplayName);
         }
 
         private void RefreshCivilianFocus()
