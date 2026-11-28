@@ -20,6 +20,7 @@ namespace SheriffAmericanLife
         private PatrolShiftBook shiftBook;
         private DeputyCareerBook careerBook;
         private DeputyEquipmentBook equipmentBook;
+        private DeputyAppearanceBook appearanceBook;
         private string selectedCallId;
 
         public DispatchCall SelectedCall => dispatch != null ? dispatch.Find(selectedCallId) : null;
@@ -30,6 +31,7 @@ namespace SheriffAmericanLife
         public DeputyCareerProfile CareerProfile => careerBook != null ? careerBook.Profile : null;
         public string CurrentRank => careerBook != null ? careerBook.CurrentRank : "Unranked";
         public DeputyEquipmentProfile EquipmentProfile => equipmentBook != null ? equipmentBook.Profile : null;
+        public DeputyAppearanceProfile AppearanceProfile => appearanceBook != null ? appearanceBook.Profile : null;
         public IReadOnlyList<TrafficCitation> Citations => citations != null ? citations.Citations : Array.Empty<TrafficCitation>();
         public IReadOnlyList<DriverHistoryRecord> DriverHistory => driverHistory != null ? driverHistory.Records : Array.Empty<DriverHistoryRecord>();
         public IReadOnlyList<ArrestBookingRecord> Bookings => bookingBook != null ? bookingBook.Records : Array.Empty<ArrestBookingRecord>();
@@ -53,6 +55,8 @@ namespace SheriffAmericanLife
             if (careerBook == null) careerBook = FindObjectOfType<DeputyCareerBook>();
             equipmentBook = GetComponent<DeputyEquipmentBook>();
             if (equipmentBook == null) equipmentBook = FindObjectOfType<DeputyEquipmentBook>();
+            appearanceBook = GetComponent<DeputyAppearanceBook>();
+            if (appearanceBook == null) appearanceBook = FindObjectOfType<DeputyAppearanceBook>();
             Subscribe();
             MdtChanged?.Invoke();
         }
@@ -111,6 +115,11 @@ namespace SheriffAmericanLife
                 equipmentBook.EquipmentChanged -= HandleEquipmentChanged;
                 equipmentBook.EquipmentChanged += HandleEquipmentChanged;
             }
+            if (appearanceBook != null)
+            {
+                appearanceBook.AppearanceChanged -= HandleAppearanceChanged;
+                appearanceBook.AppearanceChanged += HandleAppearanceChanged;
+            }
         }
 
         private void Unsubscribe()
@@ -132,6 +141,7 @@ namespace SheriffAmericanLife
             if (shiftBook != null) shiftBook.ShiftChanged -= HandleShiftChanged;
             if (careerBook != null) careerBook.CareerChanged -= HandleCareerChanged;
             if (equipmentBook != null) equipmentBook.EquipmentChanged -= HandleEquipmentChanged;
+            if (appearanceBook != null) appearanceBook.AppearanceChanged -= HandleAppearanceChanged;
         }
 
         public bool SelectCall(string callId)
@@ -188,6 +198,16 @@ namespace SheriffAmericanLife
             if (call == null) return null;
             string key = !string.IsNullOrWhiteSpace(call.caseId) ? call.caseId : call.sourceIncidentId;
             return FindCase(key);
+        }
+
+        public string GetAppearanceName(DeputyAppearanceSlot slot)
+        {
+            return appearanceBook != null ? appearanceBook.GetSelectedAppearance(slot) : "Not configured";
+        }
+
+        public bool SetAppearance(DeputyAppearanceSlot slot, string optionId)
+        {
+            return appearanceBook != null && appearanceBook.SetAppearance(slot, optionId);
         }
 
         public string GetEquippedEquipmentName(DeputyEquipmentSlot slot)
@@ -262,5 +282,6 @@ namespace SheriffAmericanLife
         private void HandleShiftChanged() => MdtChanged?.Invoke();
         private void HandleCareerChanged() => MdtChanged?.Invoke();
         private void HandleEquipmentChanged() => MdtChanged?.Invoke();
+        private void HandleAppearanceChanged() => MdtChanged?.Invoke();
     }
 }
