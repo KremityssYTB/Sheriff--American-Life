@@ -245,3 +245,13 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - The mobile HUD hides REST outside the interior or while on duty. The controller independently checks home occupancy, duty state, and shift state before advancing time.
 - Rest currently changes only the world clock. It does not restore health, energy, hunger, thirst, or other player needs, and it does not persist the clock across app restarts.
 - Static brace checks passed for clock, touch UI, and player controller. No Unity compilation, clock/lighting runtime test, duty-state workflow test, or device test has been performed.
+
+
+## Phase 35 — profile-backed home storage (2026-11-28)
+
+- Extended `StoreEconomyBook` with a home-storage ledger saved in the same `store-economy.json` profile file as pocket inventory and wallet data. This keeps each transfer within one persisted save operation rather than coordinating separate files.
+- Added deposit/withdraw APIs with catalog validation, quantities limited to 1–10 per operation, per-item stacks capped at 999, source-balance checks, save-failure rollback, and economy-change notifications.
+- Added an in-home mobile storage panel showing pocket and home quantities for water, snack, first-aid kits, and flashlight batteries. Each item button moves one unit from pocket to home while pocket stock exists, then allows withdrawal when pocket stock is empty. The panel also provides Close and Exit Home actions.
+- Extended `SaveIntegrityAudit` to validate home-storage item IDs and quantities. Older version-1 economy saves with no home-storage field load as empty storage.
+- Storage currently supports only the four existing convenience-store catalog items. No furniture/container placement, capacity upgrades, multiple homes, item condition, or use/consumption effects exist.
+- Static source checks passed for balanced braces and expected transfer/UI/audit references in economy, mobile controls, player controller, and audit scripts. No Unity compilation, save round-trip, transfer rollback injection, mobile layout, or iPhone/iPad test has been performed.
