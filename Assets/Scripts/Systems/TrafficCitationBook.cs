@@ -34,6 +34,7 @@ namespace SheriffAmericanLife
     public sealed class TrafficCitationBook : MonoBehaviour
     {
         private const int CurrentSchemaVersion = 1;
+        private const int MaximumCitations = 2000;
         private const string SaveFileName = "traffic-citations.json";
 
         private readonly List<TrafficCitation> citations = new List<TrafficCitation>();
@@ -88,6 +89,7 @@ namespace SheriffAmericanLife
 
             nextSequence++;
             citations.Add(citation);
+            if (citations.Count > MaximumCitations) citations.RemoveAt(0);
             Save();
             CitationAdded?.Invoke(citation);
             Debug.Log("[TRAFFIC CITATION] " + citation.citationNumber + " | " + citation.driverName +
@@ -132,6 +134,8 @@ namespace SheriffAmericanLife
             foreach (TrafficCitation citation in data.citations)
                 if (citation != null && !string.IsNullOrEmpty(citation.citationNumber))
                     citations.Add(citation);
+            if (citations.Count > MaximumCitations)
+                citations.RemoveRange(0, citations.Count - MaximumCitations);
             nextSequence = Mathf.Max(1, data.nextSequence);
             foreach (TrafficCitation citation in citations)
             {
