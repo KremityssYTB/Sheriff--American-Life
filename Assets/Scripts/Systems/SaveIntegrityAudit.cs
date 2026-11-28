@@ -169,7 +169,8 @@ namespace SheriffAmericanLife
                 result.storeInventoryItemCount = storeEconomy.Inventory.Count;
                 CheckUniqueIds(result, storeEconomy.Transactions,
                     item => item != null ? item.transactionId : null, "store transaction");
-                if (storeEconomy.Balance < 0) result.invalidStoreDataCount++;
+                if (storeEconomy.Balance < 0 || storeEconomy.Hydration < 0 || storeEconomy.Hydration > 100 ||
+                    storeEconomy.Satiety < 0 || storeEconomy.Satiety > 100) result.invalidStoreDataCount++;
                 foreach (StoreInventoryEntry item in storeEconomy.Inventory)
                     if (item == null || string.IsNullOrWhiteSpace(item.itemId) || item.quantity <= 0 ||
                         storeEconomy.FindProduct(item.itemId) == null)
@@ -183,7 +184,7 @@ namespace SheriffAmericanLife
                         (long)item.totalPrice != (long)item.unitPrice * item.quantity || item.balanceAfter < 0)
                         result.invalidStoreDataCount++;
                 if (result.invalidStoreDataCount > 0)
-                    result.issues.Add("Store wallet, pocket inventory, home storage, or transaction data failed validation.");
+                    result.issues.Add("Store wallet, pocket inventory, home storage, needs, or transaction data failed validation.");
             }
 
             result.passed = result.profileIdValid && result.profileStorageScoped &&
