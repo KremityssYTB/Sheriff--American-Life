@@ -227,3 +227,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Store UI displays balance and inventory, with purchase buttons. Wallet/inventory/transactions are local profile data; no real-money payment, ads, external purchase provider, or item gameplay effects exist.
 - Extended save integrity audit to validate wallet balance, inventory item IDs/quantities, transaction IDs, and transaction arithmetic.
 - Static source checks only. Unity compilation, checkout/save failure injection, purchase round-trip, store range, and device UI tests remain outstanding.
+
+
+## Phase 33 — enterable residential starter home (2026-11-28)
+
+- Added `ResidentialHomeInteraction` for a fictional Ocala starter property with a validated exterior interaction radius and a local enter/exit state. Entering moves the player to a separate interior blockout; exiting returns them to the exterior door.
+- `CountyWorldBootstrap` now builds a small exterior home shell and a separate interior room with living-room, kitchen, and bedroom placeholder geometry. The interior uses a dedicated world-space area and is not a streamed scene or furnished production asset.
+- `CountyPlayerRuntimeController` exposes ENTER HOME when on foot and within range, and EXIT HOME while inside. The mobile HUD action is hidden outside the interaction range. Vehicle entry and settings state prevent starting the interaction.
+- No property ownership, rent, saving/spawning at home, sleep/rest, wardrobe, storage, NPC household, burglary, or home customization is implemented. This is a single-player local greybox interaction.
+- Static source checks passed for balanced braces and expected interaction/UI references in the home, world bootstrap, mobile HUD, and player controller scripts. No Unity compile, Play Mode, collision/teleport test, visual inspection, or iPhone/iPad test has been performed.
