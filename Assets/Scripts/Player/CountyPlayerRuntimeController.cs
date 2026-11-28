@@ -75,7 +75,10 @@ namespace SheriffAmericanLife
             if (dispatchManager != null) dispatchManager.ConfigureDutyState(dutyState);
             if (shiftBook != null && !shiftBook.StartShift(
                 departmentManager != null ? departmentManager.CurrentUnitCallsign : "OCALA-1"))
-                Debug.LogWarning("Could not resume or start the current patrol shift.");
+            {
+                dutyState.SetDuty(false);
+                Debug.LogWarning("Could not resume or start the current patrol shift; duty was disabled.");
+            }
             reportBook = worldRoot.GetComponent<IncidentReportBook>();
             if (worldRoot.GetComponent<CaseFileIndex>() == null)
                 worldRoot.gameObject.AddComponent<CaseFileIndex>();
