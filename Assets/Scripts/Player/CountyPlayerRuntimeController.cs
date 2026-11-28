@@ -48,6 +48,8 @@ namespace SheriffAmericanLife
         private BackupRequestBook backupBook;
         private PatrolZoneManager patrolZoneManager;
         private ConvenienceStoreInteraction convenienceStore;
+        private StoreEconomyBook storeEconomy;
+        private string storeStatusMessage = string.Empty;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
         private CivilianCharacter focusedCivilian;
@@ -65,6 +67,9 @@ namespace SheriffAmericanLife
         {
             this.worldRoot = worldRoot;
             convenienceStore = worldRoot.GetComponentInChildren<ConvenienceStoreInteraction>();
+            storeEconomy = worldRoot.GetComponent<StoreEconomyBook>();
+            if (storeEconomy == null)
+                storeEconomy = worldRoot.gameObject.AddComponent<StoreEconomyBook>();
             if (worldRoot.GetComponent<SaveProfileManager>() == null)
                 worldRoot.gameObject.AddComponent<SaveProfileManager>();
             departmentManager = worldRoot.GetComponent<DepartmentSelectionManager>();
@@ -382,12 +387,18 @@ namespace SheriffAmericanLife
                     if (cameraModes != null) cameraModes.ToggleCameraMode();
                     break;
                 case "store":
-                    if (convenienceStore != null && !inVehicle && player != null)
-                        convenienceStore.ToggleOpen(player.transform.position);
+                    if (convenienceStore != null && !inVehicle && player != null &&
+                        convenienceStore.ToggleOpen(player.transform.position))
+                        storeStatusMessage = convenienceStore.IsOpen ? "Store opened." : "Store closed.";
                     break;
                 case "store_close":
                     if (convenienceStore != null) convenienceStore.Close();
+                    storeStatusMessage = "Store closed.";
                     break;
+                case "store_buy_water": PurchaseStoreItem("bottled_water"); break;
+                case "store_buy_snack": PurchaseStoreItem("snack_pack"); break;
+                case "store_buy_first_aid": PurchaseStoreItem("first_aid_kit"); break;
+                case "store_buy_batteries": PurchaseStoreItem("flashlight_batteries"); break;
                 case "settings":
                     settingsOpen = !settingsOpen;
                     if (settingsOpen && convenienceStore != null) convenienceStore.Close();
@@ -800,13 +811,30 @@ namespace SheriffAmericanLife
             if (lightbar != null) lightbar.SetLightbarEnabled(false);
         }
 
+        private void PurchaseStoreItem(string itemId)
+        {
+            if (storeEconomy == null || convenienceStore == null || player == null)
+            {
+                storeStatusMessage = "Store checkout is unavailable.";
+                return;
+            }
+            StorePurchaseResult result = storeEconomy.Purchase(
+                convenienceStore, player.transform.position, itemId, 1);
+            storeStatusMessage = result.message;
+            if (result.success) Debug.Log("[STORE] " + result.message);
+            else Debug.LogWarning("[STORE] " + result.message);
+        }
+
         private void RefreshStoreFocus()
         {
             if (convenienceStore == null || touchControls == null) return;
             bool inRange = !settingsOpen && !inVehicle && player != null &&
                 convenienceStore.IsInRange(player.transform.position);
             if (!inRange && convenienceStore.IsOpen) convenienceStore.Close();
-            touchControls.SetStoreContext(inRange, convenienceStore.DisplayName, convenienceStore.IsOpen);
+            touchControls.SetStoreContext(inRange, convenienceStore.DisplayName, convenienceStore.IsOpen,
+                storeEconomy != null ? storeEconomy.Balance : 0,
+                storeEconomy != null ? storeEconomy.GetInventorySummary() : "Inventory unavailable",
+                storeStatusMessage);
         }
 
         private void RefreshCivilianFocus()
