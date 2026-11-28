@@ -16,6 +16,7 @@ namespace SheriffAmericanLife
         private TrafficCitationBook citations;
         private TrafficDriverHistoryBook driverHistory;
         private ArrestBookingBook bookingBook;
+        private CaseFileIndex caseIndex;
         private string selectedCallId;
 
         public DispatchCall SelectedCall => dispatch != null ? dispatch.Find(selectedCallId) : null;
@@ -26,7 +27,7 @@ namespace SheriffAmericanLife
         public event Action MdtChanged;
 
         public void Configure(DispatchCallManager dispatchManager, IncidentReportBook reportBook,
-            WitnessStatementBook witnessBook, TrafficCitationBook citationBook, TrafficDriverHistoryBook driverHistoryBook, ArrestBookingBook arrestBookingBook)
+            WitnessStatementBook witnessBook, TrafficCitationBook citationBook, TrafficDriverHistoryBook driverHistoryBook, ArrestBookingBook arrestBookingBook, CaseFileIndex caseFileIndex = null)
         {
             Unsubscribe();
             dispatch = dispatchManager;
@@ -35,6 +36,7 @@ namespace SheriffAmericanLife
             citations = citationBook;
             driverHistory = driverHistoryBook;
             bookingBook = arrestBookingBook;
+            caseIndex = caseFileIndex != null ? caseFileIndex : GetComponent<CaseFileIndex>();
             Subscribe();
             MdtChanged?.Invoke();
         }
@@ -116,7 +118,9 @@ namespace SheriffAmericanLife
         {
             DispatchCall call = SelectedCall;
             return call != null && witnesses != null
-                ? witnesses.FindForIncident(call.sourceIncidentId)
+                ? witnesses.Statements is IReadOnlyList<WitnessStatement>
+                    ? new List<WitnessStatement>(witnesses.FindForIncident(call.sourceIncidentId))
+                    : new List<WitnessStatement>()
                 : new List<WitnessStatement>();
         }
 
@@ -126,8 +130,26 @@ namespace SheriffAmericanLife
             if (call == null || reports == null) return new List<IncidentReport>();
             var linked = new List<IncidentReport>();
             foreach (IncidentReport report in reports.Reports)
-                if (report.relatedIncidentId == call.sourceIncidentId) linked.Add(report);
+                if (report.caseId == call.caseId || report.relatedIncidentId == call.sourceIncidentId) linked.Add(report);
             return linked;
+        }
+
+        public List<string> SearchCaseIds(string query = null)
+        {
+            return caseIndex != null ? caseIndex.GetKnownCaseIds(query) : new List<string>();
+        }
+
+        public CaseFileSnapshot FindCase(string caseId)
+        {
+            return caseIndex != null ? caseIndex.FindCase(caseId) : null;
+        }
+
+        public CaseFileSnapshot GetSelectedCaseFile()
+        {
+            DispatchCall call = SelectedCall;
+            if (call == null) return null;
+            string key = !string.IsNullOrWhiteSpace(call.caseId) ? call.caseId : call.sourceIncidentId;
+            return FindCase(key);
         }
 
         public bool AcceptSelectedCall(string unitName)
