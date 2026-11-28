@@ -24,6 +24,8 @@ namespace SheriffAmericanLife
         public int storeTransactionCount;
         public int storeInventoryItemCount;
         public int invalidStoreDataCount;
+        public int vehicleRecordCount;
+        public int invalidVehicleOwnershipCount;
         public int duplicateIdCount;
         public int missingRecordIdCount;
         public int missingCaseReferenceCount;
@@ -37,7 +39,7 @@ namespace SheriffAmericanLife
             " | DUPLICATE IDS " + duplicateIdCount +
             " | MISSING IDS " + missingRecordIdCount +
             " | SHIFTS " + shiftCount + " | BACKUP " + backupRequestCount +
-            " | RADIO " + radioEventCount + " | INVALID ZONES " + invalidPatrolZoneCount + " | STORE TX " + storeTransactionCount +
+            " | RADIO " + radioEventCount + " | INVALID ZONES " + invalidPatrolZoneCount + " | STORE TX " + storeTransactionCount + " | VEHICLES " + vehicleRecordCount +
             " | MISSING CASE LINKS " + missingCaseReferenceCount;
     }
 
@@ -55,7 +57,8 @@ namespace SheriffAmericanLife
             BackupRequestBook backups = null,
             RadioEventBook radio = null,
             PatrolZoneManager patrolZones = null,
-            StoreEconomyBook storeEconomy = null)
+            StoreEconomyBook storeEconomy = null,
+            VehicleOwnershipBook vehicleOwnership = null)
         {
             var result = new SaveIntegrityAuditResult
             {
@@ -187,8 +190,23 @@ namespace SheriffAmericanLife
                     result.issues.Add("Store wallet, pocket inventory, home storage, needs, or transaction data failed validation.");
             }
 
+            if (vehicleOwnership != null)
+            {
+                result.vehicleRecordCount = vehicleOwnership.Records.Count;
+                CheckUniqueIds(result, vehicleOwnership.Records,
+                    item => item != null ? item.vehicleId : null, "vehicle ownership");
+                foreach (VehicleOwnershipRecord item in vehicleOwnership.Records)
+                    if (item == null || string.IsNullOrWhiteSpace(item.displayName) ||
+                        string.IsNullOrWhiteSpace(item.ownershipType) || string.IsNullOrWhiteSpace(item.garageId))
+                        result.invalidVehicleOwnershipCount++;
+                if (result.invalidVehicleOwnershipCount > 0)
+                    result.issues.Add("Vehicle ownership or garage records failed validation.");
+            }
+
             result.passed = result.profileIdValid && result.profileStorageScoped &&
-                result.duplicateIdCount == 0 && result.missingRecordIdCount == 0 && result.invalidPatrolZoneCount == 0 && result.invalidStoreDataCount == 0;
+                result.duplicateIdCount == 0 && result.missingRecordIdCount == 0 &&
+                result.invalidPatrolZoneCount == 0 && result.invalidStoreDataCount == 0 &&
+                result.invalidVehicleOwnershipCount == 0;
             if (result.duplicateIdCount > 0)
                 result.issues.Add("Duplicate record identifiers were found. Avoid clearing app data; preserve the profile for review.");
             if (result.missingRecordIdCount > 0)
