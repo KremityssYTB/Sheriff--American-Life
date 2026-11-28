@@ -680,3 +680,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Invalid profile catalog content is copied to a timestamped `.invalid-*` backup before the default catalog is recreated. No profile deletion/wipe API exists. The manager is added to the runtime world root. A visible front-end profile menu remains future work.
 - Static brace checks passed for the profile manager, helper, six ledgers, and runtime controller. No Unity compilation, profile switching, scene reload, legacy migration, JSON round-trip, iOS filesystem, or device test has been performed.
 - Current next phase: Phase 18 — add save diagnostics and user-facing recovery messaging. Inspect existing settings/MDT surfaces and avoid exposing raw filesystem paths or personal device data.
+
+
+## Phase 18 — save diagnostics and recovery messaging (2026-11-28)
+
+- Added `LocalSaveDiagnostics` with session counters for successful loads, missing ledgers, successful writes, migrated files, and failed operations. Its Settings-facing summary reports state, counts, and active profile ID; it does not reveal device filesystem paths.
+- `LocalJsonSave` records load/write/migration results. Corrupt JSON is preserved through the existing `.invalid-*` backup behavior; unsupported schema versions now use `PreserveUnsupportedVersion` to copy the current save to a timestamped `.unsupported-*` backup before the ledger proceeds with an empty in-memory collection. Migration and write failures increment diagnostics.
+- `MobileTouchControls` adds a compact save-status label to Settings. `CountyPlayerRuntimeController` passes the current diagnostics summary and, when present, a short issue description. A failed-operation state warns the player to keep app data and not clear it.
+- Diagnostics are in-memory for the current session only. They do not repair a save, guarantee that backup copying succeeded, or provide cloud backup/restore.
+- Static brace checks passed for `LocalJsonSave`, `LocalSaveDiagnostics`, `SaveProfileManager`, the six persistent ledgers, `MobileTouchControls`, and `CountyPlayerRuntimeController`. No Unity compilation, Settings rendering, save-failure injection, backup restore test, iOS filesystem test, or iPhone/iPad runtime test was performed.
+- Current next phase: Phase 19 — bounded retention, export-safe fictional record snapshots, and storage limits. Ensure exports exclude real-world personal/device identifiers and do not expose raw save paths.
