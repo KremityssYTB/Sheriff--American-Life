@@ -388,6 +388,14 @@ namespace SheriffAmericanLife
                 }
 
                 AddContentText("RADIO  |  " + mdt.CurrentRadioChannel, 22);
+                foreach (string channel in mdt.AvailableRadioChannels)
+                {
+                    string selectedChannel = channel;
+                    GameObject channelButton = MakeButtonObject(
+                        (selectedChannel == mdt.CurrentRadioChannel ? "● " : "") + selectedChannel,
+                        detailsContent, () => { mdt.SetRadioChannel(selectedChannel); RefreshDetails(); });
+                    channelButton.AddComponent<LayoutElement>().preferredHeight = 48f;
+                }
                 IReadOnlyList<RadioEventRecord> radioEvents = mdt.RadioEvents;
                 int firstRadioEvent = Mathf.Max(0, radioEvents.Count - 5);
                 if (radioEvents.Count == 0) AddContentText("No radio events recorded this profile.", 18);
