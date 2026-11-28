@@ -117,21 +117,19 @@ namespace SheriffAmericanLife
         public List<WitnessStatement> GetSelectedWitnessStatements()
         {
             DispatchCall call = SelectedCall;
-            return call != null && witnesses != null
-                ? witnesses.Statements is IReadOnlyList<WitnessStatement>
-                    ? new List<WitnessStatement>(witnesses.FindForIncident(call.sourceIncidentId))
-                    : new List<WitnessStatement>()
-                : new List<WitnessStatement>();
+            if (call == null) return new List<WitnessStatement>();
+            CaseFileSnapshot snapshot = FindCase(
+                !string.IsNullOrWhiteSpace(call.caseId) ? call.caseId : call.sourceIncidentId);
+            return snapshot != null ? snapshot.witnessStatements : new List<WitnessStatement>();
         }
 
         public List<IncidentReport> GetSelectedReports()
         {
             DispatchCall call = SelectedCall;
-            if (call == null || reports == null) return new List<IncidentReport>();
-            var linked = new List<IncidentReport>();
-            foreach (IncidentReport report in reports.Reports)
-                if (report.caseId == call.caseId || report.relatedIncidentId == call.sourceIncidentId) linked.Add(report);
-            return linked;
+            if (call == null) return new List<IncidentReport>();
+            CaseFileSnapshot snapshot = FindCase(
+                !string.IsNullOrWhiteSpace(call.caseId) ? call.caseId : call.sourceIncidentId);
+            return snapshot != null ? snapshot.reports : new List<IncidentReport>();
         }
 
         public List<string> SearchCaseIds(string query = null)
