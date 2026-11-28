@@ -356,3 +356,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added department metadata and selection validation. Marion County Sheriff's Office is the only playable option; future agencies are not represented as implemented content.
 - The selected department is stored per save profile. Runtime callsign usage now comes from the selected department profile, and the MDT refreshes its unit label when the department changes.
 - Static brace checks passed for the department manager, player controller, MDT screen, and dispatch manager. Unity compile, profile persistence, and device tests remain unverified.
+
+
+## Phase 23 — deputy career progression model (2026-11-28)
+
+- Added profile-scoped deputy career data with XP, completed shifts, department association, rank thresholds, and a 200-entry recent XP history. Rank ladder: Deputy Trainee, Deputy I, Deputy II, Corporal, Sergeant, Lieutenant; thresholds 0/100/300/600/1,000/1,600 XP. XP cap: 1,000,000.
+- XP awards require a source ID and reject duplicate IDs still present in the bounded history. The career book tracks department changes and is registered on the gameplay world root.
+- No gameplay XP rewards or career UI are active yet; later shift progression phases will use the model.
+- Static brace checks only. Unity compilation, save round-trip, progression behavior, and device tests remain unverified.
