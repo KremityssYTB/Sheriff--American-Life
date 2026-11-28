@@ -274,3 +274,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Partial 30-minute intervals are retained in the timestamp. If the device clock moves backward, the timestamp is reset safely rather than applying negative elapsed time. Failed persistence restores the previous needs values and timestamp.
 - This is a simple local prototype meter. It does not affect movement, health, injury, NPC behavior, or mission eligibility. Device clock manipulation is not treated as a secure authoritative clock.
 - Static source checks passed for balanced braces and expected timestamp/cap/decay references. No Unity compilation, clock simulation, pause/resume, save-failure injection, or device test has been performed.
+
+
+## Phase 38 — home wardrobe interaction (2026-11-28)
+
+- Added a WARDROBE action available inside the starter home while fully off duty with no active patrol shift. The panel cycles uniform, shirt, and headwear appearance metadata.
+- Added alternate metadata options for a lightweight patrol uniform, short-sleeve tan shirt, and campaign hat. Existing standard options remain available; selection uses the existing `DeputyAppearanceBook` profile.
+- Appearance selection remains off-duty-only and validates department, role, slot, and catalog membership. `SetAppearance` now rolls back its in-memory change if persistence fails.
+- The wardrobe is metadata-only. No clothing meshes, materials, badge rendering, character model swaps, or visible avatar changes are implemented.
+- Static source checks passed for brace balance and expected appearance/UI/controller references. No Unity compilation, save-failure injection, wardrobe interaction, visual rendering, or iPhone/iPad test has been performed.
