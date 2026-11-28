@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 
 namespace SheriffAmericanLife
@@ -123,64 +122,34 @@ namespace SheriffAmericanLife
 
         private void Load()
         {
-            if (!File.Exists(SavePath)) return;
-
-            try
+            if (!LocalJsonSave.TryLoad<TrafficCitationSaveData>(SaveFileName, out TrafficCitationSaveData data)) return;
+            if (data.schemaVersion != CurrentSchemaVersion || data.citations == null)
             {
-                string json = File.ReadAllText(SavePath);
-                TrafficCitationSaveData data = JsonUtility.FromJson<TrafficCitationSaveData>(json);
-                if (data == null || data.schemaVersion != CurrentSchemaVersion || data.citations == null)
-                {
-                    Debug.LogWarning("[TRAFFIC CITATIONS] Save data is empty or uses an unsupported version. Starting a new ledger.");
-                    return;
-                }
-
-                citations.Clear();
-                foreach (TrafficCitation citation in data.citations)
-                    if (citation != null && !string.IsNullOrEmpty(citation.citationNumber))
-                        citations.Add(citation);
-
-                nextSequence = Mathf.Max(1, data.nextSequence);
-                foreach (TrafficCitation citation in citations)
-                {
-                    string number = citation.citationNumber;
-                    if (number.StartsWith("MC-", StringComparison.Ordinal) &&
-                        int.TryParse(number.Substring(3), out int sequence))
-                        nextSequence = Mathf.Max(nextSequence, sequence + 1);
-                }
-
-                Debug.Log("[TRAFFIC CITATIONS] Loaded " + citations.Count + " saved citation(s).");
+                Debug.LogWarning("[TRAFFIC CITATIONS] Unsupported save version; starting a new in-memory ledger.");
+                return;
             }
-            catch (Exception exception)
+            citations.Clear();
+            foreach (TrafficCitation citation in data.citations)
+                if (citation != null && !string.IsNullOrEmpty(citation.citationNumber))
+                    citations.Add(citation);
+            nextSequence = Mathf.Max(1, data.nextSequence);
+            foreach (TrafficCitation citation in citations)
             {
-                citations.Clear();
-                nextSequence = 1;
-                Debug.LogWarning("[TRAFFIC CITATIONS] Could not load saved records; starting an empty in-memory ledger. " +
-                    exception.Message);
+                string number = citation.citationNumber;
+                if (number.StartsWith("MC-", StringComparison.Ordinal) &&
+                    int.TryParse(number.Substring(3), out int sequence))
+                    nextSequence = Mathf.Max(nextSequence, sequence + 1);
             }
+            Debug.Log("[TRAFFIC CITATIONS] Loaded " + citations.Count + " saved citation(s).");
         }
 
         private void Save()
         {
-            try
-            {
-                string directory = Path.GetDirectoryName(SavePath);
-                if (!string.IsNullOrEmpty(directory))
-                    Directory.CreateDirectory(directory);
-
-                var data = new TrafficCitationSaveData {
-                    schemaVersion = CurrentSchemaVersion,
-                    nextSequence = nextSequence,
-                    citations = new List<TrafficCitation>(citations)
-                };
-                string json = JsonUtility.ToJson(data, true);
-                File.WriteAllText(SavePath, json);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogError("[TRAFFIC CITATIONS] Save failed. Current-session records remain available. " +
-                    exception.Message);
-            }
+            LocalJsonSave.TrySave(SaveFileName, new TrafficCitationSaveData {
+                schemaVersion = CurrentSchemaVersion,
+                nextSequence = nextSequence,
+                citations = new List<TrafficCitation>(citations)
+            });
         }
     }
 }
