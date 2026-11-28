@@ -121,7 +121,8 @@ namespace SheriffAmericanLife
             if (call == null) return new List<WitnessStatement>();
             CaseFileSnapshot snapshot = FindCase(
                 !string.IsNullOrWhiteSpace(call.caseId) ? call.caseId : call.sourceIncidentId);
-            return snapshot != null ? snapshot.witnessStatements : new List<WitnessStatement>();
+            if (snapshot != null) return snapshot.witnessStatements;
+            return witnesses != null ? witnesses.FindForIncident(call.sourceIncidentId) : new List<WitnessStatement>();
         }
 
         public List<IncidentReport> GetSelectedReports()
@@ -130,7 +131,12 @@ namespace SheriffAmericanLife
             if (call == null) return new List<IncidentReport>();
             CaseFileSnapshot snapshot = FindCase(
                 !string.IsNullOrWhiteSpace(call.caseId) ? call.caseId : call.sourceIncidentId);
-            return snapshot != null ? snapshot.reports : new List<IncidentReport>();
+            if (snapshot != null) return snapshot.reports;
+            if (reports == null) return new List<IncidentReport>();
+            var linked = new List<IncidentReport>();
+            foreach (IncidentReport report in reports.Reports)
+                if (report.relatedIncidentId == call.sourceIncidentId) linked.Add(report);
+            return linked;
         }
 
         public List<string> SearchCaseIds(string query = null)
