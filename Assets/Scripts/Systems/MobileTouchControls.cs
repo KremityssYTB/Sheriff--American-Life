@@ -88,7 +88,7 @@ namespace SheriffAmericanLife
                     "\nHOME STORAGE: " + (storageSummary ?? "Empty") +
                     "\n" + (needsSummary ?? "NEEDS UNAVAILABLE") +
                     "\n" + (string.IsNullOrWhiteSpace(statusMessage)
-                        ? "Tap an item to move one unit. All transfers are local."
+                        ? "Tap an item to transfer one unit, or use water/snack. Local inventory only."
                         : statusMessage);
             string[] ids = { "water", "snack", "first_aid", "batteries" };
             for (int i = 0; i < ids.Length; i++)
