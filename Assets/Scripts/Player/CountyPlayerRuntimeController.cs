@@ -47,6 +47,7 @@ namespace SheriffAmericanLife
         private RadioEventBook radioBook;
         private BackupRequestBook backupBook;
         private PatrolZoneManager patrolZoneManager;
+        private ConvenienceStoreInteraction convenienceStore;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
         private CivilianCharacter focusedCivilian;
@@ -63,6 +64,7 @@ namespace SheriffAmericanLife
         public void Initialize(Transform worldRoot)
         {
             this.worldRoot = worldRoot;
+            convenienceStore = worldRoot.GetComponentInChildren<ConvenienceStoreInteraction>();
             if (worldRoot.GetComponent<SaveProfileManager>() == null)
                 worldRoot.gameObject.AddComponent<SaveProfileManager>();
             departmentManager = worldRoot.GetComponent<DepartmentSelectionManager>();
@@ -242,6 +244,7 @@ namespace SheriffAmericanLife
             RefreshCivilianFocus();
             RefreshTrafficTarget();
             UpdatePrisonerEscort();
+            RefreshStoreFocus();
             if (touchControls != null)
             {
                 touchControls.SetHudState(dutyState != null && dutyState.IsOnDuty, inVehicle);
@@ -378,8 +381,16 @@ namespace SheriffAmericanLife
                 case "camera":
                     if (cameraModes != null) cameraModes.ToggleCameraMode();
                     break;
+                case "store":
+                    if (convenienceStore != null && !inVehicle && player != null)
+                        convenienceStore.ToggleOpen(player.transform.position);
+                    break;
+                case "store_close":
+                    if (convenienceStore != null) convenienceStore.Close();
+                    break;
                 case "settings":
                     settingsOpen = !settingsOpen;
+                    if (settingsOpen && convenienceStore != null) convenienceStore.Close();
                     if (touchControls != null) touchControls.SetControlsVisible(!settingsOpen);
                     break;
                 case "settings_close":
@@ -787,6 +798,15 @@ namespace SheriffAmericanLife
             activeDriverBehavior = null;
             trafficStopDecisionRecorded = false;
             if (lightbar != null) lightbar.SetLightbarEnabled(false);
+        }
+
+        private void RefreshStoreFocus()
+        {
+            if (convenienceStore == null || touchControls == null) return;
+            bool inRange = !settingsOpen && !inVehicle && player != null &&
+                convenienceStore.IsInRange(player.transform.position);
+            if (!inRange && convenienceStore.IsOpen) convenienceStore.Close();
+            touchControls.SetStoreContext(inRange, convenienceStore.DisplayName, convenienceStore.IsOpen);
         }
 
         private void RefreshCivilianFocus()
