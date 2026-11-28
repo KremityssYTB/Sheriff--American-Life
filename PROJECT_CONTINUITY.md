@@ -780,3 +780,14 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - `CountyPlayerRuntimeController` registers/configures the radio book with current duty and department state. No voice audio, push-to-talk, network transmission, multiplayer, or server CAD integration exists.
 - Static brace checks passed for `RadioEventBook`, `DispatchCallManager`, `MobileMdtController`, `MobileMdtScreen`, and runtime controller. No Unity compilation, save round-trip, channel switching, event ordering, duty gating runtime test, or iPhone/iPad test has been performed.
 - Current next phase: Phase 28 — add backup request and responding-unit state. Keep it single-player/local and distinguish a requested unit from a confirmed/responding unit.
+
+
+## Phase 28 — backup requests and responding-unit state (2026-11-28)
+
+- Added `BackupRequestBook` with profile-scoped `backup-requests.json`, `BACKUP-######` IDs, 100-record cap, requesting unit, responding unit, reason, world position, status, timestamps, and cancellation reason.
+- Lifecycle: Requested → Acknowledged → EnRoute → OnScene → Cleared. Cancellation is allowed only before OnScene. Request requires on-duty state and rejects a second active request from the same requesting unit. Acknowledgement requires a nonblank responding unit different from requester.
+- Each transition persists and writes a local radio event. MDT exposes request/acknowledge/en-route/on-scene/clear/cancel methods and displays the latest five backup request states.
+- Runtime creates/configures the book with duty, department, and radio systems. Active backup requests (including OnScene until cleared) block off-duty transition; `PatrolShiftBook.EndShift` also rejects while a backup request is active.
+- This is a local workflow model only. It does not spawn AI deputies, simulate response travel, or dispatch networked units. Responding unit state is manually supplied through API.
+- Static brace checks passed for `BackupRequestBook`, `PatrolShiftBook`, `MobileMdtController`, `MobileMdtScreen`, and runtime controller. No Unity compilation, persistence round-trip, transition regression, duty/shift guard runtime test, or iPhone/iPad test has been performed.
+- Current next phase: Phase 29 — patrol zones and beat assignment. Start with authored local zone metadata and assign a shift to a known zone; do not claim geographic GIS coverage.
