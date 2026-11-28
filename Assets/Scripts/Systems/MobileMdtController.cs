@@ -41,7 +41,21 @@ namespace SheriffAmericanLife
         public string CurrentRadioChannel => radioBook != null ? radioBook.CurrentChannel : "Unavailable";
         public IReadOnlyList<BackupRequestRecord> BackupRequests => backupBook != null ? backupBook.Requests : Array.Empty<BackupRequestRecord>();
         public IReadOnlyList<PatrolZone> PatrolZones => patrolZoneManager != null ? patrolZoneManager.Zones : Array.Empty<PatrolZone>();
-        public IReadOnlyList<VehicleOwnershipRecord> VehicleOwnerships => vehicleOwnershipBook != null ? vehicleOwnershipBook.Records : Array.Empty<VehicleOwnershipRecord>();
+        public IReadOnlyList<VehicleOwnershipRecord> VehicleOwnerships
+        {
+            get
+            {
+                if (vehicleOwnershipBook == null)
+                {
+                    vehicleOwnershipBook = GetComponent<VehicleOwnershipBook>();
+                    if (vehicleOwnershipBook == null)
+                        vehicleOwnershipBook = FindObjectOfType<VehicleOwnershipBook>();
+                }
+                return vehicleOwnershipBook != null
+                    ? vehicleOwnershipBook.Records
+                    : Array.Empty<VehicleOwnershipRecord>();
+            }
+        }
         public IReadOnlyList<string> AvailableRadioChannels => radioBook != null ? radioBook.AvailableChannels : Array.Empty<string>();
         public IReadOnlyList<TrafficCitation> Citations => citations != null ? citations.Citations : Array.Empty<TrafficCitation>();
         public IReadOnlyList<DriverHistoryRecord> DriverHistory => driverHistory != null ? driverHistory.Records : Array.Empty<DriverHistoryRecord>();
