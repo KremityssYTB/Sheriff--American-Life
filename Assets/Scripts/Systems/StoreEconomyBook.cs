@@ -54,6 +54,7 @@ namespace SheriffAmericanLife
             public int balance = 250;
             public int hydration = 75;
             public int satiety = 75;
+            public long lastNeedsUpdateUtcTicks;
             public List<StoreInventoryEntry> inventory = new List<StoreInventoryEntry>();
             public List<StoreInventoryEntry> homeStorage = new List<StoreInventoryEntry>();
             public List<StoreTransactionRecord> transactions = new List<StoreTransactionRecord>();
@@ -76,6 +77,8 @@ namespace SheriffAmericanLife
         private int balance = StartingBalance;
         private int hydration = 75;
         private int satiety = 75;
+        private long lastNeedsUpdateUtcTicks;
+        private float needsCheckTimer;
         private readonly List<StoreInventoryEntry> inventory = new List<StoreInventoryEntry>();
         private readonly List<StoreInventoryEntry> homeStorage = new List<StoreInventoryEntry>();
         private readonly List<StoreTransactionRecord> transactions = new List<StoreTransactionRecord>();
@@ -90,7 +93,59 @@ namespace SheriffAmericanLife
         public IReadOnlyList<StoreTransactionRecord> Transactions => transactions;
         public event Action EconomyChanged;
 
-        private void Awake() => Load();
+        private void Awake()
+        {
+            Load();
+            if (lastNeedsUpdateUtcTicks <= 0)
+                lastNeedsUpdateUtcTicks = DateTime.UtcNow.Ticks;
+            ApplyElapsedNeeds();
+        }
+
+        private void Update()
+        {
+            needsCheckTimer += Time.unscaledDeltaTime;
+            if (needsCheckTimer < 60f) return;
+            needsCheckTimer = 0f;
+            ApplyElapsedNeeds();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused) ApplyElapsedNeeds();
+        }
+
+        private void ApplyElapsedNeeds()
+        {
+            long now = DateTime.UtcNow.Ticks;
+            if (lastNeedsUpdateUtcTicks <= 0)
+            {
+                lastNeedsUpdateUtcTicks = now;
+                Save();
+                return;
+            }
+
+            long elapsedTicks = Math.Max(0L, now - lastNeedsUpdateUtcTicks);
+            if (elapsedTicks <= 0L) return;
+            long maximumElapsed = TimeSpan.FromHours(8).Ticks;
+            long processedTicks = Math.Min(elapsedTicks, maximumElapsed);
+            int decaySteps = (int)(processedTicks / TimeSpan.FromMinutes(30).Ticks);
+            if (decaySteps <= 0) return;
+
+            int oldHydration = hydration;
+            int oldSatiety = satiety;
+            long oldTimestamp = lastNeedsUpdateUtcTicks;
+            hydration = Mathf.Max(0, hydration - decaySteps);
+            satiety = Mathf.Max(0, satiety - decaySteps);
+            lastNeedsUpdateUtcTicks = now;
+            if (!Save())
+            {
+                hydration = oldHydration;
+                satiety = oldSatiety;
+                lastNeedsUpdateUtcTicks = oldTimestamp;
+                return;
+            }
+            EconomyChanged?.Invoke();
+        }
 
         public StoreProduct FindProduct(string itemId)
         {
@@ -315,6 +370,7 @@ namespace SheriffAmericanLife
             balance = Mathf.Max(0, data.balance);
             hydration = Mathf.Clamp(data.hydration, 0, 100);
             satiety = Mathf.Clamp(data.satiety, 0, 100);
+            lastNeedsUpdateUtcTicks = data.lastNeedsUpdateUtcTicks;
             nextSequence = Mathf.Max(1, data.nextSequence);
             inventory.Clear();
             foreach (StoreInventoryEntry item in data.inventory)
@@ -354,6 +410,7 @@ namespace SheriffAmericanLife
                 balance = balance,
                 hydration = hydration,
                 satiety = satiety,
+                lastNeedsUpdateUtcTicks = lastNeedsUpdateUtcTicks,
                 inventory = inventory,
                 homeStorage = homeStorage,
                 transactions = transactions
