@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 
 namespace SheriffAmericanLife
@@ -144,50 +143,30 @@ namespace SheriffAmericanLife
 
         private void Load()
         {
-            if (!File.Exists(SavePath)) return;
-            try
+            if (!LocalJsonSave.TryLoad<DriverHistorySaveData>(SaveFileName, out DriverHistorySaveData data)) return;
+            if (data.schemaVersion != CurrentSchemaVersion || data.records == null)
             {
-                DriverHistorySaveData data = JsonUtility.FromJson<DriverHistorySaveData>(File.ReadAllText(SavePath));
-                if (data == null || data.schemaVersion != CurrentSchemaVersion || data.records == null)
+                Debug.LogWarning("[DRIVER HISTORY] Unsupported save version. Starting a new history book.");
+                return;
+            }
+            records.Clear();
+            foreach (DriverHistoryRecord record in data.records)
+                if (record != null && (!string.IsNullOrEmpty(record.licenseNumber) ||
+                    !string.IsNullOrEmpty(record.plateNumber)))
                 {
-                    Debug.LogWarning("[DRIVER HISTORY] Unsupported or empty save. Starting a new history book.");
-                    return;
+                    if (record.events == null) record.events = new List<DriverHistoryEvent>();
+                    records.Add(record);
                 }
-
-                records.Clear();
-                foreach (DriverHistoryRecord record in data.records)
-                    if (record != null && (!string.IsNullOrEmpty(record.licenseNumber) ||
-                        !string.IsNullOrEmpty(record.plateNumber)))
-                    {
-                        if (record.events == null) record.events = new List<DriverHistoryEvent>();
-                        records.Add(record);
-                    }
-                while (records.Count > MaxRecords) records.RemoveAt(0);
-                Debug.Log("[DRIVER HISTORY] Loaded " + records.Count + " driver record(s).");
-            }
-            catch (Exception exception)
-            {
-                records.Clear();
-                Debug.LogWarning("[DRIVER HISTORY] Could not load saved records; starting empty. " + exception.Message);
-            }
+            while (records.Count > MaxRecords) records.RemoveAt(0);
+            Debug.Log("[DRIVER HISTORY] Loaded " + records.Count + " driver record(s).");
         }
 
         private void Save()
         {
-            try
-            {
-                string directory = Path.GetDirectoryName(SavePath);
-                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-                var data = new DriverHistorySaveData {
-                    schemaVersion = CurrentSchemaVersion,
-                    records = new List<DriverHistoryRecord>(records)
-                };
-                File.WriteAllText(SavePath, JsonUtility.ToJson(data, true));
-            }
-            catch (Exception exception)
-            {
-                Debug.LogError("[DRIVER HISTORY] Save failed; current-session history remains available. " + exception.Message);
-            }
+            LocalJsonSave.TrySave(SaveFileName, new DriverHistorySaveData {
+                schemaVersion = CurrentSchemaVersion,
+                records = new List<DriverHistoryRecord>(records)
+            });
         }
     }
 }
