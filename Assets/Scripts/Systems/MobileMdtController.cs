@@ -22,6 +22,7 @@ namespace SheriffAmericanLife
         private DeputyEquipmentBook equipmentBook;
         private DeputyAppearanceBook appearanceBook;
         private RadioEventBook radioBook;
+        private BackupRequestBook backupBook;
         private string selectedCallId;
 
         public DispatchCall SelectedCall => dispatch != null ? dispatch.Find(selectedCallId) : null;
@@ -35,6 +36,7 @@ namespace SheriffAmericanLife
         public DeputyAppearanceProfile AppearanceProfile => appearanceBook != null ? appearanceBook.Profile : null;
         public IReadOnlyList<RadioEventRecord> RadioEvents => radioBook != null ? radioBook.Events : Array.Empty<RadioEventRecord>();
         public string CurrentRadioChannel => radioBook != null ? radioBook.CurrentChannel : "Unavailable";
+        public IReadOnlyList<BackupRequestRecord> BackupRequests => backupBook != null ? backupBook.Requests : Array.Empty<BackupRequestRecord>();
         public IReadOnlyList<string> AvailableRadioChannels => radioBook != null ? radioBook.AvailableChannels : Array.Empty<string>();
         public IReadOnlyList<TrafficCitation> Citations => citations != null ? citations.Citations : Array.Empty<TrafficCitation>();
         public IReadOnlyList<DriverHistoryRecord> DriverHistory => driverHistory != null ? driverHistory.Records : Array.Empty<DriverHistoryRecord>();
@@ -63,6 +65,8 @@ namespace SheriffAmericanLife
             if (appearanceBook == null) appearanceBook = FindObjectOfType<DeputyAppearanceBook>();
             radioBook = GetComponent<RadioEventBook>();
             if (radioBook == null) radioBook = FindObjectOfType<RadioEventBook>();
+            backupBook = GetComponent<BackupRequestBook>();
+            if (backupBook == null) backupBook = FindObjectOfType<BackupRequestBook>();
             Subscribe();
             MdtChanged?.Invoke();
         }
@@ -133,6 +137,11 @@ namespace SheriffAmericanLife
                 radioBook.RadioChannelChanged -= HandleRadioChannelChanged;
                 radioBook.RadioChannelChanged += HandleRadioChannelChanged;
             }
+            if (backupBook != null)
+            {
+                backupBook.BackupChanged -= HandleBackupChanged;
+                backupBook.BackupChanged += HandleBackupChanged;
+            }
         }
 
         private void Unsubscribe()
@@ -160,6 +169,7 @@ namespace SheriffAmericanLife
                 radioBook.RadioEventAdded -= HandleRadioEventAdded;
                 radioBook.RadioChannelChanged -= HandleRadioChannelChanged;
             }
+            if (backupBook != null) backupBook.BackupChanged -= HandleBackupChanged;
         }
 
         public bool SelectCall(string callId)
@@ -216,6 +226,36 @@ namespace SheriffAmericanLife
             if (call == null) return null;
             string key = !string.IsNullOrWhiteSpace(call.caseId) ? call.caseId : call.sourceIncidentId;
             return FindCase(key);
+        }
+
+        public BackupRequestRecord RequestBackup(string reason, UnityEngine.Vector3 location)
+        {
+            return backupBook != null ? backupBook.RequestBackup(reason, location) : null;
+        }
+
+        public bool AcknowledgeBackup(string requestId, string respondingUnit)
+        {
+            return backupBook != null && backupBook.Acknowledge(requestId, respondingUnit);
+        }
+
+        public bool MarkBackupEnRoute(string requestId)
+        {
+            return backupBook != null && backupBook.MarkEnRoute(requestId);
+        }
+
+        public bool MarkBackupOnScene(string requestId)
+        {
+            return backupBook != null && backupBook.MarkOnScene(requestId);
+        }
+
+        public bool MarkBackupCleared(string requestId)
+        {
+            return backupBook != null && backupBook.MarkCleared(requestId);
+        }
+
+        public bool CancelBackup(string requestId, string reason)
+        {
+            return backupBook != null && backupBook.Cancel(requestId, reason);
         }
 
         public bool SendRadioMessage(string message)
@@ -315,5 +355,6 @@ namespace SheriffAmericanLife
         private void HandleAppearanceChanged() => MdtChanged?.Invoke();
         private void HandleRadioEventAdded(RadioEventRecord item) => MdtChanged?.Invoke();
         private void HandleRadioChannelChanged(string channel) => MdtChanged?.Invoke();
+        private void HandleBackupChanged(BackupRequestRecord request) => MdtChanged?.Invoke();
     }
 }
