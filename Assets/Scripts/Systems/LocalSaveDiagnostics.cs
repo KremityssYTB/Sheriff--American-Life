@@ -58,8 +58,8 @@ namespace SheriffAmericanLife
         {
             if (result == null) return;
             lastAuditSummary = result.Summary;
-            if (result.duplicateIdCount > 0)
-                RecordIssue("Duplicate record identifiers were found. Preserve app data for review.");
+            if (result.duplicateIdCount > 0 || result.missingRecordIdCount > 0 || !result.profileStorageScoped)
+                RecordIssue("The save integrity audit found a record or profile issue. Preserve app data for review.");
         }
 
         public static void ResetSessionCounters()
