@@ -430,3 +430,12 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - On foot and within range, the mobile HUD shows ENTER STORE. The panel opens/closes and automatically closes when leaving the area or opening Settings.
 - Purchases, stock, prices, and in-game currency are not implemented yet; those are Phase 32.
 - Static brace/escape checks passed for store, bootstrap, player controller, and touch UI sources. Unity compile, collision testing, mobile layout, and device tests remain unverified.
+
+
+## Phase 32 — fictional currency and convenience-store checkout (2026-11-28)
+
+- Added profile-scoped County Credits wallet starting at 250 CC, a four-item store catalog, inventory, and persisted purchase history (200 recent transactions).
+- Prices: water 2 CC, snack 3 CC, first-aid kit 25 CC, flashlight batteries 5 CC. Checkout is available only while the store is open and the player is in range. Quantities are limited to 1–10 and inventory stacks to 999.
+- The mobile store panel shows wallet/inventory and purchase controls. If persistence fails, the purchase is rolled back in memory and no successful charge is reported.
+- No real-money payments or item gameplay effects are implemented. Save integrity audit now checks wallet and transaction data.
+- Static brace/escape checks passed for economy, UI, runtime, audit, and world bootstrap sources. Unity compile, purchase behavior, save failure, and device tests remain unverified.
