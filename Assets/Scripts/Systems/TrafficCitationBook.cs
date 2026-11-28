@@ -38,7 +38,6 @@ namespace SheriffAmericanLife
 
         private readonly List<TrafficCitation> citations = new List<TrafficCitation>();
         private int nextSequence = 1;
-        private string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
 
         public IReadOnlyList<TrafficCitation> Citations => citations;
         public event Action<TrafficCitation> CitationAdded;
