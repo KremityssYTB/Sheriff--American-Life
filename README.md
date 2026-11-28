@@ -405,3 +405,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Backup request lifecycle updates are logged to the local text radio. Active requests block going off duty and closing the patrol shift until cleared or cancelled. MDT displays recent requests and responder status.
 - This is not AI backup: no NPC deputy spawns, no route simulation, and no networked unit dispatch exists.
 - Static brace checks only. Unity compilation, transition tests, restart behavior, duty/shift guard tests, and device tests remain unverified.
+
+
+## Phase 29 — patrol zones and beat assignment (2026-11-28)
+
+- Added authored patrol zone metadata. Ocala Central is playable; Ocala North, Ocala South, and Belleview are planned and unavailable.
+- Shift records store a validated patrol zone ID and display label. MDT DETAILS lists zones and allows assignment to the available beat.
+- No GIS boundaries, GPS coverage, road graph, routing, or zone-based gameplay enforcement is implemented.
+- Static brace checks passed for patrol zones, shift book, MDT, and runtime controller. Unity compile, migration, assignment behavior, and device tests remain unverified.
