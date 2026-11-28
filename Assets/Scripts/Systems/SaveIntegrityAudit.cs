@@ -19,6 +19,7 @@ namespace SheriffAmericanLife
         public int radioEventCount;
         public int careerExperience;
         public int completedShifts;
+        public int invalidPatrolZoneCount;
         public int duplicateIdCount;
         public int missingRecordIdCount;
         public int missingCaseReferenceCount;
@@ -32,7 +33,8 @@ namespace SheriffAmericanLife
             " | DUPLICATE IDS " + duplicateIdCount +
             " | MISSING IDS " + missingRecordIdCount +
             " | SHIFTS " + shiftCount + " | BACKUP " + backupRequestCount +
-            " | RADIO " + radioEventCount + " | MISSING CASE LINKS " + missingCaseReferenceCount;
+            " | RADIO " + radioEventCount + " | INVALID ZONES " + invalidPatrolZoneCount +
+            " | MISSING CASE LINKS " + missingCaseReferenceCount;
     }
 
     /// <summary>Read-only integrity audit for the active fictional gameplay save profile.</summary>
@@ -133,7 +135,10 @@ namespace SheriffAmericanLife
                     {
                         PatrolZone activeZone = patrolZones.GetZone(shifts.ActiveShift.patrolZoneId);
                         if (activeZone == null || !activeZone.isPlayable)
+                        {
+                            result.invalidPatrolZoneCount++;
                             result.issues.Add("Active shift references an unavailable patrol zone.");
+                        }
                     }
                 }
             }
@@ -153,7 +158,7 @@ namespace SheriffAmericanLife
             }
 
             result.passed = result.profileIdValid && result.profileStorageScoped &&
-                result.duplicateIdCount == 0 && result.missingRecordIdCount == 0;
+                result.duplicateIdCount == 0 && result.missingRecordIdCount == 0 && result.invalidPatrolZoneCount == 0;
             if (result.duplicateIdCount > 0)
                 result.issues.Add("Duplicate record identifiers were found. Avoid clearing app data; preserve the profile for review.");
             if (result.missingRecordIdCount > 0)
