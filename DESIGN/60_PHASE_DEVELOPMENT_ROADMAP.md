@@ -11,7 +11,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 16. Add MDT case-level grouping, searchable case IDs, and cross-ledger case summaries.
 17. Add save-slot/profile metadata, profile-scoped ledgers, legacy-save migration, and a non-destructive new-game flow.
 18. Add save diagnostics, unsupported-version backups, and user-facing recovery messaging.
-19. Add bounded retention, export-safe fictional record snapshots, and storage limits.
+19. Add bounded retention, privacy-minimized fictional record exports, and profile/storage limits.
 20. Audit all gameplay records for restart consistency and duplicate identifiers.
 
 ## Deputy career and duty loop
@@ -105,3 +105,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Added a compact save-health line to the gameplay Settings panel. If any operation failed, the status explicitly tells the player to keep app data rather than clearing it.
 - Diagnostics are session-only and do not claim a backup succeeded if the copy itself failed. They do not repair data or sync saves to cloud storage.
 - Static source checks only. Unity compilation, settings rendering, actual save-failure simulation, backup restore, and device tests remain outstanding.
+
+
+## Phase 19 — retention and privacy-safe exports (2026-11-28)
+
+- Added a 2,000-record cap to traffic citations, trimming the oldest entries on load and insertion. Existing caps remain: reports 1,000; witness statements 2,000; dispatch calls 1,000; bookings 500; driver-history records 500 with 20 events per driver. Local save profiles are capped at 10.
+- Added `FictionalRecordExportService` and an MDT controller API that returns a JSON snapshot. Export entries include record type, internal record ID, anonymized case-group key, status/category label, timestamp, and citation amount only.
+- Case IDs are SHA-256 hashed for export grouping. Export excludes names, free-text narratives/descriptions, license/plate/identification values, precise world positions, and raw filesystem paths.
+- Export generation currently returns JSON in memory; no file picker, share sheet, email, or cloud upload is implemented.
+- Static source checks only. Unity compilation, retention behavior with large saves, JSON export validation, privacy review of all future DTO changes, and device tests remain outstanding.
