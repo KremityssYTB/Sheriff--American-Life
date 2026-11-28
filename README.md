@@ -413,3 +413,12 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Shift records store a validated patrol zone ID and display label. MDT DETAILS lists zones and allows assignment to the available beat.
 - No GIS boundaries, GPS coverage, road graph, routing, or zone-based gameplay enforcement is implemented.
 - Static brace checks passed for patrol zones, shift book, MDT, and runtime controller. Unity compile, migration, assignment behavior, and device tests remain unverified.
+
+
+## Phase 30 — repeatable deputy shift loop (2026-11-28)
+
+- Duty now starts/resumes a persistent patrol shift. Off-duty transition and direct shift closure are blocked until traffic stops, prisoner escort, assigned dispatch calls, and active backup requests are cleared.
+- Shift start/assignment/end are logged to local radio. Shift summaries count resolved calls, reports, citations, bookings, backup requests, and award 50 base XP plus 10 per resolved call (max 200), with shift-ID duplicate protection.
+- MDT supports simulated backup request progression using OCALA-2 as a manually acknowledged responder; no AI unit or network dispatch is created.
+- Startup integrity audit now checks career, shifts, backup requests, radio events, and active patrol-zone validity in addition to the earlier ledgers.
+- Phases 1–30 are complete as source-level milestones. Unity compilation, Play Mode, end-to-end workflow, persistence/restart, and iPhone/iPad validation remain outstanding.
