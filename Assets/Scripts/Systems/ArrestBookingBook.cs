@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 
 namespace SheriffAmericanLife
@@ -37,7 +36,6 @@ namespace SheriffAmericanLife
         private const int MaximumRecords = 500;
         private readonly List<ArrestBookingRecord> records = new List<ArrestBookingRecord>();
         private int nextSequence = 1;
-        private string SavePath => Path.Combine(Application.persistentDataPath, "arrest-bookings.json");
 
         public IReadOnlyList<ArrestBookingRecord> Records => records;
         public event Action BookingsChanged;
@@ -107,45 +105,32 @@ namespace SheriffAmericanLife
 
         private void Load()
         {
-            try
+            if (!LocalJsonSave.TryLoad<SaveData>("arrest-bookings.json", out SaveData data)) return;
+            if (data.version != SaveVersion || data.records == null)
             {
-                if (!File.Exists(SavePath)) return;
-                SaveData data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-                if (data == null || data.version != SaveVersion || data.records == null) return;
-                records.Clear();
-                records.AddRange(data.records.FindAll(item => item != null));
-                nextSequence = Math.Max(1, data.nextSequence);
-                foreach (ArrestBookingRecord item in records)
-                {
-                    if (item.propertyInventory == null) item.propertyInventory = new List<string>();
-                    if (!string.IsNullOrEmpty(item.bookingId) &&
-                        item.bookingId.StartsWith("MCB-", StringComparison.Ordinal))
-                    {
-                        int number;
-                        if (int.TryParse(item.bookingId.Substring(4), out number))
-                            nextSequence = Math.Max(nextSequence, number + 1);
-                    }
-                }
+                Debug.LogWarning("Arrest booking save has an unsupported format; starting with an empty in-memory ledger.");
+                return;
             }
-            catch (Exception exception)
+            records.Clear();
+            records.AddRange(data.records.FindAll(item => item != null));
+            if (records.Count > MaximumRecords) records.RemoveRange(MaximumRecords, records.Count - MaximumRecords);
+            nextSequence = Math.Max(1, data.nextSequence);
+            foreach (ArrestBookingRecord item in records)
             {
-                Debug.LogWarning("Could not load local arrest bookings: " + exception.Message);
-                records.Clear();
-                nextSequence = 1;
+                if (item.propertyInventory == null) item.propertyInventory = new List<string>();
+                if (!string.IsNullOrEmpty(item.bookingId) && item.bookingId.StartsWith("MCB-", StringComparison.Ordinal))
+                {
+                    int number;
+                    if (int.TryParse(item.bookingId.Substring(4), out number))
+                        nextSequence = Math.Max(nextSequence, number + 1);
+                }
             }
         }
 
         private void Save()
         {
-            try
-            {
-                var data = new SaveData { nextSequence = nextSequence, records = records };
-                File.WriteAllText(SavePath, JsonUtility.ToJson(data, true));
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning("Could not save local arrest bookings: " + exception.Message);
-            }
+            LocalJsonSave.TrySave("arrest-bookings.json",
+                new SaveData { nextSequence = nextSequence, records = records });
         }
     }
 }
