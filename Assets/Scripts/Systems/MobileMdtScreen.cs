@@ -187,7 +187,7 @@ namespace SheriffAmericanLife
                 row.GetComponent<RectTransform>().sizeDelta = new Vector2(0, 112);
                 callRows.Add(row);
             }
-            statusText.text = "UNIT " + unitName + "  |  " + calls.Count + " CALL(S)";
+            statusText.text = "UNIT " + unitName + "  |  " + (mdt.CanOperateDispatch ? "ON DUTY" : "OFF DUTY") + "  |  " + calls.Count + " CALL(S)";
             RefreshDetails();
         }
 
