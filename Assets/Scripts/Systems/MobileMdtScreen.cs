@@ -361,6 +361,23 @@ namespace SheriffAmericanLife
                 else if (mdt.RecentShifts.Count > 0)
                     AddContentText("LAST SHIFT  |  " + mdt.RecentShifts[0].summary, 19);
 
+                AddContentText("PATROL BEAT OPTIONS", 21);
+                foreach (PatrolZone zone in mdt.PatrolZones)
+                {
+                    if (zone == null) continue;
+                    if (zone.isPlayable)
+                    {
+                        GameObject zoneButton = MakeButtonObject("ASSIGN BEAT: " + zone.displayName,
+                            detailsContent, () => { mdt.SetActivePatrolAssignment(zone.zoneId); RefreshDetails(); });
+                        zoneButton.AddComponent<LayoutElement>().preferredHeight = 50f;
+                        AddContentText(zone.description, 16);
+                    }
+                    else
+                    {
+                        AddContentText("PLANNED: " + zone.displayName + " — " + zone.description, 16);
+                    }
+                }
+
                 if (mdt.EquipmentProfile != null)
                 {
                     AddContentText("DUTY-BELT LOADOUT", 22);
