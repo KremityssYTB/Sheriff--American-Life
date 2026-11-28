@@ -50,6 +50,9 @@ namespace SheriffAmericanLife
         private BackupRequestBook backupBook;
         private PatrolZoneManager patrolZoneManager;
         private ConvenienceStoreInteraction convenienceStore;
+        private VehicleServicePoint vehicleServicePoint;
+        private bool vehicleServiceOpen;
+        private string vehicleServiceStatus = string.Empty;
         private StoreEconomyBook storeEconomy;
         private ResidentialHomeInteraction homeInteraction;
         private string storeStatusMessage = string.Empty;
@@ -73,6 +76,7 @@ namespace SheriffAmericanLife
         {
             this.worldRoot = worldRoot;
             convenienceStore = worldRoot.GetComponentInChildren<ConvenienceStoreInteraction>();
+            vehicleServicePoint = worldRoot.GetComponentInChildren<VehicleServicePoint>();
             homeInteraction = worldRoot.GetComponentInChildren<ResidentialHomeInteraction>();
             storeEconomy = worldRoot.GetComponent<StoreEconomyBook>();
             if (storeEconomy == null)
@@ -266,6 +270,7 @@ namespace SheriffAmericanLife
             RefreshTrafficTarget();
             UpdatePrisonerEscort();
             RefreshStoreFocus();
+            RefreshVehicleServiceFocus();
             RefreshHomeFocus();
             if (touchControls != null)
             {
@@ -411,6 +416,15 @@ namespace SheriffAmericanLife
                 case "store_close":
                     if (convenienceStore != null) convenienceStore.Close();
                     storeStatusMessage = "Store closed.";
+                    break;
+                case "vehicle_service_toggle":
+                    if (IsAtVehicleServicePoint()) vehicleServiceOpen = !vehicleServiceOpen;
+                    break;
+                case "vehicle_service_refuel":
+                    ServicePlayerVehicle(true);
+                    break;
+                case "vehicle_service_repair":
+                    ServicePlayerVehicle(false);
                     break;
                 case "home":
                     if (!settingsOpen && !inVehicle && player != null && homeInteraction != null &&
@@ -928,6 +942,79 @@ namespace SheriffAmericanLife
                 storeEconomy != null ? storeEconomy.Balance : 0,
                 storeEconomy != null ? storeEconomy.GetInventorySummary() : "Inventory unavailable",
                 storeStatusMessage);
+        }
+
+        private bool IsAtVehicleServicePoint()
+        {
+            return !settingsOpen && !inVehicle && player != null &&
+                vehicleServicePoint != null && vehicleServicePoint.IsInRange(player.transform.position);
+        }
+
+        private void RefreshVehicleServiceFocus()
+        {
+            if (touchControls == null) return;
+            bool inRange = IsAtVehicleServicePoint();
+            if (!inRange) vehicleServiceOpen = false;
+            VehicleOwnershipRecord vehicleRecord = vehicleOwnershipBook != null
+                ? vehicleOwnershipBook.Find("PLAYER_STARTER_SEDAN")
+                : null;
+            touchControls.SetVehicleServiceContext(inRange, vehicleServiceOpen,
+                vehicleRecord != null ? vehicleRecord.fuelPercent : 0,
+                vehicleRecord != null ? vehicleRecord.conditionPercent : 0,
+                storeEconomy != null ? storeEconomy.Balance : 0,
+                vehicleServiceStatus);
+        }
+
+        private void ServicePlayerVehicle(bool refuel)
+        {
+            if (!IsAtVehicleServicePoint() || !vehicleServiceOpen ||
+                vehicleOwnershipBook == null || storeEconomy == null)
+            {
+                vehicleServiceStatus = "Return to the service point and open its menu.";
+                return;
+            }
+
+            const string vehicleId = "PLAYER_STARTER_SEDAN";
+            const int serviceAmount = 20;
+            int cost = refuel ? 10 : 25;
+            VehicleOwnershipRecord record = vehicleOwnershipBook.Find(vehicleId);
+            if (record == null || !record.isPlayerOwned)
+            {
+                vehicleServiceStatus = "No eligible player-owned vehicle is registered.";
+                return;
+            }
+            if (refuel && record.fuelPercent >= 100)
+            {
+                vehicleServiceStatus = "Fuel tank is already full.";
+                return;
+            }
+            if (!refuel && record.conditionPercent >= 100)
+            {
+                vehicleServiceStatus = "Vehicle condition is already full.";
+                return;
+            }
+            if (!storeEconomy.TrySpendCredits(cost))
+            {
+                vehicleServiceStatus = "Not enough County Credits or wallet save failed.";
+                return;
+            }
+
+            bool updated = refuel
+                ? vehicleOwnershipBook.RefuelVehicle(vehicleId, serviceAmount)
+                : vehicleOwnershipBook.RepairVehicle(vehicleId, serviceAmount);
+            if (!updated)
+            {
+                bool refunded = storeEconomy.RefundCredits(cost);
+                vehicleServiceStatus = refunded
+                    ? "Vehicle update failed. Credits were refunded."
+                    : "Vehicle update and refund failed. Check save diagnostics.";
+                return;
+            }
+
+            record = vehicleOwnershipBook.Find(vehicleId);
+            vehicleServiceStatus = (refuel ? "Refueled" : "Repaired") +
+                " 20%. Fuel " + record.fuelPercent + "%, condition " +
+                record.conditionPercent + "%. Cost: " + cost + " CC.";
         }
 
         private void RefreshHomeFocus()
