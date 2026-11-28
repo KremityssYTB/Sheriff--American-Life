@@ -25,6 +25,8 @@ namespace SheriffAmericanLife
         private bool visible;
         private string activeTab = "DETAILS";
         private readonly List<GameObject> callRows = new List<GameObject>();
+        private string caseSearchQuery = string.Empty;
+        private string selectedCaseId = string.Empty;
 
         private void Awake()
         {
@@ -117,12 +119,13 @@ namespace SheriffAmericanLife
             callList = list.content;
 
             Transform right = window.transform.Find("Case Panel");
-            MakeButton("DETAILS", right, new Vector2(.015f,.91f), new Vector2(.175f,.99f), () => SetTab("DETAILS"));
-            MakeButton("WITNESSES", right, new Vector2(.18f,.91f), new Vector2(.34f,.99f), () => SetTab("WITNESSES"));
-            MakeButton("REPORTS", right, new Vector2(.345f,.91f), new Vector2(.505f,.99f), () => SetTab("REPORTS"));
-            MakeButton("TICKETS", right, new Vector2(.51f,.91f), new Vector2(.67f,.99f), () => SetTab("TICKETS"));
-            MakeButton("HISTORY", right, new Vector2(.675f,.91f), new Vector2(.83f,.99f), () => SetTab("HISTORY"));
-            MakeButton("BOOKINGS", right, new Vector2(.835f,.91f), new Vector2(.985f,.99f), () => SetTab("BOOKINGS"));
+            MakeButton("DETAILS", right, new Vector2(.01f,.91f), new Vector2(.145f,.99f), () => SetTab("DETAILS"));
+            MakeButton("WITNESSES", right, new Vector2(.15f,.91f), new Vector2(.285f,.99f), () => SetTab("WITNESSES"));
+            MakeButton("REPORTS", right, new Vector2(.29f,.91f), new Vector2(.425f,.99f), () => SetTab("REPORTS"));
+            MakeButton("TICKETS", right, new Vector2(.43f,.91f), new Vector2(.565f,.99f), () => SetTab("TICKETS"));
+            MakeButton("HISTORY", right, new Vector2(.57f,.91f), new Vector2(.705f,.99f), () => SetTab("HISTORY"));
+            MakeButton("BOOKINGS", right, new Vector2(.71f,.91f), new Vector2(.845f,.99f), () => SetTab("BOOKINGS"));
+            MakeButton("CASES", right, new Vector2(.85f,.91f), new Vector2(.985f,.99f), () => SetTab("CASES"));
             ScrollArea detail = CreateScrollArea(right, new Vector2(.025f,.16f), new Vector2(.975f,.89f));
             detailsContent = detail.content;
             CreateActionButtons(right);
@@ -192,6 +195,57 @@ namespace SheriffAmericanLife
         {
             if (detailsContent == null) return;
             ClearChildren(detailsContent);
+            if (activeTab == "CASES")
+            {
+                AddContentText("CASE FILE SEARCH", 28);
+                TMP_InputField search = CreateCaseSearchInput(detailsContent, caseSearchQuery);
+                search.onValueChanged.AddListener(value => caseSearchQuery = value);
+                GameObject searchButton = MakeButtonObject("SEARCH CASES", detailsContent,
+                    () => { caseSearchQuery = search.text; selectedCaseId = string.Empty; RefreshDetails(); });
+                searchButton.AddComponent<LayoutElement>().preferredHeight = 58f;
+
+                List<string> ids = mdt.SearchCaseIds(caseSearchQuery);
+                AddContentText(ids.Count + " CASE FILE(S) FOUND", 20);
+                foreach (string id in ids)
+                {
+                    CaseFileSnapshot item = mdt.FindCase(id);
+                    if (item == null) continue;
+                    string summary = id + "  |  " + item.TotalRecords + " RECORD(S)\n" +
+                        "REPORTS " + item.reports.Count + "  |  WITNESSES " + item.witnessStatements.Count +
+                        "  |  DISPATCH " + item.dispatchCalls.Count + "  |  CITATIONS " + item.citations.Count +
+                        "  |  BOOKINGS " + item.bookings.Count;
+                    GameObject row = MakeButtonObject(summary, detailsContent,
+                        () => { selectedCaseId = id; RefreshDetails(); });
+                    row.AddComponent<LayoutElement>().preferredHeight = 100f;
+                }
+
+                if (!string.IsNullOrEmpty(selectedCaseId))
+                {
+                    CaseFileSnapshot selected = mdt.FindCase(selectedCaseId);
+                    if (selected != null)
+                    {
+                        AddContentText("SELECTED CASE: " + selected.caseId, 25);
+                        foreach (IncidentReport report in selected.reports)
+                            AddContentText("REPORT " + report.incidentNumber + " | " + report.category +
+                                "\\n" + report.actionTaken + " — " + report.outcome, 19);
+                        foreach (WitnessStatement witness in selected.witnessStatements)
+                            AddContentText("WITNESS " + witness.statementId + " | " + witness.witnessName +
+                                "\\n" + witness.observationType + " — " + witness.incidentDescription, 19);
+                        foreach (DispatchCall dispatchCall in selected.dispatchCalls)
+                            AddContentText("DISPATCH " + dispatchCall.callId + " | " + dispatchCall.status +
+                                "\\n" + dispatchCall.title + " — " + dispatchCall.disposition, 19);
+                        foreach (TrafficCitation citation in selected.citations)
+                            AddContentText("CITATION " + citation.citationNumber + " | $" + citation.fineAmount +
+                                " | " + citation.paymentStatus + "\\n" + citation.violations, 19);
+                        foreach (ArrestBookingRecord booking in selected.bookings)
+                            AddContentText("BOOKING " + booking.bookingId + " | " + booking.status +
+                                "\\n" + booking.personName + " — " + booking.arrestReason, 19);
+                    }
+                }
+                AddContentText("Case files group local fictional gameplay records only. They do not represent real law-enforcement records.", 18);
+                return;
+            }
+
             if (activeTab == "HISTORY")
             {
                 AddContentText("REPEAT DRIVER HISTORY", 28);
@@ -319,6 +373,40 @@ namespace SheriffAmericanLife
                         item.recordedAt + "\nAction: " + item.actionTaken + "\nOutcome: " + item.outcome +
                         "\n" + item.narrative, 21);
             }
+        }
+
+        private static TMP_InputField CreateCaseSearchInput(Transform parent, string value)
+        {
+            GameObject go = new GameObject("Case Search Input", typeof(RectTransform),
+                typeof(Image), typeof(TMP_InputField));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(0, 62);
+            Image background = go.GetComponent<Image>();
+            background.color = new Color(.10f,.14f,.18f,1f);
+
+            TMP_InputField input = go.GetComponent<TMP_InputField>();
+            input.targetGraphic = background;
+            input.lineType = TMP_InputField.LineType.SingleLine;
+            input.contentType = TMP_InputField.ContentType.Standard;
+
+            TextMeshProUGUI text = Text(value, go.transform, 22, TextAlignmentOptions.Left,
+                Vector2.zero, Vector2.one);
+            text.rectTransform.offsetMin = new Vector2(12,4);
+            text.rectTransform.offsetMax = new Vector2(-12,-4);
+            text.raycastTarget = false;
+            input.textComponent = text;
+
+            TextMeshProUGUI placeholder = Text("Enter case ID", go.transform, 21,
+                TextAlignmentOptions.Left, Vector2.zero, Vector2.one);
+            placeholder.color = new Color(.65f,.7f,.75f,.8f);
+            placeholder.rectTransform.offsetMin = new Vector2(12,4);
+            placeholder.rectTransform.offsetMax = new Vector2(-12,-4);
+            placeholder.raycastTarget = false;
+            input.placeholder = placeholder;
+            input.text = value ?? string.Empty;
+            go.AddComponent<LayoutElement>().preferredHeight = 62f;
+            return input;
         }
 
         private void AddContentText(string value, int size)
