@@ -360,6 +360,18 @@ namespace SheriffAmericanLife
                         "\nSTARTED " + activeShift.startedAt, 19);
                 else if (mdt.RecentShifts.Count > 0)
                     AddContentText("LAST SHIFT  |  " + mdt.RecentShifts[0].summary, 19);
+
+                if (mdt.EquipmentProfile != null)
+                {
+                    AddContentText("DUTY-BELT LOADOUT", 22);
+                    AddContentText("RADIO: " + mdt.GetEquippedEquipmentName(DeputyEquipmentSlot.Radio) +
+                        "  |  LIGHT: " + mdt.GetEquippedEquipmentName(DeputyEquipmentSlot.Flashlight) +
+                        "\\nRESTRAINTS: " + mdt.GetEquippedEquipmentName(DeputyEquipmentSlot.Restraints) +
+                        "  |  MEDICAL: " + mdt.GetEquippedEquipmentName(DeputyEquipmentSlot.Medical) +
+                        "\\nBODY CAMERA: " + mdt.GetEquippedEquipmentName(DeputyEquipmentSlot.BodyCamera) +
+                        "  |  VEST: " + mdt.GetEquippedEquipmentName(DeputyEquipmentSlot.ProtectiveVest), 18);
+                    AddContentText("Loadout changes are available only while off duty. Equipment entries are metadata; visual gear and gameplay effects are not implemented.", 17);
+                }
             }
 
             DispatchCall call = mdt.SelectedCall;
