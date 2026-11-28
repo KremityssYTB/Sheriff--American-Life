@@ -33,6 +33,7 @@ namespace SheriffAmericanLife
         public IReadOnlyList<PatrolShiftRecord> RecentShifts => shiftBook != null ? shiftBook.RecentShifts : Array.Empty<PatrolShiftRecord>();
         public DeputyCareerProfile CareerProfile => careerBook != null ? careerBook.Profile : null;
         public string CurrentRank => careerBook != null ? careerBook.CurrentRank : "Unranked";
+        public int ExperienceToNextRank => careerBook != null ? careerBook.ExperienceToNextRank : 0;
         public DeputyEquipmentProfile EquipmentProfile => equipmentBook != null ? equipmentBook.Profile : null;
         public DeputyAppearanceProfile AppearanceProfile => appearanceBook != null ? appearanceBook.Profile : null;
         public IReadOnlyList<RadioEventRecord> RadioEvents => radioBook != null ? radioBook.Events : Array.Empty<RadioEventRecord>();
