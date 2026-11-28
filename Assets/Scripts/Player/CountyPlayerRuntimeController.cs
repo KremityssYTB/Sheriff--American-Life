@@ -267,7 +267,8 @@ namespace SheriffAmericanLife
                     ? "LIVE: " + performanceSettings.MeasuredFramesPerSecond.ToString("0") +
                         " FPS / " + performanceSettings.MeasuredFrameTimeMilliseconds.ToString("0.0") + " ms"
                     : "LIVE: Measuring frame performance...";
-                touchControls.SetSettingsContext(settingsOpen, qualityText, frameRateText, livePerformance);
+                touchControls.SetSettingsContext(settingsOpen, qualityText, frameRateText, livePerformance,
+                    LocalSaveDiagnostics.Summary + (string.IsNullOrEmpty(LocalSaveDiagnostics.LastIssue) ? "" : " | " + LocalSaveDiagnostics.LastIssue));
             }
             if (walker && !inVehicle)
             {
