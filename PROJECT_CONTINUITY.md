@@ -729,3 +729,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - No Ocala PD, FHP, fire/rescue department gameplay, agency-specific missions, or multi-department progression is implemented.
 - Static brace checks passed for `DepartmentSelectionManager`, `CountyPlayerRuntimeController`, `MobileMdtScreen`, and `DispatchCallManager`. No Unity compilation, profile persistence test, department event runtime test, or iPhone/iPad test has been performed.
 - Current next phase: Phase 23 — add rank and XP career progression data models, keeping progression profile-scoped and separate from legal/case records.
+
+
+## Phase 23 — deputy career progression model (2026-11-28)
+
+- Added `DeputyCareerBook` and serializable `DeputyCareerProfile`/`CareerExperienceEntry`. Data is stored via `LocalJsonSave` in `deputy-career.json` within the active save profile.
+- Model includes XP (0–1,000,000), completed shifts, career start timestamp, department ID, and up to 200 recent XP entries. Rank thresholds: Deputy Trainee 0; Deputy I 100; Deputy II 300; Corporal 600; Sergeant 1,000; Lieutenant 1,600. `ExperienceToNextRank` returns 0 at top rank.
+- `AwardExperience` requires positive XP, nonblank reason/source ID, rejects duplicate source IDs in retained recent history, clamps total XP, persists, and emits career/rank events. Because history is capped at 200, duplicate protection is limited to that retained window, not permanent.
+- `RecordCompletedShift` and `SetDepartment` persist profile changes. The book is registered on the runtime world root and subscribes to department changes. No gameplay action currently grants XP; future shift milestones will call the API.
+- Static source checks only. No Unity compilation, JSON round-trip, XP threshold/duplicate test, runtime component wiring, or iPhone/iPad test has been performed.
+- Current next phase: Phase 24 — add shift start/end, patrol assignment, and shift summary. Use a unique shift ID to prevent repeated rewards on duplicate end events.
