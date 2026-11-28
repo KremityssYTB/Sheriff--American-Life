@@ -812,3 +812,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Career shift completion uses persisted shift IDs for idempotent completed-shift counts and XP source IDs. Shift XP: 50 base + 10 per resolved call, max 200; current source API remains local prototype progression.
 - Static source review: brace balance verified for shift, career, backup, radio, patrol-zone, audit, MDT, and runtime files. No Unity compile, Play Mode, end-to-end deputy shift simulation, restart/resume, XP duplicate-award, backup transition, or iPhone/iPad test has been performed.
 - Phases 1–30 are recorded complete at source level. Current next phase: Phase 31 — add interaction points for one usable convenience store. Keep the first business interaction local, small, and mobile-friendly; do not introduce real-money purchases.
+
+
+## Phase 31 — first usable convenience store interaction (2026-11-28)
+
+- In `CountyWorldBootstrap`, replaced the single solid Gas Station block with an `Ocala Quick Stop` greybox built from floor, back/side/front wall segments, roof, window, sign, shelves, and counter. The front wall leaves a 10-unit entrance opening; the store interaction root is at world position (55, 0, 120).
+- Added `ConvenienceStoreInteraction` with store ID/name, configurable XZ interaction radius (19), range validation, and open/close event state.
+- `CountyPlayerRuntimeController` discovers the child store, refreshes proximity each frame, shows the store action only on foot and in range, toggles the store, and closes it when leaving range or opening Settings.
+- `MobileTouchControls` adds ENTER STORE/CLOSE STORE action and centered store panel with close button. Text explicitly says purchases/checkout are coming in Phase 32. No transaction/currency or product stock system exists yet.
+- Static checks: balanced braces and no escaped newline tokens outside string literals in `ConvenienceStoreInteraction`, `CountyWorldBootstrap`, `CountyPlayerRuntimeController`, and `MobileTouchControls`. No Unity compile, Play Mode, collider/entrance validation, iPhone/iPad layout, or runtime device test has been performed.
+- Current next phase: Phase 32 — add a fictional in-game currency and store purchase transaction model. Keep transactions local/profile-scoped and ensure no real-money payment integration.
