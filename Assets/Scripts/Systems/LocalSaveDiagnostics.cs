@@ -58,7 +58,7 @@ namespace SheriffAmericanLife
         {
             if (result == null) return;
             lastAuditSummary = result.Summary;
-            if (result.duplicateIdCount > 0 || result.missingRecordIdCount > 0 || !result.profileStorageScoped)
+            if (result.duplicateIdCount > 0 || result.missingRecordIdCount > 0 || result.invalidPatrolZoneCount > 0 || !result.profileStorageScoped)
                 RecordIssue("The save integrity audit found a record or profile issue. Preserve app data for review.");
         }
 
