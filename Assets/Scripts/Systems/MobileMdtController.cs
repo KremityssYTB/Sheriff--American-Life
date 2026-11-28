@@ -21,6 +21,7 @@ namespace SheriffAmericanLife
         private DeputyCareerBook careerBook;
         private DeputyEquipmentBook equipmentBook;
         private DeputyAppearanceBook appearanceBook;
+        private RadioEventBook radioBook;
         private string selectedCallId;
 
         public DispatchCall SelectedCall => dispatch != null ? dispatch.Find(selectedCallId) : null;
@@ -32,6 +33,8 @@ namespace SheriffAmericanLife
         public string CurrentRank => careerBook != null ? careerBook.CurrentRank : "Unranked";
         public DeputyEquipmentProfile EquipmentProfile => equipmentBook != null ? equipmentBook.Profile : null;
         public DeputyAppearanceProfile AppearanceProfile => appearanceBook != null ? appearanceBook.Profile : null;
+        public IReadOnlyList<RadioEventRecord> RadioEvents => radioBook != null ? radioBook.Events : Array.Empty<RadioEventRecord>();
+        public string CurrentRadioChannel => radioBook != null ? radioBook.CurrentChannel : "Unavailable";
         public IReadOnlyList<TrafficCitation> Citations => citations != null ? citations.Citations : Array.Empty<TrafficCitation>();
         public IReadOnlyList<DriverHistoryRecord> DriverHistory => driverHistory != null ? driverHistory.Records : Array.Empty<DriverHistoryRecord>();
         public IReadOnlyList<ArrestBookingRecord> Bookings => bookingBook != null ? bookingBook.Records : Array.Empty<ArrestBookingRecord>();
@@ -57,6 +60,8 @@ namespace SheriffAmericanLife
             if (equipmentBook == null) equipmentBook = FindObjectOfType<DeputyEquipmentBook>();
             appearanceBook = GetComponent<DeputyAppearanceBook>();
             if (appearanceBook == null) appearanceBook = FindObjectOfType<DeputyAppearanceBook>();
+            radioBook = GetComponent<RadioEventBook>();
+            if (radioBook == null) radioBook = FindObjectOfType<RadioEventBook>();
             Subscribe();
             MdtChanged?.Invoke();
         }
@@ -120,6 +125,11 @@ namespace SheriffAmericanLife
                 appearanceBook.AppearanceChanged -= HandleAppearanceChanged;
                 appearanceBook.AppearanceChanged += HandleAppearanceChanged;
             }
+            if (radioBook != null)
+            {
+                radioBook.RadioEventAdded -= HandleRadioEventAdded;
+                radioBook.RadioEventAdded += HandleRadioEventAdded;
+            }
         }
 
         private void Unsubscribe()
@@ -142,6 +152,7 @@ namespace SheriffAmericanLife
             if (careerBook != null) careerBook.CareerChanged -= HandleCareerChanged;
             if (equipmentBook != null) equipmentBook.EquipmentChanged -= HandleEquipmentChanged;
             if (appearanceBook != null) appearanceBook.AppearanceChanged -= HandleAppearanceChanged;
+            if (radioBook != null) radioBook.RadioEventAdded -= HandleRadioEventAdded;
         }
 
         public bool SelectCall(string callId)
@@ -198,6 +209,18 @@ namespace SheriffAmericanLife
             if (call == null) return null;
             string key = !string.IsNullOrWhiteSpace(call.caseId) ? call.caseId : call.sourceIncidentId;
             return FindCase(key);
+        }
+
+        public bool SendRadioMessage(string message)
+        {
+            return radioBook != null && radioBook.SendManualMessage(
+                shiftBook != null && shiftBook.ActiveShift != null ? shiftBook.ActiveShift.unitCallsign : "OCALA-1",
+                message);
+        }
+
+        public bool SetRadioChannel(string channel)
+        {
+            return radioBook != null && radioBook.SetChannel(channel);
         }
 
         public string GetAppearanceName(DeputyAppearanceSlot slot)
@@ -283,5 +306,6 @@ namespace SheriffAmericanLife
         private void HandleCareerChanged() => MdtChanged?.Invoke();
         private void HandleEquipmentChanged() => MdtChanged?.Invoke();
         private void HandleAppearanceChanged() => MdtChanged?.Invoke();
+        private void HandleRadioEventAdded(RadioEventRecord item) => MdtChanged?.Invoke();
     }
 }
