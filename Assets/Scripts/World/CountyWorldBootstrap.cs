@@ -7,6 +7,7 @@ namespace SheriffAmericanLife
         [SerializeField] private int seed = 352;
         [SerializeField] private bool generateOnStart = true;
         [SerializeField] private VehicleModelCatalog vehicleCatalog;
+        [SerializeField] private GameObject starterCivilianVehiclePrefab;
         private Transform root;
         private IncidentReportBook reportBook;
         private OfficerInteractionController interactionController;
@@ -31,6 +32,8 @@ namespace SheriffAmericanLife
             root = new GameObject("Marion_County_Ocala_Blockout").transform;
             root.SetParent(transform, false);
             root.gameObject.AddComponent<MobilePerformanceBootstrap>();
+            root.gameObject.AddComponent<VehiclePrefabReadinessGate>()
+                .Configure(starterCivilianVehiclePrefab);
             Random.InitState(seed);
 
             Make("Ground", PrimitiveType.Plane, new Vector3(0,-.2f,0), new Vector3(70,1,70), new Color(.23f,.38f,.2f));
