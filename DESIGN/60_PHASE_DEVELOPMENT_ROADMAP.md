@@ -19,7 +19,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 22. Add department selection foundations with Marion County Sheriff as the only playable department and profile-scoped selection.
 23. Add profile-scoped deputy rank/XP career data, bounded XP history, and duplicate-award protection.
 24. Add persistent shift start/end, patrol assignment, unit-scoped shift metrics, and career rewards.
-25. Add equipment inventory and duty-belt loadout data.
+25. Add profile-scoped equipment inventory and duty-belt loadout metadata with off-duty-only changes.
 26. Add uniform selection and role-appropriate appearance slots.
 27. Add radio channel and basic radio event model.
 28. Add backup request and responding-unit state.
@@ -157,3 +157,11 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Shift summaries count unit-resolved dispatch calls plus reports, citations, and bookings created during the shift. XP award is 50 base plus 10 per resolved call, capped at 200; career shift completion and XP source IDs are idempotent within their retained history.
 - Patrol assignment can be changed through `MobileMdtController.SetActivePatrolAssignment`; the MDT details view displays active assignment, shift ID, start time, career rank, XP, and completed shifts. No patrol-zone picker or full duty roster UI is included yet.
 - Static source checks only. Unity compilation, shift restart behavior, duty transitions, reward idempotency, summary metric accuracy, and device tests remain outstanding.
+
+
+## Phase 25 — equipment inventory and duty-belt loadout (2026-11-28)
+
+- Added profile-scoped `DeputyEquipmentBook` with a six-slot catalog: radio, flashlight, restraints, medical kit, body camera, and protective vest. Default profile owns and equips one standard item per slot.
+- Loadout changes/removal are rejected while on duty. The MDT controller exposes the loadout and an API for future selection UI; the DETAILS panel displays equipped items.
+- Inventory/loadout are data only. No 3D gear models, weapon systems, animations, item effects, locker interaction, or visual attachment points were added.
+- Static source checks only. Unity compilation, save round-trip, duty gating, MDT rendering, and device tests remain outstanding.
