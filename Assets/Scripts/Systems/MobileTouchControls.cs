@@ -66,6 +66,12 @@ namespace SheriffAmericanLife
                 homeLabel.text = inside ? "EXIT HOME" : "ENTER HOME";
         }
 
+        public void SetRestContext(bool available)
+        {
+            if (actionButtons.TryGetValue("rest", out GameObject restButton))
+                restButton.SetActive(available);
+        }
+
         public void SetSettingsContext(bool visible, string quality, string frameRate, string performance, string saveStatus = null)
         {
             if (settingsPanel == null) return;
@@ -262,6 +268,7 @@ namespace SheriffAmericanLife
             AddActionButton("settings", "SETTINGS", new Vector2(.84f,.48f), new Vector2(.975f,.59f));
             AddActionButton("store", "ENTER STORE", new Vector2(.84f,.36f), new Vector2(.975f,.47f));
             AddActionButton("home", "ENTER HOME", new Vector2(.84f,.23f), new Vector2(.975f,.34f));
+            AddActionButton("rest", "REST 8 HOURS", new Vector2(.84f,.10f), new Vector2(.975f,.21f));
             AddStatusLabel();
             BuildCivilianPanel();
             BuildTrafficPanel();
