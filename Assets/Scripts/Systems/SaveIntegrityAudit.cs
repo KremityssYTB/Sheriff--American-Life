@@ -197,7 +197,8 @@ namespace SheriffAmericanLife
                     item => item != null ? item.vehicleId : null, "vehicle ownership");
                 foreach (VehicleOwnershipRecord item in vehicleOwnership.Records)
                     if (item == null || string.IsNullOrWhiteSpace(item.displayName) ||
-                        string.IsNullOrWhiteSpace(item.ownershipType) || string.IsNullOrWhiteSpace(item.garageId))
+                        string.IsNullOrWhiteSpace(item.ownershipType) || string.IsNullOrWhiteSpace(item.garageId) ||
+                        string.IsNullOrWhiteSpace(item.garageSlotId))
                         result.invalidVehicleOwnershipCount++;
                 if (result.invalidVehicleOwnershipCount > 0)
                     result.issues.Add("Vehicle ownership or garage records failed validation.");
