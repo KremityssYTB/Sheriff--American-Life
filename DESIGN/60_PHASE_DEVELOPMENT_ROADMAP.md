@@ -15,7 +15,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 20. Audit all gameplay records for restart consistency, duplicate/missing IDs, case-reference coverage, and profile isolation.
 
 ## Deputy career and duty loop
-21. Connect duty state to dispatch availability and duty-only interactions.
+21. Gate dispatch operations and enforcement interactions by duty state, and block ending duty with active response work.
 22. Add department selection foundations, beginning with Marion County Sheriff.
 23. Add rank, XP, and career progression data models.
 24. Add shift start/end, patrol assignment, and shift summary.
@@ -122,3 +122,11 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - The audit runs during gameplay initialization and its result is added to the Settings save diagnostics. Duplicate/missing IDs or profile-scope failures change the status to CHECK REQUIRED and advise preserving app data.
 - This completes the first 20-phase roadmap milestone at source level. It does not prove save/restart correctness; only actual Unity runtime tests can establish that.
 - Static source checks confirmed balanced braces across the audit, save/profile helpers, all six ledgers, export service, MDT, and runtime controller. No Unity compilation, automated test execution, Play Mode, restart test, profile-switch test, or iPhone/iPad test has been performed.
+
+
+## Phase 21 — duty state and dispatch availability (2026-11-28)
+
+- `DispatchCallManager` now receives the runtime `CountyDutyState` and rejects accept, en-route, on-scene, resolve, and cancel actions while off duty. New world incidents may still be recorded as available calls.
+- The runtime controller prevents ending duty while the deputy has an active traffic stop, an escorted prisoner, or an accepted/en-route/on-scene dispatch call assigned to OCALA-1. `BeginTrafficStop` also checks duty state directly rather than relying only on HUD visibility.
+- The MDT displays ON DUTY/OFF DUTY and dispatch actions remain validated by the manager. Existing civilian enforcement methods continue to use `OfficerInteractionController.RequireOnDuty`; community greeting and questions remain available off duty.
+- Static source checks only. Unity compilation, event/UI behavior, duty toggle regression tests, and runtime dispatch workflow tests remain outstanding.
