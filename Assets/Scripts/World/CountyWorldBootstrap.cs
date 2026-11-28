@@ -91,6 +91,14 @@ namespace SheriffAmericanLife
             Make("Starter Home Roof", PrimitiveType.Cube, new Vector3(-170f,4.6f,100f), new Vector3(22.5f,.5f,18.5f), new Color(.24f,.2f,.18f));
             Make("Starter Home Door", PrimitiveType.Cube, new Vector3(-166f,1.5f,90.7f), new Vector3(2.2f,3f,.2f), new Color(.25f,.16f,.1f));
             Make("Starter Home Window", PrimitiveType.Cube, new Vector3(-176f,2.5f,90.7f), new Vector3(4f,1.8f,.12f), new Color(.18f,.34f,.4f));
+            Make("Starter Home Driveway", PrimitiveType.Cube, new Vector3(-170f,.04f,78f), new Vector3(12f,.08f,24f), new Color(.22f,.23f,.24f));
+            Make("Driveway Parking Line Left", PrimitiveType.Cube, new Vector3(-175.2f,.09f,78f), new Vector3(.12f,.025f,18f), Color.white);
+            Make("Driveway Parking Line Right", PrimitiveType.Cube, new Vector3(-164.8f,.09f,78f), new Vector3(.12f,.025f,18f), Color.white);
+            Transform drivewaySlot = new GameObject("Home Driveway Parking Slot").transform;
+            drivewaySlot.SetParent(root, false);
+            drivewaySlot.position = new Vector3(-170f, 0f, 78f);
+            drivewaySlot.gameObject.AddComponent<ResidentialGarageSlot>()
+                .Configure("OCALA_STARTER_HOME", "HOME_DRIVEWAY_SLOT_01", 15f);
 
             Make("Home Interior Floor", PrimitiveType.Cube, new Vector3(340f,.1f,340f), new Vector3(18f,.2f,14f), new Color(.55f,.48f,.38f));
             Make("Home Interior Rear Wall", PrimitiveType.Cube, new Vector3(340f,2.1f,347f), new Vector3(18f,4f,.25f), new Color(.82f,.78f,.68f));
