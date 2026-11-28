@@ -791,3 +791,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - This is a local workflow model only. It does not spawn AI deputies, simulate response travel, or dispatch networked units. Responding unit state is manually supplied through API.
 - Static brace checks passed for `BackupRequestBook`, `PatrolShiftBook`, `MobileMdtController`, `MobileMdtScreen`, and runtime controller. No Unity compilation, persistence round-trip, transition regression, duty/shift guard runtime test, or iPhone/iPad test has been performed.
 - Current next phase: Phase 29 — patrol zones and beat assignment. Start with authored local zone metadata and assign a shift to a known zone; do not claim geographic GIS coverage.
+
+
+## Phase 29 — patrol zones and beat assignment (2026-11-28)
+
+- Added `PatrolZoneManager` with authored IDs: `OCALA_CENTRAL` playable; `OCALA_NORTH`, `OCALA_SOUTH`, and `BELLEVIEW` planned/unavailable. Metadata includes display name and descriptive scope only; no coordinates or GIS geometry are defined.
+- `PatrolShiftRecord` now stores `patrolZoneId` separately from `patrolAssignment` display label. `StartShift` defaults to `OCALA_CENTRAL` and rejects unavailable zone IDs when the manager is configured. `SetPatrolAssignment` validates/selects a playable zone. Legacy active shifts with blank zone ID attempt a display-name match, then fall back to `OCALA_CENTRAL`.
+- Runtime creates the zone manager before the shift book and configures it. `MobileMdtController` exposes zone metadata and validates assignment IDs; MDT DETAILS displays playable/planned zones and an assignment button for playable zones.
+- No GIS boundaries, GPS coverage, road graph, routing, or zone-enforced gameplay systems are implemented.
+- Static brace checks passed for `PatrolZoneManager`, `PatrolShiftBook`, `MobileMdtController`, `MobileMdtScreen`, and runtime controller. No Unity compilation, legacy shift migration, assignment runtime, MDT layout, or iPhone/iPad test has been performed.
+- Current next phase: Phase 30 — complete one repeatable deputy shift loop with persisted career results. Audit duty start, patrol assignment, dispatch, traffic/custody tasks, shift close, XP, and restart continuity end-to-end.
