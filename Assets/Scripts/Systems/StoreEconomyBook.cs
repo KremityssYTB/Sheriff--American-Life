@@ -284,6 +284,34 @@ namespace SheriffAmericanLife
             return summary.Length > 0 ? summary.ToString() : "Inventory empty";
         }
 
+        public bool TrySpendCredits(int amount)
+        {
+            if (amount < 1 || amount > 1000 || balance < amount) return false;
+            int previousBalance = balance;
+            balance -= amount;
+            if (!Save())
+            {
+                balance = previousBalance;
+                return false;
+            }
+            EconomyChanged?.Invoke();
+            return true;
+        }
+
+        public bool RefundCredits(int amount)
+        {
+            if (amount < 1 || amount > 1000 || balance > int.MaxValue - amount) return false;
+            int previousBalance = balance;
+            balance += amount;
+            if (!Save())
+            {
+                balance = previousBalance;
+                return false;
+            }
+            EconomyChanged?.Invoke();
+            return true;
+        }
+
         public StorePurchaseResult Purchase(ConvenienceStoreInteraction store,
             Vector3 playerPosition, string itemId, int quantity)
         {
