@@ -21,7 +21,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 24. Add persistent shift start/end, patrol assignment, unit-scoped shift metrics, and career rewards.
 25. Add profile-scoped equipment inventory and duty-belt loadout metadata with off-duty-only changes.
 26. Add profile-scoped uniform and role-appropriate appearance metadata with off-duty selection guards.
-27. Add radio channel and basic radio event model.
+27. Add profile-scoped radio channel selection and local text radio events tied to dispatch lifecycle.
 28. Add backup request and responding-unit state.
 29. Add patrol zones and beat assignment.
 30. Complete one repeatable deputy shift loop with persisted career results.
@@ -173,3 +173,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Appearance changes are rejected while on duty and validated against department, role, slot, and catalog availability. Department changes reset selections to the new department's defaults.
 - MDT DETAILS displays the selected appearance profile. No clothing meshes, character model swaps, materials, animations, or visible badge/uniform attachments are implemented.
 - Static source checks only. Unity compilation, profile persistence, duty gating, department-change behavior, and device visual tests remain outstanding.
+
+
+## Phase 27 — radio channel and event model (2026-11-28)
+
+- Added profile-scoped `RadioEventBook` with a 200-entry event log, sequential IDs, timestamps, unit callsign, channel, event type, optional related dispatch call, and messages capped at 160 characters.
+- Added Marion County PRIMARY and TAC channel selection in the MDT. Channel selection is persisted; invalid channel names are rejected.
+- Dispatch accept/en-route/on-scene/resolve/cancel transitions publish local text radio updates. The controller also exposes a manual-message API and unit-status event API; transmission requires on-duty state.
+- This is local text logging only. No voice audio, push-to-talk, network radio, multiplayer, or server dispatch integration is implemented.
+- Static source checks only. Unity compilation, persistence, channel selection, dispatch-radio event ordering, and device tests remain outstanding.
