@@ -137,18 +137,16 @@ namespace SheriffAmericanLife
             int oldQuantity = entry.quantity;
             int oldHydration = hydration;
             int oldSatiety = satiety;
-            entry.quantity--;
+            SetQuantity(inventory, itemId, oldQuantity - 1);
             if (isWater) hydration = Mathf.Min(100, hydration + 25);
             if (isSnack) satiety = Mathf.Min(100, satiety + 20);
             if (!Save())
             {
-                entry.quantity = oldQuantity;
+                SetQuantity(inventory, itemId, oldQuantity);
                 hydration = oldHydration;
                 satiety = oldSatiety;
                 return false;
             }
-
-            if (entry.quantity <= 0) inventory.Remove(entry);
             EconomyChanged?.Invoke();
             return true;
         }
