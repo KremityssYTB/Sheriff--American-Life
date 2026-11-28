@@ -822,3 +822,14 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - `MobileTouchControls` adds ENTER STORE/CLOSE STORE action and centered store panel with close button. Text explicitly says purchases/checkout are coming in Phase 32. No transaction/currency or product stock system exists yet.
 - Static checks: balanced braces and no escaped newline tokens outside string literals in `ConvenienceStoreInteraction`, `CountyWorldBootstrap`, `CountyPlayerRuntimeController`, and `MobileTouchControls`. No Unity compile, Play Mode, collider/entrance validation, iPhone/iPad layout, or runtime device test has been performed.
 - Current next phase: Phase 32 — add a fictional in-game currency and store purchase transaction model. Keep transactions local/profile-scoped and ensure no real-money payment integration.
+
+
+## Phase 32 — fictional currency and convenience-store checkout (2026-11-28)
+
+- Added `StoreEconomyBook` with profile-scoped `store-economy.json`, starting wallet balance 250 County Credits, four catalog items, inventory, and recent transaction list capped at 200.
+- Catalog: bottled_water 2 CC; snack_pack 3 CC; first_aid_kit 25 CC; flashlight_batteries 5 CC. UI purchase buttons buy quantity 1. API accepts quantities 1–10 and caps each item stack at 999. No method accepts real payment data or calls external payment services.
+- `Purchase` requires store open and player within the store interaction radius. It validates product/quantity/funds, mutates balance/inventory, records transaction ID and balance-after, then persists. If save fails, in-memory wallet/inventory/transaction sequence is rolled back and result reports no charge retained.
+- Runtime adds the economy book; mobile store panel displays County Credits, inventory summary, and purchase buttons. Items are inventory metadata only; no consumable/equipment gameplay effects yet.
+- `SaveIntegrityAudit.Run` now validates wallet nonnegative balance, inventory catalog membership/positive quantity, transaction ID uniqueness, positive quantity/nonnegative price/balance, and overflow-safe total arithmetic. Runtime passes store economy into startup audit; diagnostics flag invalid store data.
+- Static brace and escaped-newline checks passed for `StoreEconomyBook`, `MobileTouchControls`, `CountyPlayerRuntimeController`, `SaveIntegrityAudit`, and `CountyWorldBootstrap`. No Unity compile, save round-trip, purchase success/failure, save rollback injection, store range, mobile panel, or iPhone/iPad test has been performed.
+- Current next phase: Phase 33 — add one enterable residential interior and a simple home interaction loop. Use the same mobile proximity/action pattern; keep ownership/privacy data fictional and profile-scoped.
