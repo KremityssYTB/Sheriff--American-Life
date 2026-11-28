@@ -709,3 +709,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Static source checks performed: brace balance verified for `SaveIntegrityAudit`, `LocalSaveDiagnostics`, `LocalJsonSave`, `SaveProfileManager`, export service, MDT, runtime controller, and six persistent ledgers. No Unity compilation, automated test execution, Play Mode, process restart, profile-switch, migration/restore, or iPhone/iPad test has been performed.
 - Phases 1–20 are recorded as complete source-level milestones; the roadmap's first major data-integrity milestone is reached, but runtime validation remains outstanding.
 - Current next phase: Phase 21 — connect duty state to dispatch availability and duty-only interactions. Inspect dispatch and duty-state code before changing status rules.
+
+
+## Phase 21 — duty state and dispatch availability (2026-11-28)
+
+- `DispatchCallManager.ConfigureDutyState` stores the runtime `CountyDutyState`; `Accept`, `MarkEnRoute`, `MarkOnScene`, `Resolve`, and `Cancel` reject while off duty. Call creation from world incidents remains enabled so calls can accumulate for the next shift.
+- `CountyPlayerRuntimeController.Initialize` configures the dispatch manager with its duty state. The `duty` HUD action refuses to switch off duty while there is an active traffic stop, an escorted prisoner, or an Accepted/EnRoute/OnScene dispatch call assigned to `OCALA-1`. `BeginTrafficStop` independently requires on-duty state.
+- `DispatchCallManager.CanOperateDispatch` is exposed through `MobileMdtController`; `MobileMdtScreen` shows ON DUTY/OFF DUTY. Manager-level guards remain authoritative even if a UI action is invoked directly.
+- Existing `OfficerInteractionController.RequireOnDuty` gates identification, warnings, citations, detain, arrest, and release. Greeting/questions remain off-duty community interactions. Prisoner transport already independently checks duty.
+- Static brace checks passed for `DispatchCallManager`, `CountyPlayerRuntimeController`, `MobileMdtController`, `MobileMdtScreen`, and `CountyDutyState`. No Unity compile, Play Mode, event workflow, duty-toggle regression, or iPhone/iPad test has been performed.
+- Current next phase: Phase 22 — add department selection foundations, beginning with Marion County Sheriff. Preserve the current single-department playable setup and avoid claiming multi-agency gameplay.
