@@ -27,7 +27,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 30. Complete and audit one repeatable duty/dispatch/backup/shift/career loop with persisted results.
 
 ## Civilian life and world interactions
-31. Add interaction points for one usable convenience store.
+31. Add one enterable-style convenience store greybox with a nearby mobile interaction point and open/close panel.
 32. Add purchase/refuel transaction model using fictional in-game currency.
 33. Add one enterable residential interior and home interaction loop.
 34. Add vehicle ownership and personal-vehicle selection foundations.
@@ -209,3 +209,11 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Extended startup save integrity audit to career shift IDs, active shift unit/zone, backup request IDs, and radio event IDs. Career XP progress and completed shift count are included in audit summary.
 - The complete source-level loop is: go on duty → start/resume shift → assign Ocala Central beat → process dispatch/traffic/custody → optionally request/clear simulated backup → close shift → persist summary and idempotent XP.
 - Static source checks only. No Unity compilation, Play Mode, end-to-end shift simulation, save/restart, XP reward, backup transition, or device tests have been performed.
+
+
+## Phase 31 — first usable convenience store interaction (2026-11-28)
+
+- Replaced the generic gas-station block with an Ocala Quick Stop greybox: floor, open-front wall layout, roof, front window/sign, interior shelves, and counter. The front entrance is left open in the blockout.
+- Added `ConvenienceStoreInteraction` with range checking, open/close state, and store identity. The runtime discovers the store, shows an ENTER STORE action when on foot and nearby, and closes the panel when the player leaves or enters settings.
+- Added a mobile store panel with a close action and clear placeholder text. It currently provides entry/exit only; stock, prices, purchases, and currency arrive in Phase 32.
+- Static source checks passed for balanced braces and no escaped newline tokens outside strings in the four changed files. Unity compilation, collision/entry behavior, mobile layout, and device tests remain outstanding.
