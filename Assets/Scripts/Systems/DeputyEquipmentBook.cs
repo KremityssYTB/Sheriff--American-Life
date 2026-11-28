@@ -150,7 +150,11 @@ namespace SheriffAmericanLife
                 FindCatalogItem(entry.itemId) == null ||
                 FindCatalogItem(entry.itemId).slot != entry.slot ||
                 !profile.ownedItemIds.Contains(entry.itemId));
-            if (profile.ownedItemIds.Count == 0) CreateDefaultProfile();
+            if (profile.ownedItemIds.Count == 0)
+            {
+                CreateDefaultProfile();
+                Save();
+            }
         }
 
         private void CreateDefaultProfile()
