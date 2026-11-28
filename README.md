@@ -341,3 +341,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - The audit runs during gameplay initialization and feeds its result into the Settings save diagnostics. Duplicate/missing IDs or a profile-scope failure trigger CHECK REQUIRED messaging.
 - Phases 1–20 are now recorded as completed source-level milestones. This is not a claim of a tested playable release.
 - Static brace checks passed across the audit, save helpers, ledgers, export service, MDT, and runtime controller. Unity compilation, Play Mode, restart/persistence tests, profile switching, automated tests, and iPhone/iPad runtime tests remain outstanding.
+
+
+## Phase 21 — duty state and dispatch availability (2026-11-28)
+
+- Dispatch actions that change assignment/status now require the deputy to be on duty. The runtime controller configures `DispatchCallManager` with the active duty state.
+- Going off duty is blocked while OCALA-1 has an active accepted/en-route/on-scene dispatch call, a traffic stop is active, or a prisoner is being escorted. Traffic-stop initiation now independently validates duty state.
+- The MDT shows ON DUTY/OFF DUTY. Civilian enforcement remains duty-gated through the existing interaction controller; greeting and questions remain available off duty.
+- Static brace checks passed for dispatch, player controller, MDT controller/screen, and duty state. Unity compile, Play Mode, duty workflow, and device tests remain unverified.
