@@ -690,3 +690,12 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Diagnostics are in-memory for the current session only. They do not repair a save, guarantee that backup copying succeeded, or provide cloud backup/restore.
 - Static brace checks passed for `LocalJsonSave`, `LocalSaveDiagnostics`, `SaveProfileManager`, the six persistent ledgers, `MobileTouchControls`, and `CountyPlayerRuntimeController`. No Unity compilation, Settings rendering, save-failure injection, backup restore test, iOS filesystem test, or iPhone/iPad runtime test was performed.
 - Current next phase: Phase 19 — bounded retention, export-safe fictional record snapshots, and storage limits. Ensure exports exclude real-world personal/device identifiers and do not expose raw save paths.
+
+
+## Phase 19 — retention and privacy-safe exports (2026-11-28)
+
+- Added `MaximumCitations = 2000`; oldest citations are removed on insertion and older oversized saves are trimmed on load. Existing caps: IncidentReportBook 1,000; WitnessStatementBook 2,000; DispatchCallManager 1,000; ArrestBookingBook 500; TrafficDriverHistoryBook 500 records and 20 events per driver. SaveProfileManager caps the catalog at 10 profiles and does not delete old slots.
+- Added `FictionalRecordExportService.BuildJson` and `MobileMdtController.BuildPrivacySafeExport`. The export DTO is deliberately allow-listed: record type, internal record ID, SHA-256-derived case grouping key, status/category label, timestamp, and citation amount. It excludes names, free text, license/plate/identification values, precise world positions, and file paths.
+- The export API returns JSON in memory only. No share sheet, export file picker, email, or cloud transfer has been built.
+- Static brace checks passed for export service, citation retention, profile manager, and MDT controller. No Unity compilation, large-save retention test, JSON export parse/round-trip, privacy review on device, or iPhone/iPad runtime test has been performed.
+- Current next phase: Phase 20 — audit all gameplay records for restart consistency, duplicate IDs, and profile isolation. Include cross-ledger and legacy-migration checks before declaring the first 20 phases complete.
