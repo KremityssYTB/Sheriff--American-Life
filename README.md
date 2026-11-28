@@ -389,3 +389,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Selection is validated by department/role/slot and blocked while on duty. Department changes reset the selected appearance to the matching defaults.
 - MDT DETAILS displays the selected appearance metadata. Actual clothing assets, model swaps, materials, and animations are not implemented.
 - Static brace checks only. Unity compile, save persistence, duty gating, and device visual tests remain unverified.
+
+
+## Phase 27 — radio channel and event model (2026-11-28)
+
+- Added a profile-scoped local radio event log capped at 200 entries, with sequential IDs, unit, channel, event type, related dispatch call, timestamp, and 160-character message limit.
+- Added MARION-PRIMARY and MARION-TAC channel selection to the MDT. Dispatch status transitions automatically create radio log entries; manual text and unit-status event APIs are available while on duty.
+- No voice chat, push-to-talk audio, multiplayer radio, or remote dispatch is implemented.
+- Static brace checks passed for radio, dispatch, MDT, and runtime sources. Unity compilation, persistence, event ordering, and device tests remain unverified.
