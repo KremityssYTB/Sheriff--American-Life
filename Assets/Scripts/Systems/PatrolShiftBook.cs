@@ -89,7 +89,7 @@ namespace SheriffAmericanLife
                 reportsAtStart = reports != null ? reports.Reports.Count : 0,
                 citationsAtStart = citations != null ? citations.Citations.Count : 0,
                 bookingsAtStart = bookings != null ? bookings.Records.Count : 0,
-                resolvedCallsAtStart = CountResolvedCalls()
+                resolvedCallsAtStart = CountResolvedCalls(unitCallsign)
             };
             nextSequence++;
             Save();
@@ -124,7 +124,7 @@ namespace SheriffAmericanLife
                 (citations != null ? citations.Citations.Count : 0) - activeShift.citationsAtStart);
             activeShift.bookingsCreated = Mathf.Max(0,
                 (bookings != null ? bookings.Records.Count : 0) - activeShift.bookingsAtStart);
-            activeShift.callsResolved = Mathf.Max(0, CountResolvedCalls() - activeShift.resolvedCallsAtStart);
+            activeShift.callsResolved = Mathf.Max(0, CountResolvedCalls(activeShift.unitCallsign) - activeShift.resolvedCallsAtStart);
 
             int xp = Mathf.Clamp(50 + activeShift.callsResolved * 10, 50, 200);
             if (careerBook != null)
@@ -150,12 +150,13 @@ namespace SheriffAmericanLife
             return true;
         }
 
-        private int CountResolvedCalls()
+        private int CountResolvedCalls(string unitCallsign)
         {
             if (dispatch == null) return 0;
             int count = 0;
             foreach (DispatchCall call in dispatch.Calls)
-                if (call != null && call.status == DispatchCallStatus.Resolved) count++;
+                if (call != null && call.status == DispatchCallStatus.Resolved &&
+                    string.Equals(call.assignedUnit, unitCallsign, StringComparison.OrdinalIgnoreCase)) count++;
             return count;
         }
 
