@@ -123,7 +123,8 @@ namespace SheriffAmericanLife
             int fuelUsedPercent, int conditionLossPercent)
         {
             VehicleOwnershipRecord record = Find(vehicleId);
-            if (record == null || !record.isPlayerOwned || distanceKm < 0f ||
+            if (record == null || !record.isPlayerOwned || float.IsNaN(distanceKm) ||
+                float.IsInfinity(distanceKm) || distanceKm < 0f || distanceKm > 1000f ||
                 fuelUsedPercent < 0 || conditionLossPercent < 0 ||
                 fuelUsedPercent > 100 || conditionLossPercent > 100)
                 return false;
