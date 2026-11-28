@@ -12,7 +12,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 17. Add save-slot/profile metadata, profile-scoped ledgers, legacy-save migration, and a non-destructive new-game flow.
 18. Add save diagnostics, unsupported-version backups, and user-facing recovery messaging.
 19. Add bounded retention, privacy-minimized fictional record exports, and profile/storage limits.
-20. Audit all gameplay records for restart consistency and duplicate identifiers.
+20. Audit all gameplay records for restart consistency, duplicate/missing IDs, case-reference coverage, and profile isolation.
 
 ## Deputy career and duty loop
 21. Connect duty state to dispatch availability and duty-only interactions.
@@ -114,3 +114,11 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Case IDs are SHA-256 hashed for export grouping. Export excludes names, free-text narratives/descriptions, license/plate/identification values, precise world positions, and raw filesystem paths.
 - Export generation currently returns JSON in memory; no file picker, share sheet, email, or cloud upload is implemented.
 - Static source checks only. Unity compilation, retention behavior with large saves, JSON export validation, privacy review of all future DTO changes, and device tests remain outstanding.
+
+
+## Phase 20 — first save integrity audit (2026-11-28)
+
+- Added `SaveIntegrityAudit` to inspect duplicate/missing record IDs across reports, witnesses, dispatch, citations, and bookings; count records without case references; validate the active profile ID; and verify the active save directory remains under the expected Profiles root.
+- The audit runs during gameplay initialization and its result is added to the Settings save diagnostics. Duplicate/missing IDs or profile-scope failures change the status to CHECK REQUIRED and advise preserving app data.
+- This completes the first 20-phase roadmap milestone at source level. It does not prove save/restart correctness; only actual Unity runtime tests can establish that.
+- Static source checks confirmed balanced braces across the audit, save/profile helpers, all six ledgers, export service, MDT, and runtime controller. No Unity compilation, automated test execution, Play Mode, restart test, profile-switch test, or iPhone/iPad test has been performed.
