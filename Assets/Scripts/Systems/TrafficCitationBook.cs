@@ -124,6 +124,7 @@ namespace SheriffAmericanLife
             if (!LocalJsonSave.TryLoad<TrafficCitationSaveData>(SaveFileName, out TrafficCitationSaveData data)) return;
             if (data.schemaVersion != CurrentSchemaVersion || data.citations == null)
             {
+                LocalJsonSave.PreserveUnsupportedVersion("traffic-citations.json");
                 Debug.LogWarning("[TRAFFIC CITATIONS] Unsupported save version; starting a new in-memory ledger.");
                 return;
             }
