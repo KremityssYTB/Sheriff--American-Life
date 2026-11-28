@@ -145,6 +145,7 @@ namespace SheriffAmericanLife
             if (!LocalJsonSave.TryLoad<DriverHistorySaveData>(SaveFileName, out DriverHistorySaveData data)) return;
             if (data.schemaVersion != CurrentSchemaVersion || data.records == null)
             {
+                LocalJsonSave.PreserveUnsupportedVersion("traffic-driver-history.json");
                 Debug.LogWarning("[DRIVER HISTORY] Unsupported save version. Starting a new history book.");
                 return;
             }
