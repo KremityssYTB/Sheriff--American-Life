@@ -360,9 +360,9 @@ namespace SheriffAmericanLife
                 {
                     if (vehicleRecord == null) continue;
                     AddContentText(vehicleRecord.displayName +
-                        "\\n" + vehicleRecord.ownershipType +
+                        "\n" + vehicleRecord.ownershipType +
                         "  |  " + (vehicleRecord.isStored ? "STORED" : "ASSIGNED") +
-                        "\\nGARAGE: " + vehicleRecord.garageId, 17);
+                        "\nGARAGE: " + vehicleRecord.garageId, 17);
                 }
                 AddContentText("Vehicle entries are ownership metadata only. No civilian vehicle spawning, garage door, driving selection, or production vehicle models are connected.", 16);
 
