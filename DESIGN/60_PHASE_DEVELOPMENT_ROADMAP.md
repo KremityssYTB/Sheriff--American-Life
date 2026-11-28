@@ -236,3 +236,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - `CountyPlayerRuntimeController` exposes ENTER HOME when on foot and within range, and EXIT HOME while inside. The mobile HUD action is hidden outside the interaction range. Vehicle entry and settings state prevent starting the interaction.
 - No property ownership, rent, saving/spawning at home, sleep/rest, wardrobe, storage, NPC household, burglary, or home customization is implemented. This is a single-player local greybox interaction.
 - Static source checks passed for balanced braces and expected interaction/UI references in the home, world bootstrap, mobile HUD, and player controller scripts. No Unity compile, Play Mode, collision/teleport test, visual inspection, or iPhone/iPad test has been performed.
+
+
+## Phase 34 — home rest and bounded time advance (2026-11-28)
+
+- Added `WorldClockSystem.AdvanceHours`, which accepts only positive advances up to 12 in-game hours and routes through the existing lighting/time update path.
+- The home interior now exposes REST 8 HOURS while the deputy is inside, off duty, and has no active patrol shift. The action advances world time by eight in-game hours and logs the resulting clock label.
+- The mobile HUD hides REST outside the interior or while on duty. The controller independently checks home occupancy, duty state, and shift state before advancing time.
+- Rest currently changes only the world clock. It does not restore health, energy, hunger, thirst, or other player needs, and it does not persist the clock across app restarts.
+- Static brace checks passed for clock, touch UI, and player controller. No Unity compilation, clock/lighting runtime test, duty-state workflow test, or device test has been performed.
