@@ -23,6 +23,7 @@ namespace SheriffAmericanLife
         private DeputyAppearanceBook appearanceBook;
         private RadioEventBook radioBook;
         private BackupRequestBook backupBook;
+        private PatrolZoneManager patrolZoneManager;
         private string selectedCallId;
 
         public DispatchCall SelectedCall => dispatch != null ? dispatch.Find(selectedCallId) : null;
@@ -37,6 +38,7 @@ namespace SheriffAmericanLife
         public IReadOnlyList<RadioEventRecord> RadioEvents => radioBook != null ? radioBook.Events : Array.Empty<RadioEventRecord>();
         public string CurrentRadioChannel => radioBook != null ? radioBook.CurrentChannel : "Unavailable";
         public IReadOnlyList<BackupRequestRecord> BackupRequests => backupBook != null ? backupBook.Requests : Array.Empty<BackupRequestRecord>();
+        public IReadOnlyList<PatrolZone> PatrolZones => patrolZoneManager != null ? patrolZoneManager.Zones : Array.Empty<PatrolZone>();
         public IReadOnlyList<string> AvailableRadioChannels => radioBook != null ? radioBook.AvailableChannels : Array.Empty<string>();
         public IReadOnlyList<TrafficCitation> Citations => citations != null ? citations.Citations : Array.Empty<TrafficCitation>();
         public IReadOnlyList<DriverHistoryRecord> DriverHistory => driverHistory != null ? driverHistory.Records : Array.Empty<DriverHistoryRecord>();
@@ -67,6 +69,8 @@ namespace SheriffAmericanLife
             if (radioBook == null) radioBook = FindObjectOfType<RadioEventBook>();
             backupBook = GetComponent<BackupRequestBook>();
             if (backupBook == null) backupBook = FindObjectOfType<BackupRequestBook>();
+            patrolZoneManager = GetComponent<PatrolZoneManager>();
+            if (patrolZoneManager == null) patrolZoneManager = FindObjectOfType<PatrolZoneManager>();
             Subscribe();
             MdtChanged?.Invoke();
         }
@@ -295,8 +299,9 @@ namespace SheriffAmericanLife
 
         public bool SetActivePatrolAssignment(string assignment)
         {
-            return shiftBook != null && shiftBook.ActiveShift != null &&
-                shiftBook.SetPatrolAssignment(shiftBook.ActiveShift.shiftId, assignment);
+            PatrolZone zone = patrolZoneManager != null ? patrolZoneManager.GetZone(assignment) : null;
+            return zone != null && zone.isPlayable && shiftBook != null && shiftBook.ActiveShift != null &&
+                shiftBook.SetPatrolAssignment(shiftBook.ActiveShift.shiftId, zone.zoneId);
         }
 
         public string BuildPrivacySafeExport()
