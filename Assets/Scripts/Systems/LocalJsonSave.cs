@@ -75,6 +75,23 @@ namespace SheriffAmericanLife
             }
         }
 
+        public static void PreserveUnsupportedVersion(string fileName)
+        {
+            string path = GetPath(fileName);
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+            try
+            {
+                string backupPath = path + ".unsupported-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
+                File.Copy(path, backupPath, false);
+                LocalSaveDiagnostics.RecordIssue("A save uses an unsupported version. A backup was preserved.");
+            }
+            catch (Exception exception)
+            {
+                LocalSaveDiagnostics.RecordIssue("A save uses an unsupported version and its backup could not be created.");
+                Debug.LogWarning("Could not preserve unsupported save " + fileName + ": " + exception.Message);
+            }
+        }
+
         private static string GetPath(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName) || Path.GetFileName(fileName) != fileName)
