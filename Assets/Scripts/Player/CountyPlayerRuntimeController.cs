@@ -952,7 +952,7 @@ namespace SheriffAmericanLife
             bool canUseWardrobe = homeInteraction.IsInside && !settingsOpen &&
                 dutyState != null && !dutyState.IsOnDuty &&
                 (shiftBook == null || shiftBook.ActiveShift == null);
-            touchControls.SetWardrobeContext(wardrobeOpen && canUseWardrobe,
+            touchControls.SetWardrobeContext(canUseWardrobe, wardrobeOpen && canUseWardrobe,
                 appearanceBook != null ? appearanceBook.GetSelectedAppearance(DeputyAppearanceSlot.Uniform) : "Unavailable",
                 appearanceBook != null ? appearanceBook.GetSelectedAppearance(DeputyAppearanceSlot.Shirt) : "Unavailable",
                 appearanceBook != null ? appearanceBook.GetSelectedAppearance(DeputyAppearanceSlot.Headwear) : "Unavailable");
