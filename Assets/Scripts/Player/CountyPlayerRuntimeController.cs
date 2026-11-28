@@ -42,6 +42,7 @@ namespace SheriffAmericanLife
         private DepartmentSelectionManager departmentManager;
         private DeputyCareerBook careerBook;
         private VehicleOwnershipBook vehicleOwnershipBook;
+        private ResidentialGarageSlot homeGarageSlot;
         private PatrolShiftBook shiftBook;
         private DeputyEquipmentBook equipmentBook;
         private DeputyAppearanceBook appearanceBook;
@@ -84,6 +85,10 @@ namespace SheriffAmericanLife
             vehicleOwnershipBook = worldRoot.GetComponent<VehicleOwnershipBook>();
             if (vehicleOwnershipBook == null)
                 vehicleOwnershipBook = worldRoot.gameObject.AddComponent<VehicleOwnershipBook>();
+            homeGarageSlot = worldRoot.GetComponentInChildren<ResidentialGarageSlot>();
+            if (vehicleOwnershipBook != null && homeGarageSlot != null)
+                vehicleOwnershipBook.AssignGarageSlot("PLAYER_STARTER_SEDAN",
+                    homeGarageSlot.GarageId, homeGarageSlot.SlotId);
             careerBook = worldRoot.GetComponent<DeputyCareerBook>();
             if (careerBook == null)
                 careerBook = worldRoot.gameObject.AddComponent<DeputyCareerBook>();
