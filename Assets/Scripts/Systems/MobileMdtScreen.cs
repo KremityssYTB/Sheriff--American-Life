@@ -350,6 +350,7 @@ namespace SheriffAmericanLife
                 if (career != null)
                     AddContentText("CAREER  |  " + mdt.CurrentRank +
                         "  |  XP " + career.experiencePoints +
+                        "  |  NEXT RANK " + mdt.ExperienceToNextRank + " XP" +
                         "  |  COMPLETED SHIFTS " + career.completedShifts, 19);
 
                 PatrolShiftRecord activeShift = mdt.ActiveShift;
