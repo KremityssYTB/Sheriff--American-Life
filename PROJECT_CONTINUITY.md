@@ -659,3 +659,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - This is a prototype local grouping feature. It does not infer relationships from names/plates/IDs, merge separate cases automatically, create a central legal record, or sync to a server. Existing witness statements and world incidents group by their incident IDs; independently created booking/citation cases require explicit linking to join another case.
 - Static source review: checked brace balance for CaseFileIndex and all five ledgers plus OfficerInteractionController; inspected changed call sites for case ID propagation. No Unity compilation, Play Mode, runtime component wiring, save compatibility/round-trip, iOS filesystem, or iPhone/iPad test was performed.
 - Current next phase: Phase 16 — add case-level grouping and search in the MDT, using CaseFileIndex as the data source. Inspect current MobileMdtController/Screen architecture and preserve existing tabs/actions.
+
+
+## Phase 16 — MDT case search and grouping (2026-11-28)
+
+- `CaseFileIndex.GetKnownCaseIds(query)` returns sorted unique case IDs and filters case-insensitively. `FindCase` continues to aggregate all five record ledgers.
+- `MobileMdtController` now exposes `SearchCaseIds`, `FindCase`, `GetSelectedCaseFile`, and uses the case index for selected-call witness/report lookups, falling back to legacy incident matching if no index is available. Its `Configure` signature adds an optional `CaseFileIndex` parameter and can discover the component in the scene.
+- `MobileMdtScreen` adds a CASES tab with a TMP single-line search input, search button, result rows, counts by record type, and a grouped selected-case summary. The six existing tabs were compressed into seven equal-width top-row tabs; touch sizing and visual readability remain unverified.
+- Static brace-balance checks passed for `MobileMdtScreen`, `MobileMdtController`, `CaseFileIndex`, `DispatchCallManager`, `TrafficCitationBook`, `ArrestBookingBook`, and `CountyPlayerRuntimeController`. This does not prove C# compilation or Unity UI behavior.
+- No Unity compilation, Play Mode, TMP input interaction, case-search runtime test, portrait/landscape/iPad layout inspection, or iPhone/iPad device test has been performed.
+- Current next phase: Phase 17 — add save-slot/profile metadata and a clean new-game flow. First inspect current save ownership and avoid overwriting a user's existing local ledgers.
