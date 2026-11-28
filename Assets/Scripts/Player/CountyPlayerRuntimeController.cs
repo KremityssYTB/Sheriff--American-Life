@@ -41,6 +41,7 @@ namespace SheriffAmericanLife
         private CountyDutyState dutyState;
         private DepartmentSelectionManager departmentManager;
         private DeputyCareerBook careerBook;
+        private VehicleOwnershipBook vehicleOwnershipBook;
         private PatrolShiftBook shiftBook;
         private DeputyEquipmentBook equipmentBook;
         private DeputyAppearanceBook appearanceBook;
@@ -80,6 +81,9 @@ namespace SheriffAmericanLife
             departmentManager = worldRoot.GetComponent<DepartmentSelectionManager>();
             if (departmentManager == null)
                 departmentManager = worldRoot.gameObject.AddComponent<DepartmentSelectionManager>();
+            vehicleOwnershipBook = worldRoot.GetComponent<VehicleOwnershipBook>();
+            if (vehicleOwnershipBook == null)
+                vehicleOwnershipBook = worldRoot.gameObject.AddComponent<VehicleOwnershipBook>();
             careerBook = worldRoot.GetComponent<DeputyCareerBook>();
             if (careerBook == null)
                 careerBook = worldRoot.gameObject.AddComponent<DeputyCareerBook>();
