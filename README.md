@@ -439,3 +439,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - The mobile store panel shows wallet/inventory and purchase controls. If persistence fails, the purchase is rolled back in memory and no successful charge is reported.
 - No real-money payments or item gameplay effects are implemented. Save integrity audit now checks wallet and transaction data.
 - Static brace/escape checks passed for economy, UI, runtime, audit, and world bootstrap sources. Unity compile, purchase behavior, save failure, and device tests remain unverified.
+
+
+## Phase 33 — enterable residential starter home (2026-11-28)
+
+- Added one fictional Ocala starter home with an exterior blockout and a separate enterable interior containing basic living-room, kitchen, and bedroom placeholder geometry.
+- On foot and near the exterior door, the mobile HUD shows ENTER HOME. Inside, it shows EXIT HOME and returns the player to the exterior door location. This is a local teleport-based greybox, not an interior streaming system.
+- No property ownership, rent, sleep, wardrobe, storage, household NPCs, burglary, or home customization exists yet.
+- Static source checks passed for brace balance and required method/UI references. Unity compile, Play Mode, movement/collision, visual layout, and device tests remain unverified.
