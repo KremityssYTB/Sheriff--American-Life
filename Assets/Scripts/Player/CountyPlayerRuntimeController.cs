@@ -147,7 +147,8 @@ namespace SheriffAmericanLife
                 backupBook,
                 radioBook,
                 patrolZoneManager,
-                storeEconomy);
+                storeEconomy,
+                vehicleOwnershipBook);
             LocalSaveDiagnostics.RecordAudit(saveAudit);
             if (arrestBookingBook != null) arrestBookingBook.BookingsChanged += HandleBookingsChanged;
             interactions = worldRoot.GetComponent<OfficerInteractionController>();
