@@ -41,6 +41,7 @@ namespace SheriffAmericanLife
         private CountyDutyState dutyState;
         private DepartmentSelectionManager departmentManager;
         private DeputyCareerBook careerBook;
+        private PatrolShiftBook shiftBook;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
         private CivilianCharacter focusedCivilian;
@@ -65,10 +66,16 @@ namespace SheriffAmericanLife
             careerBook = worldRoot.GetComponent<DeputyCareerBook>();
             if (careerBook == null)
                 careerBook = worldRoot.gameObject.AddComponent<DeputyCareerBook>();
+            shiftBook = worldRoot.GetComponent<PatrolShiftBook>();
+            if (shiftBook == null)
+                shiftBook = worldRoot.gameObject.AddComponent<PatrolShiftBook>();
             performanceSettings = worldRoot.GetComponent<MobilePerformanceBootstrap>();
             dutyState = gameObject.AddComponent<CountyDutyState>();
             DispatchCallManager dispatchManager = worldRoot.GetComponent<DispatchCallManager>();
             if (dispatchManager != null) dispatchManager.ConfigureDutyState(dutyState);
+            if (shiftBook != null && !shiftBook.StartShift(
+                departmentManager != null ? departmentManager.CurrentUnitCallsign : "OCALA-1"))
+                Debug.LogWarning("Could not resume or start the current patrol shift.");
             reportBook = worldRoot.GetComponent<IncidentReportBook>();
             if (worldRoot.GetComponent<CaseFileIndex>() == null)
                 worldRoot.gameObject.AddComponent<CaseFileIndex>();
@@ -307,10 +314,23 @@ namespace SheriffAmericanLife
                     ToggleVehicle();
                     break;
                 case "duty":
-                    if (dutyState != null && dutyState.IsOnDuty && HasOutstandingDutyWork())
-                        Debug.LogWarning("Resolve or cancel active dispatch work, end traffic stops, and complete prisoner transport before going off duty.");
+                    if (dutyState != null && dutyState.IsOnDuty)
+                    {
+                        if (HasOutstandingDutyWork())
+                            Debug.LogWarning("Resolve or cancel active dispatch work, end traffic stops, and complete prisoner transport before going off duty.");
+                        else if (shiftBook != null && shiftBook.ActiveShift != null &&
+                            !shiftBook.EndShift(shiftBook.ActiveShift.shiftId))
+                            Debug.LogWarning("The patrol shift could not be closed. Check active dispatch work.");
+                        else
+                            dutyState.SetDuty(false);
+                    }
                     else if (dutyState != null)
-                        dutyState.ToggleDuty();
+                    {
+                        bool shiftStarted = shiftBook == null || shiftBook.StartShift(
+                            departmentManager != null ? departmentManager.CurrentUnitCallsign : "OCALA-1");
+                        if (shiftStarted) dutyState.SetDuty(true);
+                        else Debug.LogWarning("A patrol shift is already active for another unit.");
+                    }
                     break;
                 case "camera":
                     if (cameraModes != null) cameraModes.ToggleCameraMode();
