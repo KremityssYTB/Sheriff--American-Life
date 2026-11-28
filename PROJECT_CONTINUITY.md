@@ -875,3 +875,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Needs are static values after initialization: no passive decay, movement penalties, stamina/health effects, sickness, medical treatment, automatic consumption, or sleep restoration is implemented.
 - Static checks passed: brace balances are zero with no negative nesting in economy, touch UI, player controller, and audit sources; expected `UseConsumable`, save/rollback, UI action, and audit checks are present. No Unity compilation, JSON round-trip, failed-save injection, cap/consumption test, mobile layout, or iPhone/iPad test has been performed.
 - Current next phase: Phase 37 — add a lightweight daily needs progression tick with capped elapsed-time processing and persistence-safe updates. Do not let app suspension create unbounded needs loss.
+
+
+## Phase 37 — bounded needs progression (2026-11-28)
+
+- Added `lastNeedsUpdateUtcTicks` to `StoreEconomyBook.SaveData`. New/legacy profiles initialize a missing timestamp to `DateTime.UtcNow.Ticks` and persist it. The economy schema remains version 1; legacy saves missing the field are accepted.
+- `ApplyElapsedNeeds` computes elapsed UTC ticks, applies one hydration and one satiety point of decay per 30 minutes, and floors both at zero. It processes at most eight hours per check. When elapsed time exceeds the cap, the timestamp resets to now so an old backlog cannot be drained in repeated batches. Otherwise it advances by whole processed intervals and preserves the partial remainder.
+- Checks run once per 60 seconds using unscaled game time and on application resume. A backward system-clock change resets the timestamp without applying negative time. Save failure restores both need values and the previous timestamp; `EconomyChanged` fires only after successful persistence.
+- This is local prototype progression based on the device UTC clock, not a tamper-resistant server clock. Needs currently have no movement/health penalties, mission gating, NPC effects, or treatment system.
+- Static checks passed: brace balances are zero with no negative nesting in economy, touch UI, player controller, and save audit sources; expected elapsed-time cap, resume hook, rollback, and UI references are present. No Unity compilation, elapsed-time simulation, pause/resume test, clock rollback test, save-failure injection, or iPhone/iPad test has been performed.
+- Current next phase: Phase 38 — add a basic home wardrobe interaction that changes the selected outfit metadata only while off duty, reusing `DeputyAppearanceBook` rather than creating a separate appearance save.
