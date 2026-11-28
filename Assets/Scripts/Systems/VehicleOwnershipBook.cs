@@ -11,6 +11,7 @@ namespace SheriffAmericanLife
         public string displayName;
         public string ownershipType;
         public string garageId;
+        public string garageSlotId;
         public bool isPlayerOwned;
         public bool isStored;
         public string registeredAt;
@@ -87,6 +88,31 @@ namespace SheriffAmericanLife
             return true;
         }
 
+        public bool AssignGarageSlot(string vehicleId, string garageId, string garageSlotId)
+        {
+            VehicleOwnershipRecord record = Find(vehicleId);
+            if (record == null || !record.isPlayerOwned ||
+                string.IsNullOrWhiteSpace(garageId) || string.IsNullOrWhiteSpace(garageSlotId))
+                return false;
+            foreach (VehicleOwnershipRecord other in records)
+                if (other != null && other != record && other.isPlayerOwned &&
+                    other.garageId == garageId && other.garageSlotId == garageSlotId)
+                    return false;
+
+            string oldGarage = record.garageId;
+            string oldSlot = record.garageSlotId;
+            record.garageId = garageId.Trim();
+            record.garageSlotId = garageSlotId.Trim();
+            if (!Save())
+            {
+                record.garageId = oldGarage;
+                record.garageSlotId = oldSlot;
+                return false;
+            }
+            VehiclesChanged?.Invoke();
+            return true;
+        }
+
         private void EnsureStarterRecords()
         {
             bool changed = false;
@@ -98,6 +124,7 @@ namespace SheriffAmericanLife
                     displayName = "Starter Sedan (Placeholder)",
                     ownershipType = "Player Owned",
                     garageId = "OCALA_STARTER_HOME",
+                    garageSlotId = "HOME_DRIVEWAY_SLOT_01",
                     isPlayerOwned = true,
                     isStored = true,
                     registeredAt = DateTime.UtcNow.ToString("o")
@@ -112,6 +139,7 @@ namespace SheriffAmericanLife
                     displayName = "Marion County Sheriff Patrol SUV",
                     ownershipType = "Department Fleet",
                     garageId = "MARION_SHERIFF_STATION",
+                    garageSlotId = "SHERIFF_FLEET_SLOT_01",
                     isPlayerOwned = false,
                     isStored = false,
                     registeredAt = DateTime.UtcNow.ToString("o")
@@ -137,7 +165,8 @@ namespace SheriffAmericanLife
                 if (record == null || string.IsNullOrWhiteSpace(record.vehicleId) ||
                     string.IsNullOrWhiteSpace(record.displayName) ||
                     string.IsNullOrWhiteSpace(record.ownershipType) ||
-                    string.IsNullOrWhiteSpace(record.garageId) || !seen.Add(record.vehicleId))
+                    string.IsNullOrWhiteSpace(record.garageId) || string.IsNullOrWhiteSpace(record.garageSlotId) ||
+                    !seen.Add(record.vehicleId))
                     continue;
                 records.Add(record);
             }
