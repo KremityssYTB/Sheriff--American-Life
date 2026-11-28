@@ -13,6 +13,10 @@ namespace SheriffAmericanLife
     {
         private readonly Dictionary<string, MobileHoldButton> buttons = new Dictionary<string, MobileHoldButton>();
         private readonly Dictionary<string, TextMeshProUGUI> actionLabels = new Dictionary<string, TextMeshProUGUI>();
+        private readonly Dictionary<string, GameObject> actionButtons = new Dictionary<string, GameObject>();
+        private GameObject storePanel;
+        private TextMeshProUGUI storePanelTitle;
+        private TextMeshProUGUI storePanelDetails;
         private readonly Dictionary<string, Button> contextButtons = new Dictionary<string, Button>();
         private GameObject civilianPanel;
         private TextMeshProUGUI civilianHeader;
@@ -37,6 +41,19 @@ namespace SheriffAmericanLife
 
         public event Action<string, bool> ControlChanged;
         public event Action<string> ActionTriggered;
+
+        public void SetStoreContext(bool inRange, string storeName, bool isOpen)
+        {
+            if (actionButtons.TryGetValue("store", out GameObject storeButton))
+                storeButton.SetActive(inRange);
+            if (actionLabels.TryGetValue("store", out TextMeshProUGUI storeLabel))
+                storeLabel.text = isOpen ? "CLOSE STORE" : "ENTER STORE";
+            if (storePanel != null) storePanel.SetActive(isOpen);
+            if (storePanelTitle != null) storePanelTitle.text = storeName ?? "CONVENIENCE STORE";
+            if (storePanelDetails != null)
+                storePanelDetails.text = "WELCOME TO " + (storeName ?? "THE STORE") +
+                    "\\nBrowse the first local convenience store. Product purchases and checkout are added in the next phase.";
+        }
 
         public void SetSettingsContext(bool visible, string quality, string frameRate, string performance, string saveStatus = null)
         {
@@ -232,13 +249,91 @@ namespace SheriffAmericanLife
             AddActionButton("duty", "GO ON DUTY", new Vector2(.84f,.71f), new Vector2(.975f,.82f));
             AddActionButton("camera", "CAMERA", new Vector2(.84f,.58f), new Vector2(.975f,.69f));
             AddActionButton("settings", "SETTINGS", new Vector2(.84f,.48f), new Vector2(.975f,.59f));
+            AddActionButton("store", "ENTER STORE", new Vector2(.84f,.36f), new Vector2(.975f,.47f));
             AddStatusLabel();
             BuildCivilianPanel();
             BuildTrafficPanel();
             BuildTransportPanel();
+            BuildStorePanel();
             BuildSettingsPanel();
         }
 
+
+        private void BuildStorePanel()
+        {
+            storePanel = new GameObject("Convenience Store Panel", typeof(RectTransform), typeof(Image));
+            storePanel.transform.SetParent(safeRoot, false);
+            RectTransform panelRect = storePanel.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(.22f,.18f);
+            panelRect.anchorMax = new Vector2(.78f,.82f);
+            panelRect.offsetMin = Vector2.zero;
+            panelRect.offsetMax = Vector2.zero;
+            storePanel.GetComponent<Image>().color = new Color(.025f,.045f,.055f,.96f);
+
+            GameObject titleObject = new GameObject("Store Title", typeof(RectTransform), typeof(TextMeshProUGUI));
+            titleObject.transform.SetParent(storePanel.transform, false);
+            RectTransform titleRect = titleObject.GetComponent<RectTransform>();
+            titleRect.anchorMin = new Vector2(.06f,.72f);
+            titleRect.anchorMax = new Vector2(.94f,.94f);
+            titleRect.offsetMin = Vector2.zero;
+            titleRect.offsetMax = Vector2.zero;
+            storePanelTitle = titleObject.GetComponent<TextMeshProUGUI>();
+            storePanelTitle.text = "OCALA QUICK STOP";
+            storePanelTitle.fontSize = 26f;
+            storePanelTitle.enableAutoSizing = true;
+            storePanelTitle.fontSizeMin = 14f;
+            storePanelTitle.fontSizeMax = 26f;
+            storePanelTitle.fontStyle = FontStyles.Bold;
+            storePanelTitle.alignment = TextAlignmentOptions.Center;
+            storePanelTitle.color = Color.white;
+            storePanelTitle.raycastTarget = false;
+
+            GameObject detailsObject = new GameObject("Store Details", typeof(RectTransform), typeof(TextMeshProUGUI));
+            detailsObject.transform.SetParent(storePanel.transform, false);
+            RectTransform detailsRect = detailsObject.GetComponent<RectTransform>();
+            detailsRect.anchorMin = new Vector2(.08f,.25f);
+            detailsRect.anchorMax = new Vector2(.92f,.7f);
+            detailsRect.offsetMin = Vector2.zero;
+            detailsRect.offsetMax = Vector2.zero;
+            storePanelDetails = detailsObject.GetComponent<TextMeshProUGUI>();
+            storePanelDetails.text = "WELCOME";
+            storePanelDetails.fontSize = 22f;
+            storePanelDetails.enableAutoSizing = true;
+            storePanelDetails.fontSizeMin = 12f;
+            storePanelDetails.fontSizeMax = 22f;
+            storePanelDetails.alignment = TextAlignmentOptions.Center;
+            storePanelDetails.color = Color.white;
+            storePanelDetails.raycastTarget = false;
+
+            GameObject closeObject = new GameObject("Close Store", typeof(RectTransform), typeof(Image), typeof(Button));
+            closeObject.transform.SetParent(storePanel.transform, false);
+            RectTransform closeRect = closeObject.GetComponent<RectTransform>();
+            closeRect.anchorMin = new Vector2(.32f,.06f);
+            closeRect.anchorMax = new Vector2(.68f,.2f);
+            closeRect.offsetMin = Vector2.zero;
+            closeRect.offsetMax = Vector2.zero;
+            Image closeImage = closeObject.GetComponent<Image>();
+            closeImage.color = new Color(.12f,.18f,.2f,1f);
+            Button closeButton = closeObject.GetComponent<Button>();
+            closeButton.targetGraphic = closeImage;
+            closeButton.onClick.AddListener(() => ActionTriggered?.Invoke("store_close"));
+
+            GameObject closeLabelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            closeLabelObject.transform.SetParent(closeObject.transform, false);
+            RectTransform closeLabelRect = closeLabelObject.GetComponent<RectTransform>();
+            closeLabelRect.anchorMin = Vector2.zero;
+            closeLabelRect.anchorMax = Vector2.one;
+            closeLabelRect.offsetMin = Vector2.zero;
+            closeLabelRect.offsetMax = Vector2.zero;
+            TextMeshProUGUI closeLabel = closeLabelObject.GetComponent<TextMeshProUGUI>();
+            closeLabel.text = "CLOSE";
+            closeLabel.fontSize = 20f;
+            closeLabel.alignment = TextAlignmentOptions.Center;
+            closeLabel.color = Color.white;
+            closeLabel.raycastTarget = false;
+
+            storePanel.SetActive(false);
+        }
 
         private void BuildSettingsPanel()
         {
@@ -611,6 +706,7 @@ namespace SheriffAmericanLife
             label.color = Color.white;
             label.raycastTarget = false;
             actionLabels.Add(id, label);
+            actionButtons.Add(id, buttonObject);
         }
 
         private void AddButton(string id, string label, Vector2 anchorMin, Vector2 anchorMax)
