@@ -22,7 +22,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 25. Add profile-scoped equipment inventory and duty-belt loadout metadata with off-duty-only changes.
 26. Add profile-scoped uniform and role-appropriate appearance metadata with off-duty selection guards.
 27. Add profile-scoped radio channel selection and local text radio events tied to dispatch lifecycle.
-28. Add backup request and responding-unit state.
+28. Add persistent backup request/acknowledge/en-route/on-scene/cleared lifecycle and unit tracking.
 29. Add patrol zones and beat assignment.
 30. Complete one repeatable deputy shift loop with persisted career results.
 
@@ -182,3 +182,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Dispatch accept/en-route/on-scene/resolve/cancel transitions publish local text radio updates. The controller also exposes a manual-message API and unit-status event API; transmission requires on-duty state.
 - This is local text logging only. No voice audio, push-to-talk, network radio, multiplayer, or server dispatch integration is implemented.
 - Static source checks only. Unity compilation, persistence, channel selection, dispatch-radio event ordering, and device tests remain outstanding.
+
+
+## Phase 28 — backup requests and responding-unit state (2026-11-28)
+
+- Added profile-scoped `BackupRequestBook` with request IDs, requesting unit, responding unit, reason, location, timestamps, and lifecycle: Requested → Acknowledged → EnRoute → OnScene → Cleared, with cancellation before arrival.
+- Requests require on-duty state, only one active request per requesting unit, and valid non-self responding unit acknowledgement. All transitions persist and publish local radio events.
+- Active backup requests block going off duty and block patrol shift closure until cleared/cancelled. MDT displays the latest five requests and responding-unit status.
+- This is local state only. Acknowledgement is supplied through the controller API; no AI deputy is spawned, no actual route is simulated, and no networked unit is dispatched.
+- Static source checks only. Unity compilation, state transition tests, restart persistence, duty/shift guards, and device tests remain outstanding.
