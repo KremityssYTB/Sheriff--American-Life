@@ -15,6 +15,10 @@ namespace SheriffAmericanLife
         public bool isPlayerOwned;
         public bool isStored;
         public string registeredAt;
+        public int fuelPercent = 100;
+        public int conditionPercent = 100;
+        public float odometerKm;
+        public bool statusInitialized = true;
     }
 
     /// <summary>Profile-scoped vehicle ownership and garage metadata; it does not spawn or render vehicles.</summary>
@@ -115,6 +119,60 @@ namespace SheriffAmericanLife
             return true;
         }
 
+        public bool RecordDrivingUsage(string vehicleId, float distanceKm,
+            int fuelUsedPercent, int conditionLossPercent)
+        {
+            VehicleOwnershipRecord record = Find(vehicleId);
+            if (record == null || !record.isPlayerOwned || distanceKm < 0f ||
+                fuelUsedPercent < 0 || conditionLossPercent < 0 ||
+                fuelUsedPercent > 100 || conditionLossPercent > 100)
+                return false;
+            float oldOdometer = record.odometerKm;
+            int oldFuel = record.fuelPercent;
+            int oldCondition = record.conditionPercent;
+            record.odometerKm += distanceKm;
+            record.fuelPercent = Mathf.Max(0, record.fuelPercent - fuelUsedPercent);
+            record.conditionPercent = Mathf.Max(0, record.conditionPercent - conditionLossPercent);
+            if (!Save())
+            {
+                record.odometerKm = oldOdometer;
+                record.fuelPercent = oldFuel;
+                record.conditionPercent = oldCondition;
+                return false;
+            }
+            VehiclesChanged?.Invoke();
+            return true;
+        }
+
+        public bool RefuelVehicle(string vehicleId, int amount)
+        {
+            return AdjustVehicleStatus(vehicleId, Mathf.Clamp(amount, 0, 100), 0, 0);
+        }
+
+        public bool RepairVehicle(string vehicleId, int amount)
+        {
+            return AdjustVehicleStatus(vehicleId, 0, Mathf.Clamp(amount, 0, 100), 0);
+        }
+
+        private bool AdjustVehicleStatus(string vehicleId, int fuelGain, int conditionGain, int unused)
+        {
+            VehicleOwnershipRecord record = Find(vehicleId);
+            if (record == null || !record.isPlayerOwned || (fuelGain <= 0 && conditionGain <= 0))
+                return false;
+            int oldFuel = record.fuelPercent;
+            int oldCondition = record.conditionPercent;
+            record.fuelPercent = Mathf.Min(100, record.fuelPercent + fuelGain);
+            record.conditionPercent = Mathf.Min(100, record.conditionPercent + conditionGain);
+            if (!Save())
+            {
+                record.fuelPercent = oldFuel;
+                record.conditionPercent = oldCondition;
+                return false;
+            }
+            VehiclesChanged?.Invoke();
+            return true;
+        }
+
         private void EnsureStarterRecords()
         {
             bool changed = false;
@@ -129,7 +187,10 @@ namespace SheriffAmericanLife
                     garageSlotId = "HOME_DRIVEWAY_SLOT_01",
                     isPlayerOwned = true,
                     isStored = true,
-                    registeredAt = DateTime.UtcNow.ToString("o")
+                    registeredAt = DateTime.UtcNow.ToString("o"),
+                    fuelPercent = 100,
+                    conditionPercent = 100,
+                    statusInitialized = true
                 });
                 changed = true;
             }
@@ -166,6 +227,19 @@ namespace SheriffAmericanLife
             {
                 if (record != null && string.IsNullOrWhiteSpace(record.garageSlotId))
                     record.garageSlotId = "UNASSIGNED";
+                if (record != null && !record.statusInitialized)
+                {
+                    record.fuelPercent = 100;
+                    record.conditionPercent = 100;
+                    record.odometerKm = Mathf.Max(0f, record.odometerKm);
+                    record.statusInitialized = true;
+                }
+                if (record != null)
+                {
+                    record.fuelPercent = Mathf.Clamp(record.fuelPercent, 0, 100);
+                    record.conditionPercent = Mathf.Clamp(record.conditionPercent, 0, 100);
+                    record.odometerKm = Mathf.Max(0f, record.odometerKm);
+                }
                 if (record == null || string.IsNullOrWhiteSpace(record.vehicleId) ||
                     string.IsNullOrWhiteSpace(record.displayName) ||
                     string.IsNullOrWhiteSpace(record.ownershipType) ||
