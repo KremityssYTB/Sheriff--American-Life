@@ -53,6 +53,7 @@ namespace SheriffAmericanLife
             public int nextSequence = 1;
             public int balance = 250;
             public List<StoreInventoryEntry> inventory = new List<StoreInventoryEntry>();
+            public List<StoreInventoryEntry> homeStorage = new List<StoreInventoryEntry>();
             public List<StoreTransactionRecord> transactions = new List<StoreTransactionRecord>();
         }
 
@@ -72,11 +73,13 @@ namespace SheriffAmericanLife
         private int nextSequence = 1;
         private int balance = StartingBalance;
         private readonly List<StoreInventoryEntry> inventory = new List<StoreInventoryEntry>();
+        private readonly List<StoreInventoryEntry> homeStorage = new List<StoreInventoryEntry>();
         private readonly List<StoreTransactionRecord> transactions = new List<StoreTransactionRecord>();
 
         public int Balance => balance;
         public IReadOnlyList<StoreProduct> Catalog => Products;
         public IReadOnlyList<StoreInventoryEntry> Inventory => inventory;
+        public IReadOnlyList<StoreInventoryEntry> HomeStorage => homeStorage;
         public IReadOnlyList<StoreTransactionRecord> Transactions => transactions;
         public event Action EconomyChanged;
 
@@ -93,6 +96,77 @@ namespace SheriffAmericanLife
         {
             StoreInventoryEntry entry = inventory.Find(item => item != null && item.itemId == itemId);
             return entry != null ? entry.quantity : 0;
+        }
+
+        public int GetHomeStorageQuantity(string itemId)
+        {
+            StoreInventoryEntry entry = homeStorage.Find(item => item != null && item.itemId == itemId);
+            return entry != null ? entry.quantity : 0;
+        }
+
+        public string GetHomeStorageSummary()
+        {
+            var summary = new StringBuilder();
+            foreach (StoreInventoryEntry item in homeStorage)
+            {
+                StoreProduct product = FindProduct(item.itemId);
+                if (item.quantity <= 0 || product == null) continue;
+                if (summary.Length > 0) summary.Append("  |  ");
+                summary.Append(product.displayName).Append(" x").Append(item.quantity);
+            }
+            return summary.Length > 0 ? summary.ToString() : "Home storage empty";
+        }
+
+        public bool DepositToHomeStorage(string itemId, int quantity)
+        {
+            return TransferItem(itemId, quantity, inventory, homeStorage);
+        }
+
+        public bool WithdrawFromHomeStorage(string itemId, int quantity)
+        {
+            return TransferItem(itemId, quantity, homeStorage, inventory);
+        }
+
+        private bool TransferItem(string itemId, int quantity,
+            List<StoreInventoryEntry> source, List<StoreInventoryEntry> destination)
+        {
+            if (FindProduct(itemId) == null || quantity < 1 || quantity > 10) return false;
+            int sourceBefore = GetQuantity(source, itemId);
+            int destinationBefore = GetQuantity(destination, itemId);
+            if (sourceBefore < quantity || destinationBefore + quantity > 999) return false;
+
+            SetQuantity(source, itemId, sourceBefore - quantity);
+            SetQuantity(destination, itemId, destinationBefore + quantity);
+            if (!Save())
+            {
+                SetQuantity(source, itemId, sourceBefore);
+                SetQuantity(destination, itemId, destinationBefore);
+                return false;
+            }
+            EconomyChanged?.Invoke();
+            return true;
+        }
+
+        private static int GetQuantity(List<StoreInventoryEntry> list, string itemId)
+        {
+            StoreInventoryEntry entry = list.Find(item => item != null && item.itemId == itemId);
+            return entry != null ? entry.quantity : 0;
+        }
+
+        private static void SetQuantity(List<StoreInventoryEntry> list, string itemId, int quantity)
+        {
+            StoreInventoryEntry entry = list.Find(item => item != null && item.itemId == itemId);
+            if (quantity <= 0)
+            {
+                if (entry != null) list.Remove(entry);
+                return;
+            }
+            if (entry == null)
+            {
+                entry = new StoreInventoryEntry { itemId = itemId };
+                list.Add(entry);
+            }
+            entry.quantity = quantity;
         }
 
         public string GetInventorySummary()
@@ -214,6 +288,17 @@ namespace SheriffAmericanLife
                 if (existing == null) inventory.Add(item);
                 else existing.quantity = Mathf.Min(999, existing.quantity + Mathf.Clamp(item.quantity, 1, 999));
             }
+            homeStorage.Clear();
+            if (data.homeStorage != null)
+            {
+                foreach (StoreInventoryEntry item in data.homeStorage)
+                {
+                    if (item == null || FindProduct(item.itemId) == null || item.quantity <= 0) continue;
+                    StoreInventoryEntry existing = homeStorage.Find(value => value.itemId == item.itemId);
+                    if (existing == null) homeStorage.Add(item);
+                    else existing.quantity = Mathf.Min(999, existing.quantity + Mathf.Clamp(item.quantity, 1, 999));
+                }
+            }
             transactions.Clear();
             transactions.AddRange(data.transactions.FindAll(item => item != null &&
                 !string.IsNullOrEmpty(item.transactionId)));
@@ -232,6 +317,7 @@ namespace SheriffAmericanLife
                 nextSequence = nextSequence,
                 balance = balance,
                 inventory = inventory,
+                homeStorage = homeStorage,
                 transactions = transactions
             });
         }
