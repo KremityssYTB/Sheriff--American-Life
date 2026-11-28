@@ -31,6 +31,7 @@ namespace SheriffAmericanLife
         {
             public int version = 1;
             public int nextSequence = 1;
+            public string activeChannel;
             public List<RadioEventRecord> events = new List<RadioEventRecord>();
         }
 
@@ -38,6 +39,8 @@ namespace SheriffAmericanLife
         private const int MaximumEvents = 200;
         private const int MaximumMessageLength = 160;
         private const string SaveFileName = "radio-events.json";
+        private static readonly string[] MarionChannels = { "MARION-PRIMARY", "MARION-TAC" };
+        private string activeChannel;
 
         private int nextSequence = 1;
         private readonly List<RadioEventRecord> events = new List<RadioEventRecord>();
@@ -46,10 +49,13 @@ namespace SheriffAmericanLife
 
         public IReadOnlyList<RadioEventRecord> Events => events;
         public string CurrentChannel =>
+            !string.IsNullOrEmpty(activeChannel) ? activeChannel :
             departmentManager != null && departmentManager.CurrentDepartment != null
                 ? departmentManager.CurrentDepartment.radioChannel
                 : "MARION-PRIMARY";
+        public IReadOnlyList<string> AvailableChannels => MarionChannels;
         public event Action<RadioEventRecord> RadioEventAdded;
+        public event Action<string> RadioChannelChanged;
 
         private void Awake()
         {
@@ -66,9 +72,14 @@ namespace SheriffAmericanLife
 
         public bool SetChannel(string channel)
         {
-            if (string.IsNullOrWhiteSpace(channel) ||
-                !string.Equals(channel.Trim(), CurrentChannel, StringComparison.OrdinalIgnoreCase))
-                return false;
+            if (string.IsNullOrWhiteSpace(channel)) return false;
+            string selected = Array.Find(MarionChannels, item =>
+                string.Equals(item, channel.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (selected == null) return false;
+            if (string.Equals(selected, CurrentChannel, StringComparison.Ordinal)) return true;
+            activeChannel = selected;
+            Save();
+            RadioChannelChanged?.Invoke(CurrentChannel);
             return true;
         }
 
@@ -130,6 +141,9 @@ namespace SheriffAmericanLife
                 Debug.LogWarning("Radio event save has an unsupported format; starting an empty radio log.");
                 return;
             }
+            activeChannel = data.activeChannel;
+            if (!string.IsNullOrEmpty(activeChannel) && Array.IndexOf(MarionChannels, activeChannel) < 0)
+                activeChannel = null;
             events.Clear();
             events.AddRange(data.events.FindAll(item => item != null && !string.IsNullOrEmpty(item.eventId)));
             if (events.Count > MaximumEvents) events.RemoveRange(0, events.Count - MaximumEvents);
@@ -145,6 +159,7 @@ namespace SheriffAmericanLife
             LocalJsonSave.TrySave(SaveFileName, new SaveData
             {
                 nextSequence = nextSequence,
+                activeChannel = activeChannel,
                 events = events
             });
         }
