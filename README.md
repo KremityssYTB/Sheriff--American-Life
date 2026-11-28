@@ -373,3 +373,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Summaries track unit-resolved calls, reports, citations, and bookings. Completion awards 50 base XP plus 10 per resolved call (maximum 200) and records the shift ID for duplicate protection in career progression.
 - MDT details show career rank/XP, active shift, assignment, and latest completed shift. Patrol assignment has a controller API but no zone-picker UI.
 - Static brace checks passed for shift, career, MDT, and player sources. Unity compile, restart, duty transition, XP idempotency, and device tests remain unverified.
+
+
+## Phase 25 — equipment inventory and duty-belt loadout (2026-11-28)
+
+- Added profile-scoped equipment inventory/loadout data with radio, flashlight, restraints, medical kit, body camera, and protective vest slots. A standard default item is owned/equipped in each slot.
+- Loadout edits and item removal are off-duty-only. MDT exposes the current loadout and controller API for later selection controls.
+- These are data models only; visual gear, gameplay effects, equipment animations, and locker UI are not implemented.
+- Static brace checks only. Unity compilation, save round-trip, duty gating, and device tests remain unverified.
