@@ -35,6 +35,7 @@ namespace SheriffAmericanLife
         public DeputyAppearanceProfile AppearanceProfile => appearanceBook != null ? appearanceBook.Profile : null;
         public IReadOnlyList<RadioEventRecord> RadioEvents => radioBook != null ? radioBook.Events : Array.Empty<RadioEventRecord>();
         public string CurrentRadioChannel => radioBook != null ? radioBook.CurrentChannel : "Unavailable";
+        public IReadOnlyList<string> AvailableRadioChannels => radioBook != null ? radioBook.AvailableChannels : Array.Empty<string>();
         public IReadOnlyList<TrafficCitation> Citations => citations != null ? citations.Citations : Array.Empty<TrafficCitation>();
         public IReadOnlyList<DriverHistoryRecord> DriverHistory => driverHistory != null ? driverHistory.Records : Array.Empty<DriverHistoryRecord>();
         public IReadOnlyList<ArrestBookingRecord> Bookings => bookingBook != null ? bookingBook.Records : Array.Empty<ArrestBookingRecord>();
@@ -129,6 +130,8 @@ namespace SheriffAmericanLife
             {
                 radioBook.RadioEventAdded -= HandleRadioEventAdded;
                 radioBook.RadioEventAdded += HandleRadioEventAdded;
+                radioBook.RadioChannelChanged -= HandleRadioChannelChanged;
+                radioBook.RadioChannelChanged += HandleRadioChannelChanged;
             }
         }
 
@@ -152,7 +155,11 @@ namespace SheriffAmericanLife
             if (careerBook != null) careerBook.CareerChanged -= HandleCareerChanged;
             if (equipmentBook != null) equipmentBook.EquipmentChanged -= HandleEquipmentChanged;
             if (appearanceBook != null) appearanceBook.AppearanceChanged -= HandleAppearanceChanged;
-            if (radioBook != null) radioBook.RadioEventAdded -= HandleRadioEventAdded;
+            if (radioBook != null)
+            {
+                radioBook.RadioEventAdded -= HandleRadioEventAdded;
+                radioBook.RadioChannelChanged -= HandleRadioChannelChanged;
+            }
         }
 
         public bool SelectCall(string callId)
@@ -307,5 +314,6 @@ namespace SheriffAmericanLife
         private void HandleEquipmentChanged() => MdtChanged?.Invoke();
         private void HandleAppearanceChanged() => MdtChanged?.Invoke();
         private void HandleRadioEventAdded(RadioEventRecord item) => MdtChanged?.Invoke();
+        private void HandleRadioChannelChanged(string channel) => MdtChanged?.Invoke();
     }
 }
