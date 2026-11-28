@@ -176,7 +176,7 @@ namespace SheriffAmericanLife
                         result.invalidStoreDataCount++;
                 foreach (StoreTransactionRecord item in storeEconomy.Transactions)
                     if (item == null || item.quantity <= 0 || item.unitPrice < 0 ||
-                        item.totalPrice != item.unitPrice * item.quantity || item.balanceAfter < 0)
+                        (long)item.totalPrice != (long)item.unitPrice * item.quantity || item.balanceAfter < 0)
                         result.invalidStoreDataCount++;
                 if (result.invalidStoreDataCount > 0)
                     result.issues.Add("Store wallet, inventory, or transaction data failed validation.");
