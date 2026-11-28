@@ -162,6 +162,8 @@ namespace SheriffAmericanLife
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (VehicleOwnershipRecord record in data.records)
             {
+                if (record != null && string.IsNullOrWhiteSpace(record.garageSlotId))
+                    record.garageSlotId = "UNASSIGNED";
                 if (record == null || string.IsNullOrWhiteSpace(record.vehicleId) ||
                     string.IsNullOrWhiteSpace(record.displayName) ||
                     string.IsNullOrWhiteSpace(record.ownershipType) ||
