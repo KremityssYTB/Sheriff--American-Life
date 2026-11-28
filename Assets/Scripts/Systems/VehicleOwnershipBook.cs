@@ -146,15 +146,15 @@ namespace SheriffAmericanLife
 
         public bool RefuelVehicle(string vehicleId, int amount)
         {
-            return AdjustVehicleStatus(vehicleId, Mathf.Clamp(amount, 0, 100), 0, 0);
+            return AdjustVehicleStatus(vehicleId, Mathf.Clamp(amount, 0, 100), 0);
         }
 
         public bool RepairVehicle(string vehicleId, int amount)
         {
-            return AdjustVehicleStatus(vehicleId, 0, Mathf.Clamp(amount, 0, 100), 0);
+            return AdjustVehicleStatus(vehicleId, 0, Mathf.Clamp(amount, 0, 100));
         }
 
-        private bool AdjustVehicleStatus(string vehicleId, int fuelGain, int conditionGain, int unused)
+        private bool AdjustVehicleStatus(string vehicleId, int fuelGain, int conditionGain)
         {
             VehicleOwnershipRecord record = Find(vehicleId);
             if (record == null || !record.isPlayerOwned || (fuelGain <= 0 && conditionGain <= 0))
