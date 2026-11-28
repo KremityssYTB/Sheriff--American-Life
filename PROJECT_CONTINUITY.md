@@ -927,3 +927,14 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - No civilian vehicle is spawned or driven by this phase. The APIs are not connected to vehicle physics, fuel consumption, collisions, damage, breakdown, fuel stations, repair shops, or maintenance costs. Department fleet records are not player-owned and cannot use the player maintenance APIs.
 - Static checks passed: brace balances are zero with no negative nesting in ownership, audit, and MDT screen sources; required status fields, bounded methods, display, and audit references are present. No Unity compilation, JSON migration/round-trip, input bounds, save-failure injection, driving integration, or iPhone/iPad test has been performed.
 - Current next phase: Phase 42 — add a basic vehicle service point marker and local refuel/repair interaction using existing fictional County Credits. Keep the service interaction profile-backed and do not add real-money transactions.
+
+
+## Phase 42 — Ocala Auto Service (2026-11-28)
+
+- Added `Assets/Scripts/Systems/VehicleServicePoint.cs`, a configurable horizontal-range interaction marker. `CountyWorldBootstrap` now builds an Ocala Auto Service pad, sign, and lift marker at (93, 0, 140), separated from the Quick Stop interaction area.
+- `CountyPlayerRuntimeController` discovers the service point, exposes controls only while on foot, in range, off duty, and with no active shift, and services only `PLAYER_STARTER_SEDAN` when its ownership record is player-owned.
+- Refuel adds 20 fuel percentage points for 10 County Credits; repair adds 20 condition points for 25 County Credits. Already-full values are rejected. `MobileTouchControls` displays the wallet balance, service actions, and latest service result.
+- `StoreEconomyBook.TrySpendCredits` and `RefundCredits` persist wallet debits/refunds with in-memory rollback on save failure. Vehicle update follows the debit; if vehicle save fails, a refund is attempted. These are separate files, so this is compensating rollback, not an atomic cross-file transaction.
+- Updated the 60-phase roadmap to match implemented phases 31–42 and the remaining planned work.
+- Static review confirms the new service component, world marker, HUD actions, duty/range guards, fixed service costs, wallet debit/refund calls, and README/roadmap/continuity entries. C# brace-balance checks are pending final pass. No Unity compilation, Play Mode, persistence round-trip, save-failure injection, UI layout, or iPhone/iPad test has been performed.
+- Current next phase: Phase 43 — implement a safe spawn/return lifecycle for the registered starter sedan. Keep spawn unavailable until a real vehicle prefab is available; do not spawn the placeholder as a fake production vehicle.
