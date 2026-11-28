@@ -65,10 +65,13 @@ namespace SheriffAmericanLife
         private static readonly AppearanceCatalogOption[] Catalog =
         {
             new AppearanceCatalogOption { optionId = "marion_patrol_uniform", displayName = "Marion County Patrol Uniform", slot = DeputyAppearanceSlot.Uniform, departmentId = MarionDepartmentId, role = DeputyRole.PatrolDeputy, available = true },
+            new AppearanceCatalogOption { optionId = "marion_lightweight_patrol_uniform", displayName = "Marion Lightweight Patrol Uniform", slot = DeputyAppearanceSlot.Uniform, departmentId = MarionDepartmentId, role = DeputyRole.PatrolDeputy, available = true },
             new AppearanceCatalogOption { optionId = "tan_patrol_shirt", displayName = "Tan Patrol Shirt", slot = DeputyAppearanceSlot.Shirt, departmentId = MarionDepartmentId, role = DeputyRole.PatrolDeputy, available = true },
+            new AppearanceCatalogOption { optionId = "short_sleeve_tan_patrol_shirt", displayName = "Short-Sleeve Tan Patrol Shirt", slot = DeputyAppearanceSlot.Shirt, departmentId = MarionDepartmentId, role = DeputyRole.PatrolDeputy, available = true },
             new AppearanceCatalogOption { optionId = "dark_patrol_trousers", displayName = "Dark Patrol Trousers", slot = DeputyAppearanceSlot.Trousers, departmentId = MarionDepartmentId, role = DeputyRole.PatrolDeputy, available = true },
             new AppearanceCatalogOption { optionId = "black_duty_boots", displayName = "Black Duty Boots", slot = DeputyAppearanceSlot.Boots, departmentId = MarionDepartmentId, role = DeputyRole.PatrolDeputy, available = true },
             new AppearanceCatalogOption { optionId = "marion_sheriff_cap", displayName = "Marion Sheriff Cap", slot = DeputyAppearanceSlot.Headwear, departmentId = MarionDepartmentId, role = DeputyRole.PatrolDeputy, available = true },
+            new AppearanceCatalogOption { optionId = "marion_sheriff_campaign_hat", displayName = "Marion Sheriff Campaign Hat", slot = DeputyAppearanceSlot.Headwear, departmentId = MarionDepartmentId, role = DeputyRole.PatrolDeputy, available = true },
             new AppearanceCatalogOption { optionId = "marion_sheriff_badge", displayName = "Marion Sheriff Badge", slot = DeputyAppearanceSlot.Badge, departmentId = MarionDepartmentId, role = DeputyRole.PatrolDeputy, available = true }
         };
 
@@ -131,6 +134,12 @@ namespace SheriffAmericanLife
             AppearanceSelection selection = profile.selections.Find(item => item != null && item.slot == slot);
             AppearanceCatalogOption option = selection != null ? FindOption(selection.optionId) : null;
             return option != null ? option.displayName : "Not selected";
+        }
+
+        public string GetSelectedOptionId(DeputyAppearanceSlot slot)
+        {
+            AppearanceSelection selection = profile.selections.Find(item => item != null && item.slot == slot);
+            return selection != null ? selection.optionId : string.Empty;
         }
 
         private bool IsOnDuty()
