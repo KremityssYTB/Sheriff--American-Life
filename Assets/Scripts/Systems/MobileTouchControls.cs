@@ -52,7 +52,7 @@ namespace SheriffAmericanLife
             if (storePanelTitle != null) storePanelTitle.text = storeName ?? "CONVENIENCE STORE";
             if (storePanelDetails != null)
                 storePanelDetails.text = "WELCOME TO " + (storeName ?? "THE STORE") +
-                    "\\nBrowse the first local convenience store. Product purchases and checkout are added in the next phase.";
+                    "\nBrowse the first local convenience store. Product purchases and checkout are added in the next phase.";
         }
 
         public void SetSettingsContext(bool visible, string quality, string frameRate, string performance, string saveStatus = null)
