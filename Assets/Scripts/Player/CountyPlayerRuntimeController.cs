@@ -315,9 +315,9 @@ namespace SheriffAmericanLife
                     : float.MaxValue;
                 bool transportVisible = pendingTransport != null;
                 string transportDetails = transportVisible
-                    ? "PRISONER: " + pendingTransport.personName + "\\nINTAKE DISTANCE: " +
+                    ? "PRISONER: " + pendingTransport.personName + "\nINTAKE DISTANCE: " +
                         intakeDistance.ToString("0") + "m" +
-                        (intakeDistance <= 18f ? "\\nWITHIN BOOKING RANGE" : "\\nAPPROACH JAIL INTAKE")
+                        (intakeDistance <= 18f ? "\nWITHIN BOOKING RANGE" : "\nAPPROACH JAIL INTAKE")
                     : string.Empty;
                 touchControls.SetTransportContext(transportVisible, transportDetails,
                     transportVisible && intakeDistance <= 18f);
