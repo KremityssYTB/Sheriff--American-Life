@@ -307,3 +307,12 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added a CASES tab to the runtime-generated MDT screen. It includes a text input, search action, matching case IDs, record counts by ledger, and a selected-case summary across incident reports, witness statements, dispatch calls, citations, and bookings.
 - Selected dispatch-call report/witness views now use the shared case index first and preserve their previous incident-reference fallback when the index is unavailable.
 - Static brace checks passed for the changed MDT and case-index sources. Unity compilation, runtime UI/input behavior, actual layout, and device tests remain unverified.
+
+
+## Phase 17 — save profiles and clean new game (2026-11-28)
+
+- Added a local save-profile catalog and active profile context. `SaveProfileManager.CreateNewGameProfile` creates a new isolated slot without deleting existing data; `StartNewGame` activates it and reloads the current build-settings scene. `SelectProfile` also reloads the scene after switching slots so already-loaded ledgers cannot write into the wrong profile.
+- All six persistent gameplay ledgers now use `LocalJsonSave` and store data in `Profiles/<profileId>/` under `Application.persistentDataPath`.
+- Default-profile migration copies old root-level JSON ledger files into the Default profile on first load and leaves the original files untouched. Invalid profile catalogs are preserved as timestamped backups.
+- Profile APIs are registered on the runtime world root. A visible profile-selection menu is not included yet.
+- Static brace checks passed for the changed profile and ledger sources. Unity compilation, profile switching, scene reload, legacy migration, JSON round-trip, and iPhone/iPad tests remain unverified.
