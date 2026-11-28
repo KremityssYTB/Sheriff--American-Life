@@ -73,8 +73,10 @@ namespace SheriffAmericanLife
                 storageButton.SetActive(inside && available);
         }
 
-        public void SetWardrobeContext(bool visible, string uniform, string shirt, string headwear)
+        public void SetWardrobeContext(bool available, bool visible, string uniform, string shirt, string headwear)
         {
+            if (actionButtons.TryGetValue("wardrobe", out GameObject wardrobeButton))
+                wardrobeButton.SetActive(available);
             if (wardrobePanel == null) return;
             wardrobePanel.SetActive(visible);
             if (!visible) return;
