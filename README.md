@@ -477,3 +477,10 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Hydration and satiety now decrease by one point per 30 minutes of real elapsed time, down to zero. The game checks periodically while active and on application resume.
 - Offline processing is capped at eight hours per check, so extended app suspension cannot cause unlimited needs loss. Failed saves roll back the values and timestamp.
 - This remains a prototype-only meter with no movement, health, or mission penalties. Unity compilation, pause/resume, persistence, and device tests remain unverified.
+
+
+## Phase 38 — home wardrobe interaction (2026-11-28)
+
+- Added a home-only wardrobe panel for switching between standard/lightweight patrol uniform, standard/short-sleeve shirt, and sheriff cap/campaign hat metadata options.
+- The action is available only inside the starter home while off duty and with no active patrol shift. It reuses the profile-scoped appearance book and rolls back selection if saving fails.
+- This does not change the deputy's visible model; clothing assets and visual swaps are not implemented. Unity compile, save-failure, UI, and device tests remain unverified.
