@@ -14,6 +14,11 @@ namespace SheriffAmericanLife
         public int dispatchCount;
         public int citationCount;
         public int bookingCount;
+        public int shiftCount;
+        public int backupRequestCount;
+        public int radioEventCount;
+        public int careerExperience;
+        public int completedShifts;
         public int duplicateIdCount;
         public int missingRecordIdCount;
         public int missingCaseReferenceCount;
@@ -26,7 +31,8 @@ namespace SheriffAmericanLife
             (passed ? "AUDIT OK" : "AUDIT CHECK REQUIRED") +
             " | DUPLICATE IDS " + duplicateIdCount +
             " | MISSING IDS " + missingRecordIdCount +
-            " | MISSING CASE LINKS " + missingCaseReferenceCount;
+            " | SHIFTS " + shiftCount + " | BACKUP " + backupRequestCount +
+            " | RADIO " + radioEventCount + " | MISSING CASE LINKS " + missingCaseReferenceCount;
     }
 
     /// <summary>Read-only integrity audit for the active fictional gameplay save profile.</summary>
@@ -37,7 +43,12 @@ namespace SheriffAmericanLife
             WitnessStatementBook witnesses,
             DispatchCallManager dispatch,
             TrafficCitationBook citations,
-            ArrestBookingBook bookings)
+            ArrestBookingBook bookings,
+            DeputyCareerBook career = null,
+            PatrolShiftBook shifts = null,
+            BackupRequestBook backups = null,
+            RadioEventBook radio = null,
+            PatrolZoneManager patrolZones = null)
         {
             var result = new SaveIntegrityAuditResult
             {
@@ -97,6 +108,48 @@ namespace SheriffAmericanLife
                 foreach (ArrestBookingRecord item in bookings.Records)
                     if (item != null && string.IsNullOrWhiteSpace(item.caseId))
                         result.missingCaseReferenceCount++;
+            }
+
+            if (career != null && career.Profile != null)
+            {
+                result.careerExperience = career.Profile.experiencePoints;
+                result.completedShifts = career.Profile.completedShifts;
+                if (career.Profile.completedShiftIds != null)
+                    CheckUniqueIds(result, career.Profile.completedShiftIds, item => item, "career shift");
+            }
+
+            if (shifts != null)
+            {
+                var allShifts = new List<PatrolShiftRecord>(shifts.RecentShifts);
+                if (shifts.ActiveShift != null) allShifts.Add(shifts.ActiveShift);
+                result.shiftCount = allShifts.Count;
+                CheckUniqueIds(result, allShifts, item => item != null ? item.shiftId : null, "patrol shift");
+                if (shifts.ActiveShift != null)
+                {
+                    if (string.IsNullOrWhiteSpace(shifts.ActiveShift.unitCallsign) ||
+                        string.IsNullOrWhiteSpace(shifts.ActiveShift.patrolZoneId))
+                        result.missingRecordIdCount++;
+                    if (patrolZones != null)
+                    {
+                        PatrolZone activeZone = patrolZones.GetZone(shifts.ActiveShift.patrolZoneId);
+                        if (activeZone == null || !activeZone.isPlayable)
+                            result.issues.Add("Active shift references an unavailable patrol zone.");
+                    }
+                }
+            }
+
+            if (backups != null)
+            {
+                result.backupRequestCount = backups.Requests.Count;
+                CheckUniqueIds(result, backups.Requests,
+                    item => item != null ? item.requestId : null, "backup request");
+            }
+
+            if (radio != null)
+            {
+                result.radioEventCount = radio.Events.Count;
+                CheckUniqueIds(result, radio.Events,
+                    item => item != null ? item.eventId : null, "radio event");
             }
 
             result.passed = result.profileIdValid && result.profileStorageScoped &&
