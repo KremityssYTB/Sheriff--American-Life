@@ -127,7 +127,14 @@ namespace SheriffAmericanLife
                 return;
             }
 
-            long elapsedTicks = Math.Max(0L, now - lastNeedsUpdateUtcTicks);
+            if (now < lastNeedsUpdateUtcTicks)
+            {
+                long previousTimestamp = lastNeedsUpdateUtcTicks;
+                lastNeedsUpdateUtcTicks = now;
+                if (!Save()) lastNeedsUpdateUtcTicks = previousTimestamp;
+                return;
+            }
+            long elapsedTicks = now - lastNeedsUpdateUtcTicks;
             if (elapsedTicks <= 0L) return;
             long maximumElapsed = TimeSpan.FromHours(8).Ticks;
             long processedTicks = Math.Min(elapsedTicks, maximumElapsed);
