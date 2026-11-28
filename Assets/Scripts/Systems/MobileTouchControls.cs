@@ -27,6 +27,7 @@ namespace SheriffAmericanLife
         private TextMeshProUGUI settingsQualityStatus;
         private TextMeshProUGUI settingsFrameRateStatus;
         private TextMeshProUGUI settingsPerformanceStatus;
+        private TextMeshProUGUI settingsSaveStatus;
         private bool settingsVisible;
         private readonly Dictionary<GameObject, bool> visibilityBeforeModal = new Dictionary<GameObject, bool>();
         private Canvas canvas;
@@ -37,7 +38,7 @@ namespace SheriffAmericanLife
         public event Action<string, bool> ControlChanged;
         public event Action<string> ActionTriggered;
 
-        public void SetSettingsContext(bool visible, string quality, string frameRate, string performance)
+        public void SetSettingsContext(bool visible, string quality, string frameRate, string performance, string saveStatus = null)
         {
             if (settingsPanel == null) return;
             settingsVisible = visible;
@@ -47,6 +48,7 @@ namespace SheriffAmericanLife
             if (settingsQualityStatus != null) settingsQualityStatus.text = quality ?? "GRAPHICS SETTINGS";
             if (settingsFrameRateStatus != null) settingsFrameRateStatus.text = frameRate ?? "FRAME RATE";
             if (settingsPerformanceStatus != null) settingsPerformanceStatus.text = performance ?? "LIVE PERFORMANCE";
+            if (settingsSaveStatus != null) settingsSaveStatus.text = saveStatus ?? LocalSaveDiagnostics.Summary;
         }
 
         public void SetTransportContext(bool visible, string details, bool canBook)
@@ -258,6 +260,7 @@ namespace SheriffAmericanLife
             CreateSettingsButton("fps_120", "120 FPS", new Vector2(.05f,.20f), new Vector2(.48f,.31f));
             CreateSettingsButton("fps_unlimited", "UNLIMITED", new Vector2(.52f,.20f), new Vector2(.95f,.31f));
 
+            CreateSettingsLabel("Save Diagnostics", "SAVE CHECK: WAITING FOR DATA", new Vector2(.04f,.155f), new Vector2(.96f,.195f), 9f, out settingsSaveStatus);
             CreateSettingsLabel("Performance Readout", "LIVE: Measuring frame performance...", new Vector2(.05f,.06f), new Vector2(.68f,.16f), 11f, out settingsPerformanceStatus);
             CreateSettingsButton("settings_close", "CLOSE", new Vector2(.72f,.06f), new Vector2(.95f,.16f));
             settingsPanel.SetActive(false);
