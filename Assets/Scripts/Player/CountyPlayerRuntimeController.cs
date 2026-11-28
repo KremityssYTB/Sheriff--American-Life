@@ -611,7 +611,8 @@ namespace SheriffAmericanLife
 
         private void BeginTrafficStop()
         {
-            if (!inVehicle || nearbyTrafficVehicle == null || lightbar == null) return;
+            if (!inVehicle || nearbyTrafficVehicle == null || lightbar == null ||
+                dutyState == null || !dutyState.IsOnDuty) return;
             Vector3 shoulder = nearbyTrafficVehicle.transform.position +
                 nearbyTrafficVehicle.transform.right * 4.5f;
             if (!nearbyTrafficVehicle.RequestTrafficStop(shoulder)) return;
