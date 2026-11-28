@@ -344,6 +344,24 @@ namespace SheriffAmericanLife
                 return;
             }
 
+            if (activeTab == "DETAILS")
+            {
+                DeputyCareerProfile career = mdt.CareerProfile;
+                if (career != null)
+                    AddContentText("CAREER  |  " + mdt.CurrentRank +
+                        "  |  XP " + career.experiencePoints +
+                        "  |  COMPLETED SHIFTS " + career.completedShifts, 19);
+
+                PatrolShiftRecord activeShift = mdt.ActiveShift;
+                if (activeShift != null)
+                    AddContentText("ACTIVE SHIFT  |  " + activeShift.shiftId +
+                        "\nUNIT " + activeShift.unitCallsign +
+                        "  |  ASSIGNMENT " + activeShift.patrolAssignment +
+                        "\nSTARTED " + activeShift.startedAt, 19);
+                else if (mdt.RecentShifts.Count > 0)
+                    AddContentText("LAST SHIFT  |  " + mdt.RecentShifts[0].summary, 19);
+            }
+
             DispatchCall call = mdt.SelectedCall;
             if (call == null)
             {
