@@ -27,6 +27,7 @@ namespace SheriffAmericanLife
         public PatrolShiftRecord ActiveShift => shiftBook != null ? shiftBook.ActiveShift : null;
         public IReadOnlyList<PatrolShiftRecord> RecentShifts => shiftBook != null ? shiftBook.RecentShifts : Array.Empty<PatrolShiftRecord>();
         public DeputyCareerProfile CareerProfile => careerBook != null ? careerBook.Profile : null;
+        public string CurrentRank => careerBook != null ? careerBook.CurrentRank : "Unranked";
         public IReadOnlyList<TrafficCitation> Citations => citations != null ? citations.Citations : Array.Empty<TrafficCitation>();
         public IReadOnlyList<DriverHistoryRecord> DriverHistory => driverHistory != null ? driverHistory.Records : Array.Empty<DriverHistoryRecord>();
         public IReadOnlyList<ArrestBookingRecord> Bookings => bookingBook != null ? bookingBook.Records : Array.Empty<ArrestBookingRecord>();
@@ -177,6 +178,12 @@ namespace SheriffAmericanLife
             if (call == null) return null;
             string key = !string.IsNullOrWhiteSpace(call.caseId) ? call.caseId : call.sourceIncidentId;
             return FindCase(key);
+        }
+
+        public bool SetActivePatrolAssignment(string assignment)
+        {
+            return shiftBook != null && shiftBook.ActiveShift != null &&
+                shiftBook.SetPatrolAssignment(shiftBook.ActiveShift.shiftId, assignment);
         }
 
         public string BuildPrivacySafeExport()
