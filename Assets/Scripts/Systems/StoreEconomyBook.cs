@@ -52,6 +52,8 @@ namespace SheriffAmericanLife
             public int version = 1;
             public int nextSequence = 1;
             public int balance = 250;
+            public int hydration = 75;
+            public int satiety = 75;
             public List<StoreInventoryEntry> inventory = new List<StoreInventoryEntry>();
             public List<StoreInventoryEntry> homeStorage = new List<StoreInventoryEntry>();
             public List<StoreTransactionRecord> transactions = new List<StoreTransactionRecord>();
@@ -72,11 +74,16 @@ namespace SheriffAmericanLife
 
         private int nextSequence = 1;
         private int balance = StartingBalance;
+        private int hydration = 75;
+        private int satiety = 75;
         private readonly List<StoreInventoryEntry> inventory = new List<StoreInventoryEntry>();
         private readonly List<StoreInventoryEntry> homeStorage = new List<StoreInventoryEntry>();
         private readonly List<StoreTransactionRecord> transactions = new List<StoreTransactionRecord>();
 
         public int Balance => balance;
+        public int Hydration => hydration;
+        public int Satiety => satiety;
+        public string NeedsSummary => "HYDRATION " + hydration + "/100  |  SATIETY " + satiety + "/100";
         public IReadOnlyList<StoreProduct> Catalog => Products;
         public IReadOnlyList<StoreInventoryEntry> Inventory => inventory;
         public IReadOnlyList<StoreInventoryEntry> HomeStorage => homeStorage;
@@ -115,6 +122,35 @@ namespace SheriffAmericanLife
                 summary.Append(product.displayName).Append(" x").Append(item.quantity);
             }
             return summary.Length > 0 ? summary.ToString() : "Home storage empty";
+        }
+
+        public bool UseConsumable(string itemId)
+        {
+            bool isWater = itemId == "bottled_water";
+            bool isSnack = itemId == "snack_pack";
+            if (!isWater && !isSnack) return false;
+
+            StoreInventoryEntry entry = inventory.Find(item => item != null && item.itemId == itemId);
+            if (entry == null || entry.quantity <= 0) return false;
+            if ((isWater && hydration >= 100) || (isSnack && satiety >= 100)) return false;
+
+            int oldQuantity = entry.quantity;
+            int oldHydration = hydration;
+            int oldSatiety = satiety;
+            entry.quantity--;
+            if (isWater) hydration = Mathf.Min(100, hydration + 25);
+            if (isSnack) satiety = Mathf.Min(100, satiety + 20);
+            if (!Save())
+            {
+                entry.quantity = oldQuantity;
+                hydration = oldHydration;
+                satiety = oldSatiety;
+                return false;
+            }
+
+            if (entry.quantity <= 0) inventory.Remove(entry);
+            EconomyChanged?.Invoke();
+            return true;
         }
 
         public bool DepositToHomeStorage(string itemId, int quantity)
@@ -279,6 +315,8 @@ namespace SheriffAmericanLife
             }
 
             balance = Mathf.Max(0, data.balance);
+            hydration = Mathf.Clamp(data.hydration, 0, 100);
+            satiety = Mathf.Clamp(data.satiety, 0, 100);
             nextSequence = Mathf.Max(1, data.nextSequence);
             inventory.Clear();
             foreach (StoreInventoryEntry item in data.inventory)
@@ -316,6 +354,8 @@ namespace SheriffAmericanLife
             {
                 nextSequence = nextSequence,
                 balance = balance,
+                hydration = hydration,
+                satiety = satiety,
                 inventory = inventory,
                 homeStorage = homeStorage,
                 transactions = transactions
