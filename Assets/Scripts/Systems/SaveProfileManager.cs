@@ -114,6 +114,7 @@ namespace SheriffAmericanLife
                 Catalog catalog = JsonUtility.FromJson<Catalog>(File.ReadAllText(CatalogPath));
                 if (catalog == null || catalog.version != CatalogVersion || catalog.profiles == null)
                 {
+                    PreserveInvalidCatalog();
                     Debug.LogWarning("Save profile catalog has an unsupported format; existing save folders were left untouched.");
                     return;
                 }
@@ -124,6 +125,7 @@ namespace SheriffAmericanLife
             }
             catch (Exception exception)
             {
+                PreserveInvalidCatalog();
                 Debug.LogWarning("Could not load save profile catalog; existing save folders were left untouched. " + exception.Message);
             }
         }
@@ -139,6 +141,20 @@ namespace SheriffAmericanLife
                 createdAt = DateTime.UtcNow.ToString("o")
             });
             SaveCatalog();
+        }
+
+        private void PreserveInvalidCatalog()
+        {
+            try
+            {
+                if (!File.Exists(CatalogPath)) return;
+                string backupPath = CatalogPath + ".invalid-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
+                File.Copy(CatalogPath, backupPath, false);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Could not preserve invalid profile catalog: " + exception.Message);
+            }
         }
 
         private bool SaveCatalog()
