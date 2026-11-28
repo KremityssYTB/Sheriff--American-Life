@@ -515,3 +515,12 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added save-safe `TrySpendCredits` and `RefundCredits` wallet operations. If the vehicle record update fails after debit, the controller attempts a refund and reports if that refund also fails. Wallet and vehicle records are separate local files, so this is compensating rollback rather than a truly atomic cross-file transaction.
 - The starter sedan is still a registry placeholder: no physical civilian vehicle spawn, garage retrieval, or driving integration exists. The service marker does not imply a functional mechanic NPC, workshop interior, tow service, or production vehicle simulation.
 - Static source checks only; no Unity compilation, Play Mode, wallet/vehicle failure injection, UI layout, or iPhone/iPad test has been performed.
+
+
+## Phase 43 — personal vehicle prefab readiness gate (2026-11-28)
+
+- Added `VehiclePrefabReadinessGate`, configured from a new `starterCivilianVehiclePrefab` field on `CountyWorldBootstrap`. A candidate must have a root `Rigidbody`, `PatrolVehicleController`, and `Collider` before it is considered a drivable prefab.
+- The starter-home driveway HUD now exposes a disabled garage status control while the player is near the parking slot. It reports whether a candidate prefab passes the basic readiness check; it does not spawn or move a vehicle.
+- No suitable personal vehicle prefab is currently assigned in the repository. The existing `VehicleModelCatalog.visualPrefab` entries are for traffic visuals and are not automatically accepted as drivable vehicles.
+- This phase deliberately does not instantiate the placeholder sedan or convert a traffic silhouette into a fake owned vehicle. Safe spawn/return and player-control integration remain Phase 44.
+- Static structural checks only; no Unity compilation, prefab asset validation in the Unity Editor, runtime UI test, or iPhone/iPad test has been performed.
