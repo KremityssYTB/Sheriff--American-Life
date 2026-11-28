@@ -227,19 +227,19 @@ namespace SheriffAmericanLife
                         AddContentText("SELECTED CASE: " + selected.caseId, 25);
                         foreach (IncidentReport report in selected.reports)
                             AddContentText("REPORT " + report.incidentNumber + " | " + report.category +
-                                "\\n" + report.actionTaken + " — " + report.outcome, 19);
+                                "\n" + report.actionTaken + " — " + report.outcome, 19);
                         foreach (WitnessStatement witness in selected.witnessStatements)
                             AddContentText("WITNESS " + witness.statementId + " | " + witness.witnessName +
-                                "\\n" + witness.observationType + " — " + witness.incidentDescription, 19);
+                                "\n" + witness.observationType + " — " + witness.incidentDescription, 19);
                         foreach (DispatchCall dispatchCall in selected.dispatchCalls)
                             AddContentText("DISPATCH " + dispatchCall.callId + " | " + dispatchCall.status +
-                                "\\n" + dispatchCall.title + " — " + dispatchCall.disposition, 19);
+                                "\n" + dispatchCall.title + " — " + dispatchCall.disposition, 19);
                         foreach (TrafficCitation citation in selected.citations)
                             AddContentText("CITATION " + citation.citationNumber + " | $" + citation.fineAmount +
-                                " | " + citation.paymentStatus + "\\n" + citation.violations, 19);
+                                " | " + citation.paymentStatus + "\n" + citation.violations, 19);
                         foreach (ArrestBookingRecord booking in selected.bookings)
                             AddContentText("BOOKING " + booking.bookingId + " | " + booking.status +
-                                "\\n" + booking.personName + " — " + booking.arrestReason, 19);
+                                "\n" + booking.personName + " — " + booking.arrestReason, 19);
                     }
                 }
                 AddContentText("Case files group local fictional gameplay records only. They do not represent real law-enforcement records.", 18);
