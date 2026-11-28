@@ -115,6 +115,7 @@ namespace SheriffAmericanLife
                 return false;
             PatrolZone zone = patrolZones != null ? patrolZones.GetZone(patrolZoneId) : null;
             if (patrolZones != null && (zone == null || !zone.isPlayable)) return false;
+            if (zone != null && !patrolZones.SelectZone(zone.zoneId)) return false;
             activeShift.patrolZoneId = zone != null ? zone.zoneId : patrolZoneId.Trim();
             activeShift.patrolAssignment = zone != null ? zone.displayName : patrolZoneId.Trim();
             Save();
@@ -189,9 +190,14 @@ namespace SheriffAmericanLife
             activeShift = data.activeShift;
             if (activeShift != null && string.IsNullOrWhiteSpace(activeShift.patrolZoneId))
             {
-                PatrolZone legacyZone = patrolZones != null
-                    ? patrolZones.Zones.Find(item => item != null && item.displayName == activeShift.patrolAssignment)
-                    : null;
+                PatrolZone legacyZone = null;
+                if (patrolZones != null)
+                    foreach (PatrolZone candidate in patrolZones.Zones)
+                        if (candidate != null && candidate.displayName == activeShift.patrolAssignment)
+                        {
+                            legacyZone = candidate;
+                            break;
+                        }
                 activeShift.patrolZoneId = legacyZone != null ? legacyZone.zoneId : "OCALA_CENTRAL";
             }
             recentShifts.Clear();
