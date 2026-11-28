@@ -484,3 +484,10 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added a home-only wardrobe panel for switching between standard/lightweight patrol uniform, standard/short-sleeve shirt, and sheriff cap/campaign hat metadata options.
 - The action is available only inside the starter home while off duty and with no active patrol shift. It reuses the profile-scoped appearance book and rolls back selection if saving fails.
 - This does not change the deputy's visible model; clothing assets and visual swaps are not implemented. Unity compile, save-failure, UI, and device tests remain unverified.
+
+
+## Phase 39 — vehicle ownership and garage registry (2026-11-28)
+
+- Added profile-backed vehicle ownership records. The starter profile receives a placeholder player-owned sedan at the Ocala home and a separate department-fleet patrol SUV at the sheriff station.
+- MDT DETAILS lists vehicle names, ownership type, garage location, and stored/assigned metadata. Save audit validates IDs and required fields.
+- These records do not spawn vehicles or add garage buildings, purchase/sale, keys, fuel, damage, or vehicle selection. Unity compile, persistence, and device tests remain unverified.
