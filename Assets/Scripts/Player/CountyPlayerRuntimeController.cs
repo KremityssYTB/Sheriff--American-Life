@@ -42,6 +42,7 @@ namespace SheriffAmericanLife
         private DepartmentSelectionManager departmentManager;
         private DeputyCareerBook careerBook;
         private PatrolShiftBook shiftBook;
+        private DeputyEquipmentBook equipmentBook;
         private OfficerInteractionController interactions;
         private readonly Collider[] focusBuffer = new Collider[32];
         private CivilianCharacter focusedCivilian;
@@ -71,6 +72,10 @@ namespace SheriffAmericanLife
                 shiftBook = worldRoot.gameObject.AddComponent<PatrolShiftBook>();
             performanceSettings = worldRoot.GetComponent<MobilePerformanceBootstrap>();
             dutyState = gameObject.AddComponent<CountyDutyState>();
+            equipmentBook = worldRoot.GetComponent<DeputyEquipmentBook>();
+            if (equipmentBook == null)
+                equipmentBook = worldRoot.gameObject.AddComponent<DeputyEquipmentBook>();
+            if (equipmentBook != null) equipmentBook.ConfigureDutyState(dutyState);
             DispatchCallManager dispatchManager = worldRoot.GetComponent<DispatchCallManager>();
             if (dispatchManager != null) dispatchManager.ConfigureDutyState(dutyState);
             if (shiftBook != null && !shiftBook.StartShift(
