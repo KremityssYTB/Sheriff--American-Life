@@ -349,3 +349,10 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Going off duty is blocked while OCALA-1 has an active accepted/en-route/on-scene dispatch call, a traffic stop is active, or a prisoner is being escorted. Traffic-stop initiation now independently validates duty state.
 - The MDT shows ON DUTY/OFF DUTY. Civilian enforcement remains duty-gated through the existing interaction controller; greeting and questions remain available off duty.
 - Static brace checks passed for dispatch, player controller, MDT controller/screen, and duty state. Unity compile, Play Mode, duty workflow, and device tests remain unverified.
+
+
+## Phase 22 — department selection foundation (2026-11-28)
+
+- Added department metadata and selection validation. Marion County Sheriff's Office is the only playable option; future agencies are not represented as implemented content.
+- The selected department is stored per save profile. Runtime callsign usage now comes from the selected department profile, and the MDT refreshes its unit label when the department changes.
+- Static brace checks passed for the department manager, player controller, MDT screen, and dispatch manager. Unity compile, profile persistence, and device tests remain unverified.
