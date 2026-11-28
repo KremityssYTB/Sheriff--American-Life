@@ -58,6 +58,14 @@ namespace SheriffAmericanLife
                         : statusMessage);
         }
 
+        public void SetHomeContext(bool available, bool inside, string homeName)
+        {
+            if (actionButtons.TryGetValue("home", out GameObject homeButton))
+                homeButton.SetActive(available);
+            if (actionLabels.TryGetValue("home", out TextMeshProUGUI homeLabel))
+                homeLabel.text = inside ? "EXIT HOME" : "ENTER HOME";
+        }
+
         public void SetSettingsContext(bool visible, string quality, string frameRate, string performance, string saveStatus = null)
         {
             if (settingsPanel == null) return;
@@ -253,6 +261,7 @@ namespace SheriffAmericanLife
             AddActionButton("camera", "CAMERA", new Vector2(.84f,.58f), new Vector2(.975f,.69f));
             AddActionButton("settings", "SETTINGS", new Vector2(.84f,.48f), new Vector2(.975f,.59f));
             AddActionButton("store", "ENTER STORE", new Vector2(.84f,.36f), new Vector2(.975f,.47f));
+            AddActionButton("home", "ENTER HOME", new Vector2(.84f,.23f), new Vector2(.975f,.34f));
             AddStatusLabel();
             BuildCivilianPanel();
             BuildTrafficPanel();
