@@ -699,3 +699,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - The export API returns JSON in memory only. No share sheet, export file picker, email, or cloud transfer has been built.
 - Static brace checks passed for export service, citation retention, profile manager, and MDT controller. No Unity compilation, large-save retention test, JSON export parse/round-trip, privacy review on device, or iPhone/iPad runtime test has been performed.
 - Current next phase: Phase 20 — audit all gameplay records for restart consistency, duplicate IDs, and profile isolation. Include cross-ledger and legacy-migration checks before declaring the first 20 phases complete.
+
+
+## Phase 20 — first save integrity audit (2026-11-28)
+
+- Added `SaveIntegrityAudit.Run` to inspect report, witness, dispatch, citation, and booking ledgers for duplicate IDs, missing IDs, and missing case references. It also validates the active profile ID and checks that the resolved active profile directory remains within `Application.persistentDataPath/Profiles/`.
+- Audit result is invoked by `CountyPlayerRuntimeController.Initialize` after the profile manager and ledgers are discovered. `LocalSaveDiagnostics.RecordAudit` includes the summary in Settings and flags duplicate/missing IDs or profile scope failures as CHECK REQUIRED.
+- Audit is read-only. Missing case references are reported as a coverage warning; they do not fail the audit. Duplicate/missing record IDs and invalid profile scope fail it.
+- Static source checks performed: brace balance verified for `SaveIntegrityAudit`, `LocalSaveDiagnostics`, `LocalJsonSave`, `SaveProfileManager`, export service, MDT, runtime controller, and six persistent ledgers. No Unity compilation, automated test execution, Play Mode, process restart, profile-switch, migration/restore, or iPhone/iPad test has been performed.
+- Phases 1–20 are recorded as complete source-level milestones; the roadmap's first major data-integrity milestone is reached, but runtime validation remains outstanding.
+- Current next phase: Phase 21 — connect duty state to dispatch availability and duty-only interactions. Inspect dispatch and duty-state code before changing status rules.
