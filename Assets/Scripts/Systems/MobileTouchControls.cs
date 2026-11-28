@@ -276,8 +276,8 @@ namespace SheriffAmericanLife
             GameObject titleObject = new GameObject("Store Title", typeof(RectTransform), typeof(TextMeshProUGUI));
             titleObject.transform.SetParent(storePanel.transform, false);
             RectTransform titleRect = titleObject.GetComponent<RectTransform>();
-            titleRect.anchorMin = new Vector2(.06f,.72f);
-            titleRect.anchorMax = new Vector2(.94f,.94f);
+            titleRect.anchorMin = new Vector2(.06f,.83f);
+            titleRect.anchorMax = new Vector2(.94f,.97f);
             titleRect.offsetMin = Vector2.zero;
             titleRect.offsetMax = Vector2.zero;
             storePanelTitle = titleObject.GetComponent<TextMeshProUGUI>();
@@ -294,8 +294,8 @@ namespace SheriffAmericanLife
             GameObject detailsObject = new GameObject("Store Details", typeof(RectTransform), typeof(TextMeshProUGUI));
             detailsObject.transform.SetParent(storePanel.transform, false);
             RectTransform detailsRect = detailsObject.GetComponent<RectTransform>();
-            detailsRect.anchorMin = new Vector2(.08f,.25f);
-            detailsRect.anchorMax = new Vector2(.92f,.7f);
+            detailsRect.anchorMin = new Vector2(.08f,.67f);
+            detailsRect.anchorMax = new Vector2(.92f,.81f);
             detailsRect.offsetMin = Vector2.zero;
             detailsRect.offsetMax = Vector2.zero;
             storePanelDetails = detailsObject.GetComponent<TextMeshProUGUI>();
@@ -335,10 +335,10 @@ namespace SheriffAmericanLife
             closeLabel.color = Color.white;
             closeLabel.raycastTarget = false;
 
-            CreateStoreProductButton("store_buy_water", "WATER  |  2 CC", new Vector2(.07f,.51f), new Vector2(.48f,.66f));
-            CreateStoreProductButton("store_buy_snack", "SNACK  |  3 CC", new Vector2(.52f,.51f), new Vector2(.93f,.66f));
-            CreateStoreProductButton("store_buy_first_aid", "FIRST AID  |  25 CC", new Vector2(.07f,.32f), new Vector2(.48f,.47f));
-            CreateStoreProductButton("store_buy_batteries", "BATTERIES  |  5 CC", new Vector2(.52f,.32f), new Vector2(.93f,.47f));
+            CreateStoreProductButton("store_buy_water", "WATER  |  2 CC", new Vector2(.07f,.46f), new Vector2(.48f,.62f));
+            CreateStoreProductButton("store_buy_snack", "SNACK  |  3 CC", new Vector2(.52f,.46f), new Vector2(.93f,.62f));
+            CreateStoreProductButton("store_buy_first_aid", "FIRST AID  |  25 CC", new Vector2(.07f,.27f), new Vector2(.48f,.43f));
+            CreateStoreProductButton("store_buy_batteries", "BATTERIES  |  5 CC", new Vector2(.52f,.27f), new Vector2(.93f,.43f));
             storePanel.SetActive(false);
         }
 
