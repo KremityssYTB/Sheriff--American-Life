@@ -916,3 +916,14 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - No actual vehicle is spawned, moved, or parked. There is no garage door, collision-based parking, vehicle selection, keys, storage access, or physical vehicle-to-slot occupancy tracking. The driveway is a visual marker only.
 - Static checks passed: brace balances are zero with no negative nesting in garage slot, ownership book, world bootstrap, player controller, save audit, and MDT screen; expected assignment, legacy fallback, and audit references are present. No Unity compilation, prefab/scene geometry, physical parking, persistence migration, or iPhone/iPad test has been performed.
 - Current next phase: Phase 41 — add a small vehicle status/maintenance record for the registered starter sedan (fuel and condition metadata only). Keep values local/profile-scoped and do not claim a functional vehicle simulation until connected to an actual vehicle controller.
+
+
+## Phase 41 — vehicle maintenance metadata (2026-11-28)
+
+- Extended `VehicleOwnershipRecord` with `fuelPercent` (default 100), `conditionPercent` (default 100), `odometerKm` (default 0), and `statusInitialized`. Legacy records missing the initialization flag are migrated to full fuel/condition and a nonnegative odometer; values are clamped on load.
+- `RecordDrivingUsage` is a profile save API for player-owned vehicles only. It rejects NaN/infinite/negative distances, distances above 1,000 km per call, and fuel/condition deltas outside 0–100. It increments odometer and decreases fuel/condition with a zero floor; save failure restores all previous values.
+- `RefuelVehicle` and `RepairVehicle` increase fuel/condition respectively, clamp requested gains to 0–100 and resulting values to 100, and restore old values on save failure. These are data APIs only and currently have no UI/cost/workshop action.
+- `MobileMdtScreen` displays fuel, condition, and odometer for registered vehicles. `SaveIntegrityAudit` validates percentages and rejects negative, NaN, or infinite odometer values.
+- No civilian vehicle is spawned or driven by this phase. The APIs are not connected to vehicle physics, fuel consumption, collisions, damage, breakdown, fuel stations, repair shops, or maintenance costs. Department fleet records are not player-owned and cannot use the player maintenance APIs.
+- Static checks passed: brace balances are zero with no negative nesting in ownership, audit, and MDT screen sources; required status fields, bounded methods, display, and audit references are present. No Unity compilation, JSON migration/round-trip, input bounds, save-failure injection, driving integration, or iPhone/iPad test has been performed.
+- Current next phase: Phase 42 — add a basic vehicle service point marker and local refuel/repair interaction using existing fictional County Credits. Keep the service interaction profile-backed and do not add real-money transactions.
