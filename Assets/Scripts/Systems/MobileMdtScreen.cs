@@ -27,13 +27,14 @@ namespace SheriffAmericanLife
         private readonly List<GameObject> callRows = new List<GameObject>();
         private string caseSearchQuery = string.Empty;
         private string selectedCaseId = string.Empty;
+        private DepartmentSelectionManager departmentManager;
 
         private void Awake()
         {
             mdt = GetComponent<MobileMdtController>();
-            DepartmentSelectionManager department = GetComponent<DepartmentSelectionManager>();
-            if (department == null) department = FindObjectOfType<DepartmentSelectionManager>();
-            if (department != null) unitName = department.CurrentUnitCallsign;
+            departmentManager = GetComponent<DepartmentSelectionManager>();
+            if (departmentManager == null) departmentManager = FindObjectOfType<DepartmentSelectionManager>();
+            if (departmentManager != null) unitName = departmentManager.CurrentUnitCallsign;
             BuildScreen();
             SetVisible(false);
         }
@@ -41,11 +42,13 @@ namespace SheriffAmericanLife
         private void OnEnable()
         {
             if (mdt != null) mdt.MdtChanged += Refresh;
+            if (departmentManager != null) departmentManager.DepartmentChanged += HandleDepartmentChanged;
         }
 
         private void OnDisable()
         {
             if (mdt != null) mdt.MdtChanged -= Refresh;
+            if (departmentManager != null) departmentManager.DepartmentChanged -= HandleDepartmentChanged;
         }
 
         private void Update()
@@ -53,6 +56,13 @@ namespace SheriffAmericanLife
             if (canvas != null) canvas.enabled = true;
             ApplySafeArea();
             if (root != null) ApplyResponsiveLayout();
+        }
+
+        private void HandleDepartmentChanged(DepartmentProfile department)
+        {
+            if (department == null) return;
+            unitName = department.defaultUnitCallsign;
+            Refresh();
         }
 
         private void ApplySafeArea()
