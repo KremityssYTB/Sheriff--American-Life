@@ -363,7 +363,10 @@ namespace SheriffAmericanLife
                         "\n" + vehicleRecord.ownershipType +
                         "  |  " + (vehicleRecord.isStored ? "STORED" : "ASSIGNED") +
                         "\nGARAGE: " + vehicleRecord.garageId +
-                        "  |  SLOT: " + vehicleRecord.garageSlotId, 17);
+                        "  |  SLOT: " + vehicleRecord.garageSlotId +
+                        "\nFUEL " + vehicleRecord.fuelPercent + "%  |  CONDITION " +
+                        vehicleRecord.conditionPercent + "%  |  ODOMETER " +
+                        vehicleRecord.odometerKm.ToString("0.0") + " km", 17);
                 }
                 AddContentText("Vehicle entries are ownership metadata only. No civilian vehicle spawning, garage door, driving selection, or production vehicle models are connected.", 16);
 
