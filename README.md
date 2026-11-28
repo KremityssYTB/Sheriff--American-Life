@@ -397,3 +397,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added MARION-PRIMARY and MARION-TAC channel selection to the MDT. Dispatch status transitions automatically create radio log entries; manual text and unit-status event APIs are available while on duty.
 - No voice chat, push-to-talk audio, multiplayer radio, or remote dispatch is implemented.
 - Static brace checks passed for radio, dispatch, MDT, and runtime sources. Unity compilation, persistence, event ordering, and device tests remain unverified.
+
+
+## Phase 28 — backup requests and responding-unit state (2026-11-28)
+
+- Added persistent backup requests with requesting/responding unit fields and Requested, Acknowledged, EnRoute, OnScene, Cleared, and Cancelled states. Transitions are validated and stored in the active save profile.
+- Backup request lifecycle updates are logged to the local text radio. Active requests block going off duty and closing the patrol shift until cleared or cancelled. MDT displays recent requests and responder status.
+- This is not AI backup: no NPC deputy spawns, no route simulation, and no networked unit dispatch exists.
+- Static brace checks only. Unity compilation, transition tests, restart behavior, duty/shift guard tests, and device tests remain unverified.
