@@ -770,3 +770,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - These are metadata only. No clothing meshes, character model swaps, materials, badge attachment, uniform animations, or visual appearance application are implemented.
 - Static brace checks passed for `DeputyAppearanceBook`, `DeputyEquipmentBook`, runtime controller, MDT controller/screen. No Unity compile, save round-trip, duty-gating, department-change runtime test, or iPhone/iPad visual test has been performed.
 - Current next phase: Phase 27 — add radio channel and basic radio event model. Keep radio events local and avoid implying voice chat or multiplayer dispatch.
+
+
+## Phase 27 — radio channel and event model (2026-11-28)
+
+- Added `RadioEventBook` with profile-scoped `radio-events.json`, `RAD-######` IDs, a 200-entry cap, event type, unit callsign, channel, related call ID, timestamp, and message capped at 160 characters. Events require on-duty state to transmit.
+- Added MARION-PRIMARY and MARION-TAC channels, persisted active channel, validation against the available channel list, and MDT channel controls. Current department primary channel remains the default.
+- `DispatchCallManager` can be configured with `RadioEventBook`; status transitions (Accepted, EnRoute, OnScene) and terminal actions (Resolved, Cancelled) create local text radio updates. `MobileMdtController` exposes channel/event APIs; MDT DETAILS shows the current channel and last five events.
+- `CountyPlayerRuntimeController` registers/configures the radio book with current duty and department state. No voice audio, push-to-talk, network transmission, multiplayer, or server CAD integration exists.
+- Static brace checks passed for `RadioEventBook`, `DispatchCallManager`, `MobileMdtController`, `MobileMdtScreen`, and runtime controller. No Unity compilation, save round-trip, channel switching, event ordering, duty gating runtime test, or iPhone/iPad test has been performed.
+- Current next phase: Phase 28 — add backup request and responding-unit state. Keep it single-player/local and distinguish a requested unit from a confirmed/responding unit.
