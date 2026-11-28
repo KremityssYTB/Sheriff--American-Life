@@ -454,3 +454,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added a REST 8 HOURS action inside the starter home. It is shown only while off duty with no active shift and advances the in-game clock by eight hours.
 - Time advancement is bounded to a positive value no greater than 12 hours. Rest changes only world time; no health/energy/needs restoration or clock persistence is implemented.
 - Static brace checks passed. Unity compilation, lighting behavior, duty gating, and device tests remain unverified.
+
+
+## Phase 35 — profile-backed home storage (2026-11-28)
+
+- Added persistent home storage for the four existing store items. Pocket inventory and home storage are saved together in the same profile economy file.
+- The home interior has a STORAGE action. The panel shows pocket/home quantities; tapping an item moves one unit between them. Stack limit is 999, transfer quantity is bounded, and failed saves roll back the in-memory transfer.
+- Save integrity audit now checks home-storage item IDs and quantities. No additional item catalog, furniture, storage capacity upgrades, or item-use effects are implemented.
+- Static brace/reference checks passed. Unity compilation, save round-trip, failure injection, mobile layout, and device tests remain unverified.
