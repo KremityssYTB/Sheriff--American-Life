@@ -1,0 +1,233 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+
+namespace SheriffAmericanLife
+{
+    [Serializable]
+    public sealed class StoreProduct
+    {
+        public string itemId;
+        public string displayName;
+        public int price;
+    }
+
+    [Serializable]
+    public sealed class StoreInventoryEntry
+    {
+        public string itemId;
+        public int quantity;
+    }
+
+    [Serializable]
+    public sealed class StoreTransactionRecord
+    {
+        public string transactionId;
+        public string storeId;
+        public string storeName;
+        public string itemId;
+        public string itemName;
+        public int quantity;
+        public int unitPrice;
+        public int totalPrice;
+        public int balanceAfter;
+        public string purchasedAt;
+    }
+
+    [Serializable]
+    public sealed class StorePurchaseResult
+    {
+        public bool success;
+        public string message;
+        public int balanceAfter;
+    }
+
+    /// <summary>Local fictional currency, inventory, and convenience-store checkout. No real payments.</summary>
+    public sealed class StoreEconomyBook : MonoBehaviour
+    {
+        [Serializable]
+        private sealed class SaveData
+        {
+            public int version = 1;
+            public int nextSequence = 1;
+            public int balance = 250;
+            public List<StoreInventoryEntry> inventory = new List<StoreInventoryEntry>();
+            public List<StoreTransactionRecord> transactions = new List<StoreTransactionRecord>();
+        }
+
+        private const int SaveVersion = 1;
+        private const int StartingBalance = 250;
+        private const int MaximumTransactions = 200;
+        private const string SaveFileName = "store-economy.json";
+
+        private static readonly StoreProduct[] Products =
+        {
+            new StoreProduct { itemId = "bottled_water", displayName = "Bottled Water", price = 2 },
+            new StoreProduct { itemId = "snack_pack", displayName = "Snack Pack", price = 3 },
+            new StoreProduct { itemId = "first_aid_kit", displayName = "Basic First Aid Kit", price = 25 },
+            new StoreProduct { itemId = "flashlight_batteries", displayName = "Flashlight Batteries", price = 5 }
+        };
+
+        private int nextSequence = 1;
+        private int balance = StartingBalance;
+        private readonly List<StoreInventoryEntry> inventory = new List<StoreInventoryEntry>();
+        private readonly List<StoreTransactionRecord> transactions = new List<StoreTransactionRecord>();
+
+        public int Balance => balance;
+        public IReadOnlyList<StoreProduct> Catalog => Products;
+        public IReadOnlyList<StoreInventoryEntry> Inventory => inventory;
+        public IReadOnlyList<StoreTransactionRecord> Transactions => transactions;
+        public event Action EconomyChanged;
+
+        private void Awake() => Load();
+
+        public StoreProduct FindProduct(string itemId)
+        {
+            foreach (StoreProduct product in Products)
+                if (product != null && product.itemId == itemId) return product;
+            return null;
+        }
+
+        public int GetInventoryQuantity(string itemId)
+        {
+            StoreInventoryEntry entry = inventory.Find(item => item != null && item.itemId == itemId);
+            return entry != null ? entry.quantity : 0;
+        }
+
+        public string GetInventorySummary()
+        {
+            var summary = new StringBuilder();
+            foreach (StoreInventoryEntry item in inventory)
+            {
+                StoreProduct product = FindProduct(item.itemId);
+                if (item.quantity <= 0 || product == null) continue;
+                if (summary.Length > 0) summary.Append("  |  ");
+                summary.Append(product.displayName).Append(" x").Append(item.quantity);
+            }
+            return summary.Length > 0 ? summary.ToString() : "Inventory empty";
+        }
+
+        public StorePurchaseResult Purchase(ConvenienceStoreInteraction store,
+            Vector3 playerPosition, string itemId, int quantity)
+        {
+            if (store == null || !store.IsOpen || !store.IsInRange(playerPosition))
+                return Result(false, "Stand near the open store to purchase.");
+            if (quantity < 1 || quantity > 10)
+                return Result(false, "Quantity must be between 1 and 10.");
+
+            StoreProduct product = FindProduct(itemId);
+            if (product == null) return Result(false, "Product is unavailable.");
+            int total = product.price * quantity;
+            if (total > balance) return Result(false, "Not enough County Credits.");
+
+            int oldBalance = balance;
+            int oldQuantity = GetInventoryQuantity(itemId);
+            int oldSequence = nextSequence;
+            StoreInventoryEntry entry = inventory.Find(item => item != null && item.itemId == itemId);
+            bool createdInventoryEntry = entry == null;
+            if (createdInventoryEntry)
+            {
+                entry = new StoreInventoryEntry { itemId = itemId, quantity = 0 };
+                inventory.Add(entry);
+            }
+
+            balance -= total;
+            entry.quantity += quantity;
+            var transaction = new StoreTransactionRecord
+            {
+                transactionId = "STORE-" + nextSequence.ToString("000000"),
+                storeId = store.StoreId,
+                storeName = store.DisplayName,
+                itemId = product.itemId,
+                itemName = product.displayName,
+                quantity = quantity,
+                unitPrice = product.price,
+                totalPrice = total,
+                balanceAfter = balance,
+                purchasedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+            };
+            nextSequence++;
+            transactions.Add(transaction);
+            StoreTransactionRecord trimmedTransaction = null;
+            if (transactions.Count > MaximumTransactions)
+            {
+                trimmedTransaction = transactions[0];
+                transactions.RemoveAt(0);
+            }
+
+            if (!Save())
+            {
+                balance = oldBalance;
+                nextSequence = oldSequence;
+                entry.quantity = oldQuantity;
+                if (createdInventoryEntry) inventory.Remove(entry);
+                transactions.Remove(transaction);
+                if (trimmedTransaction != null) transactions.Insert(0, trimmedTransaction);
+                return Result(false, "Purchase could not be saved. No charge was kept.");
+            }
+
+            EconomyChanged?.Invoke();
+            return Result(true, "Purchased " + quantity + " x " + product.displayName +
+                " for " + total + " County Credits.", balance);
+        }
+
+        private StorePurchaseResult Result(bool success, string message, int? currentBalance = null)
+        {
+            return new StorePurchaseResult
+            {
+                success = success,
+                message = message,
+                balanceAfter = currentBalance ?? balance
+            };
+        }
+
+        private void Load()
+        {
+            if (!LocalJsonSave.TryLoad<SaveData>(SaveFileName, out SaveData data))
+            {
+                balance = StartingBalance;
+                Save();
+                return;
+            }
+            if (data.version != SaveVersion || data.inventory == null || data.transactions == null)
+            {
+                LocalJsonSave.PreserveUnsupportedVersion(SaveFileName);
+                Debug.LogWarning("Store economy save has an unsupported format; creating a fresh local wallet.");
+                balance = StartingBalance;
+                inventory.Clear();
+                transactions.Clear();
+                nextSequence = 1;
+                Save();
+                return;
+            }
+
+            balance = Mathf.Max(0, data.balance);
+            nextSequence = Mathf.Max(1, data.nextSequence);
+            inventory.Clear();
+            foreach (StoreInventoryEntry item in data.inventory)
+                if (item != null && FindProduct(item.itemId) != null && item.quantity > 0)
+                    inventory.Add(item);
+            transactions.Clear();
+            transactions.AddRange(data.transactions.FindAll(item => item != null &&
+                !string.IsNullOrEmpty(item.transactionId)));
+            if (transactions.Count > MaximumTransactions)
+                transactions.RemoveRange(0, transactions.Count - MaximumTransactions);
+            foreach (StoreTransactionRecord item in transactions)
+                if (item.transactionId.StartsWith("STORE-", StringComparison.Ordinal) &&
+                    int.TryParse(item.transactionId.Substring(6), out int number))
+                    nextSequence = Mathf.Max(nextSequence, number + 1);
+        }
+
+        private bool Save()
+        {
+            return LocalJsonSave.TrySave(SaveFileName, new SaveData
+            {
+                nextSequence = nextSequence,
+                balance = balance,
+                inventory = inventory,
+                transactions = transactions
+            });
+        }
+    }
+}
