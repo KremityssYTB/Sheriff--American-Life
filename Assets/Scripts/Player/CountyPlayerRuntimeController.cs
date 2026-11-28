@@ -55,6 +55,8 @@ namespace SheriffAmericanLife
         public void Initialize(Transform worldRoot)
         {
             this.worldRoot = worldRoot;
+            if (worldRoot.GetComponent<SaveProfileManager>() == null)
+                worldRoot.gameObject.AddComponent<SaveProfileManager>();
             performanceSettings = worldRoot.GetComponent<MobilePerformanceBootstrap>();
             dutyState = gameObject.AddComponent<CountyDutyState>();
             reportBook = worldRoot.GetComponent<IncidentReportBook>();
