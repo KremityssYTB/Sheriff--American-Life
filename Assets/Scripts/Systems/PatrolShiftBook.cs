@@ -125,6 +125,8 @@ namespace SheriffAmericanLife
             if (zone != null && !patrolZones.SelectZone(zone.zoneId)) return false;
             activeShift.patrolZoneId = zone != null ? zone.zoneId : patrolZoneId.Trim();
             activeShift.patrolAssignment = zone != null ? zone.displayName : patrolZoneId.Trim();
+            if (radioBook != null) radioBook.RecordUnitStatus(activeShift.unitCallsign,
+                "Patrol assignment updated: " + activeShift.patrolAssignment);
             Save();
             ShiftChanged?.Invoke();
             return true;
