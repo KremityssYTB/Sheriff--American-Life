@@ -255,3 +255,13 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - Extended `SaveIntegrityAudit` to validate home-storage item IDs and quantities. Older version-1 economy saves with no home-storage field load as empty storage.
 - Storage currently supports only the four existing convenience-store catalog items. No furniture/container placement, capacity upgrades, multiple homes, item condition, or use/consumption effects exist.
 - Static source checks passed for balanced braces and expected transfer/UI/audit references in economy, mobile controls, player controller, and audit scripts. No Unity compilation, save round-trip, transfer rollback injection, mobile layout, or iPhone/iPad test has been performed.
+
+
+## Phase 36 — basic consumable use and needs values (2026-11-28)
+
+- Extended the profile economy save with hydration and satiety values (0–100). New profiles start at 75 for each value; existing saves without these fields deserialize to their serialized/default integer value.
+- Added `UseConsumable`: one bottled water restores up to 25 hydration, and one snack pack restores up to 20 satiety. Use requires one item in pocket inventory and rejects unknown/non-consumable items or a need already at 100. First-aid kits and batteries are not consumables in this phase.
+- Consumable removal and needs update are persisted together; failed saves restore both inventory quantity and needs values. The home inventory panel now shows needs and includes USE WATER / USE SNACK actions.
+- `SaveIntegrityAudit` validates hydration and satiety remain within 0–100.
+- Needs do not passively decay, do not affect movement/performance, and are not connected to health, injury, sleep, or medical systems. No automatic use or treatment behavior exists.
+- Static source checks passed for brace balance and required use/persistence/UI/audit references. No Unity compilation, save round-trip, failed-save injection, need cap test, UI layout, or iPhone/iPad test has been performed.
