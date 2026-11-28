@@ -42,7 +42,7 @@ namespace SheriffAmericanLife
         public event Action<string, bool> ControlChanged;
         public event Action<string> ActionTriggered;
 
-        public void SetStoreContext(bool inRange, string storeName, bool isOpen)
+        public void SetStoreContext(bool inRange, string storeName, bool isOpen, int balance = 0, string inventorySummary = null, string statusMessage = null)
         {
             if (actionButtons.TryGetValue("store", out GameObject storeButton))
                 storeButton.SetActive(inRange);
@@ -51,8 +51,11 @@ namespace SheriffAmericanLife
             if (storePanel != null) storePanel.SetActive(isOpen);
             if (storePanelTitle != null) storePanelTitle.text = storeName ?? "CONVENIENCE STORE";
             if (storePanelDetails != null)
-                storePanelDetails.text = "WELCOME TO " + (storeName ?? "THE STORE") +
-                    "\nBrowse the first local convenience store. Product purchases and checkout are added in the next phase.";
+                storePanelDetails.text = "COUNTY CREDITS: " + balance +
+                    "\nINVENTORY: " + (inventorySummary ?? "Inventory empty") +
+                    "\n" + (string.IsNullOrWhiteSpace(statusMessage)
+                        ? "Select an item below. Fictional in-game currency only."
+                        : statusMessage);
         }
 
         public void SetSettingsContext(bool visible, string quality, string frameRate, string performance, string saveStatus = null)
@@ -332,7 +335,46 @@ namespace SheriffAmericanLife
             closeLabel.color = Color.white;
             closeLabel.raycastTarget = false;
 
+            CreateStoreProductButton("store_buy_water", "WATER  |  2 CC", new Vector2(.07f,.51f), new Vector2(.48f,.66f));
+            CreateStoreProductButton("store_buy_snack", "SNACK  |  3 CC", new Vector2(.52f,.51f), new Vector2(.93f,.66f));
+            CreateStoreProductButton("store_buy_first_aid", "FIRST AID  |  25 CC", new Vector2(.07f,.32f), new Vector2(.48f,.47f));
+            CreateStoreProductButton("store_buy_batteries", "BATTERIES  |  5 CC", new Vector2(.52f,.32f), new Vector2(.93f,.47f));
             storePanel.SetActive(false);
+        }
+
+        private void CreateStoreProductButton(string action, string caption, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            GameObject buttonObject = new GameObject("Store Product " + action,
+                typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(storePanel.transform, false);
+            RectTransform rect = buttonObject.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            Image image = buttonObject.GetComponent<Image>();
+            image.color = new Color(.1f,.16f,.18f,1f);
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(() => ActionTriggered?.Invoke(action));
+
+            GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelObject.transform.SetParent(buttonObject.transform, false);
+            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = new Vector2(3,3);
+            labelRect.offsetMax = new Vector2(-3,-3);
+            TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
+            label.text = caption;
+            label.fontSize = 17f;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 9f;
+            label.fontSizeMax = 17f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.fontStyle = FontStyles.Bold;
+            label.color = Color.white;
+            label.raycastTarget = false;
         }
 
         private void BuildSettingsPanel()
