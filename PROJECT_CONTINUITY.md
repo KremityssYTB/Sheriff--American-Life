@@ -739,3 +739,14 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - `RecordCompletedShift` and `SetDepartment` persist profile changes. The book is registered on the runtime world root and subscribes to department changes. No gameplay action currently grants XP; future shift milestones will call the API.
 - Static source checks only. No Unity compilation, JSON round-trip, XP threshold/duplicate test, runtime component wiring, or iPhone/iPad test has been performed.
 - Current next phase: Phase 24 — add shift start/end, patrol assignment, and shift summary. Use a unique shift ID to prevent repeated rewards on duplicate end events.
+
+
+## Phase 24 — patrol shifts and shift summaries (2026-11-28)
+
+- Added `PatrolShiftBook` with profile-scoped `patrol-shifts.json`, unique `SHIFT-######` IDs, active shift restoration, recent completed shifts capped at 100, department/unit callsign, patrol assignment, timestamps, baseline record counts, and computed summary metrics.
+- Runtime creates the book on the world root. On initialization it starts/resumes a shift for the selected department's unit callsign; if a conflicting active shift cannot be resumed, it disables duty. Duty toggle ends the active shift before switching off, and starts/resumes a shift before switching on. Existing `HasOutstandingDutyWork` prevents off-duty transition during active stop, escort, or assigned dispatch call.
+- `EndShift` independently rejects if the assigned unit has Accepted/EnRoute/OnScene dispatch calls. Summary metrics are scoped to the assigned unit for resolved calls and use ledger count deltas for reports, citations, and bookings.
+- Shift completion awards 50 base XP + 10 per resolved call, clamped to 200. `DeputyCareerBook.RecordCompletedShift(shiftId)` persists unique completed shift IDs (cap 500); `AwardExperience` uses shift ID as source, and the shift book reads an existing award amount if the source is already recorded.
+- `MobileMdtController` exposes active/recent shifts, career profile/rank, and assignment editing. The MDT DETAILS view shows career XP/rank, completed shift count, active shift ID/unit/assignment/start time, or last shift summary. No dedicated patrol-zone picker, unit roster, or full shift dashboard exists yet.
+- Static brace checks passed for `DeputyCareerBook`, `PatrolShiftBook`, `MobileMdtController`, `MobileMdtScreen`, and `CountyPlayerRuntimeController`. No Unity compilation, shift restart/resume test, duty transition simulation, dispatch guard test, XP idempotency test, metric accuracy test, or iPhone/iPad runtime test has been performed.
+- Current next phase: Phase 25 — equipment inventory and duty-belt loadout data. Keep equipment data separate from actual weapon/gear asset implementation and ensure duty gating is enforced by gameplay controllers.
