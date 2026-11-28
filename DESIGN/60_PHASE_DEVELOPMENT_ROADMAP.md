@@ -16,7 +16,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 
 ## Deputy career and duty loop
 21. Gate dispatch operations and enforcement interactions by duty state, and block ending duty with active response work.
-22. Add department selection foundations, beginning with Marion County Sheriff.
+22. Add department selection foundations with Marion County Sheriff as the only playable department and profile-scoped selection.
 23. Add rank, XP, and career progression data models.
 24. Add shift start/end, patrol assignment, and shift summary.
 25. Add equipment inventory and duty-belt loadout data.
@@ -130,3 +130,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - The runtime controller prevents ending duty while the deputy has an active traffic stop, an escorted prisoner, or an accepted/en-route/on-scene dispatch call assigned to OCALA-1. `BeginTrafficStop` also checks duty state directly rather than relying only on HUD visibility.
 - The MDT displays ON DUTY/OFF DUTY and dispatch actions remain validated by the manager. Existing civilian enforcement methods continue to use `OfficerInteractionController.RequireOnDuty`; community greeting and questions remain available off duty.
 - Static source checks only. Unity compilation, event/UI behavior, duty toggle regression tests, and runtime dispatch workflow tests remain outstanding.
+
+
+## Phase 22 — department selection foundation (2026-11-28)
+
+- Added `DepartmentSelectionManager` and `DepartmentProfile` metadata for department ID, display name, jurisdiction, unit callsign, radio channel, and playable availability.
+- Marion County Sheriff's Office is the only playable department in this milestone. Selection is validated against the available list and stored per save profile in PlayerPrefs; unavailable/future departments cannot be selected.
+- Runtime traffic citations and active-duty checks now use the selected department's callsign. The MDT displays that callsign and refreshes if the selected department changes.
+- No second agency, alternate jurisdiction, separate agency gameplay loop, or multi-department progression has been implemented.
+- Static source checks only. Unity compilation, profile-specific selection persistence, MDT event behavior, and device tests remain outstanding.
