@@ -265,3 +265,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - `SaveIntegrityAudit` validates hydration and satiety remain within 0–100.
 - Needs do not passively decay, do not affect movement/performance, and are not connected to health, injury, sleep, or medical systems. No automatic use or treatment behavior exists.
 - Static source checks passed for brace balance and required use/persistence/UI/audit references. No Unity compilation, save round-trip, failed-save injection, need cap test, UI layout, or iPhone/iPad test has been performed.
+
+
+## Phase 37 — bounded needs progression (2026-11-28)
+
+- Added UTC timestamp tracking to the profile economy save. Hydration and satiety each decrease by one point per 30 minutes of elapsed real time, to a floor of zero.
+- The book checks elapsed time once per minute while active and again when the application resumes. Offline elapsed processing is capped at eight hours per check, preventing long suspension from creating unbounded needs loss.
+- Partial 30-minute intervals are retained in the timestamp. If the device clock moves backward, the timestamp is reset safely rather than applying negative elapsed time. Failed persistence restores the previous needs values and timestamp.
+- This is a simple local prototype meter. It does not affect movement, health, injury, NPC behavior, or mission eligibility. Device clock manipulation is not treated as a secure authoritative clock.
+- Static source checks passed for balanced braces and expected timestamp/cap/decay references. No Unity compilation, clock simulation, pause/resume, save-failure injection, or device test has been performed.
