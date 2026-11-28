@@ -11,14 +11,26 @@ namespace SheriffAmericanLife
         {
             data = null;
             string path = GetPath(fileName);
-            if (string.IsNullOrEmpty(path)) return false;
+            if (string.IsNullOrEmpty(path))
+            {
+                LocalSaveDiagnostics.RecordIssue("A save file name was rejected.");
+                return false;
+            }
             MigrateLegacyDefaultSave(fileName, path);
-            if (!File.Exists(path)) return false;
+            if (!File.Exists(path))
+            {
+                LocalSaveDiagnostics.RecordLoad(false, true);
+                return false;
+            }
 
             try
             {
                 data = JsonUtility.FromJson<T>(File.ReadAllText(path));
-                if (data != null) return true;
+                if (data != null)
+                {
+                    LocalSaveDiagnostics.RecordLoad(true, false);
+                    return true;
+                }
             }
             catch (Exception exception)
             {
@@ -26,6 +38,7 @@ namespace SheriffAmericanLife
             }
 
             PreserveInvalidFile(path, fileName);
+            LocalSaveDiagnostics.RecordIssue("A local save could not be read. A recovery copy was kept when possible.");
             data = null;
             return false;
         }
@@ -43,11 +56,13 @@ namespace SheriffAmericanLife
                 File.WriteAllText(temporaryPath, JsonUtility.ToJson(data, true));
                 File.Copy(temporaryPath, path, true);
                 File.Delete(temporaryPath);
+                LocalSaveDiagnostics.RecordWrite(true);
                 return true;
             }
             catch (Exception exception)
             {
                 Debug.LogWarning("Could not write local save " + fileName + ": " + exception.Message);
+                LocalSaveDiagnostics.RecordWrite(false);
                 try
                 {
                     if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
@@ -82,11 +97,13 @@ namespace SheriffAmericanLife
                 string directory = Path.GetDirectoryName(profilePath);
                 if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
                 File.Copy(legacyPath, profilePath, false);
+                LocalSaveDiagnostics.RecordMigration();
                 Debug.Log("Migrated legacy local save into the Default profile: " + fileName);
             }
             catch (Exception exception)
             {
                 Debug.LogWarning("Could not migrate legacy save " + fileName + ": " + exception.Message);
+                LocalSaveDiagnostics.RecordIssue("A legacy save could not be copied into the Default profile.");
             }
         }
 
