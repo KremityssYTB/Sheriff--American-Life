@@ -938,3 +938,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Updated the 60-phase roadmap to match implemented phases 31–42 and the remaining planned work.
 - Static review confirms the new service component, world marker, HUD actions, duty/range guards, fixed service costs, wallet debit/refund calls, and README/roadmap/continuity entries. Static structural check passed: brace balances are zero with no negative nesting in `VehicleServicePoint`, `StoreEconomyBook`, `MobileTouchControls`, `CountyWorldBootstrap`, and `CountyPlayerRuntimeController`; required service component, world marker, HUD actions, off-duty/range guards, 20-point service increments, 10/25 CC costs, and debit/refund calls are present. This is not a C# compile. No Unity compilation, Play Mode, persistence round-trip, save-failure injection, UI layout, or iPhone/iPad test has been performed.
 - Current next phase: Phase 43 — implement a safe spawn/return lifecycle for the registered starter sedan. Keep spawn unavailable until a real vehicle prefab is available; do not spawn the placeholder as a fake production vehicle.
+
+
+## Phase 43 — personal vehicle prefab readiness gate (2026-11-28)
+
+- Added `Assets/Scripts/Systems/VehiclePrefabReadinessGate.cs`. It accepts an optional candidate prefab and requires root `Rigidbody`, `PatrolVehicleController`, and `Collider` components. It exposes a readiness status and never instantiates the candidate.
+- Added serialized `starterCivilianVehiclePrefab` to `CountyWorldBootstrap`; the generated world root receives a configured readiness gate. No candidate prefab is assigned by default because the repository currently has no personal drivable vehicle prefab asset.
+- The home driveway HUD shows a disabled garage readiness status while the player is in the parking-slot radius. This prevents the metadata-only starter sedan from being presented as a working vehicle. The visual traffic catalog is not treated as a drivable prefab source.
+- Roadmap Phase 44 is now the safe spawn/return lifecycle, dependent on a validated drivable prefab and player-control integration.
+- Static structural check pending final pass. No Unity compilation, prefab validation in the Unity Editor, runtime UI test, or iPhone/iPad test has been performed.
+- Current next phase: Phase 44 — implement spawn/return and player-control integration only after a valid drivable prefab is available; if none exists, keep the spawn path safely unavailable and improve the prefab validation/build preflight.
