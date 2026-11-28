@@ -183,6 +183,7 @@ namespace SheriffAmericanLife
             if (!LocalJsonSave.TryLoad<SaveData>("dispatch-calls.json", out SaveData data)) return;
             if (data.version != SaveVersion || data.calls == null)
             {
+                LocalJsonSave.PreserveUnsupportedVersion("dispatch-calls.json");
                 Debug.LogWarning("Dispatch save has an unsupported format; starting with an empty in-memory ledger.");
                 return;
             }
