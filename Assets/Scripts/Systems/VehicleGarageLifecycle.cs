@@ -13,6 +13,8 @@ namespace SheriffAmericanLife
         private VehicleOwnershipBook ownershipBook;
         private ResidentialGarageSlot garageSlot;
         private GameObject spawnedVehicle;
+        private Transform ignoredActor;
+        private readonly Collider[] clearanceBuffer = new Collider[32];
 
         public bool HasSpawnedVehicle => spawnedVehicle != null;
         public bool CanSpawn
@@ -44,11 +46,12 @@ namespace SheriffAmericanLife
         }
 
         public void Configure(VehiclePrefabReadinessGate gate, VehicleOwnershipBook ownership,
-            ResidentialGarageSlot slot)
+            ResidentialGarageSlot slot, Transform actorToIgnore = null)
         {
             readinessGate = gate;
             ownershipBook = ownership;
             garageSlot = slot;
+            ignoredActor = actorToIgnore;
         }
 
         public bool TrySpawn(out string reason)
@@ -63,10 +66,22 @@ namespace SheriffAmericanLife
             Quaternion spawnRotation = garageSlot.transform.rotation;
             Vector3 clearanceCenter = garageSlot.transform.position + Vector3.up * 1.35f;
             Vector3 halfExtents = new Vector3(2.2f, 1.1f, 4.2f);
-            if (Physics.CheckBox(clearanceCenter, halfExtents, spawnRotation,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            int overlapCount = Physics.OverlapBoxNonAlloc(clearanceCenter, halfExtents,
+                clearanceBuffer, spawnRotation, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < overlapCount; i++)
             {
+                Collider hit = clearanceBuffer[i];
+                if (hit == null) continue;
+                if (ignoredActor != null &&
+                    (hit.transform == ignoredActor || hit.transform.IsChildOf(ignoredActor)))
+                    continue;
                 reason = "Driveway spawn area is obstructed.";
+                return false;
+            }
+            if (overlapCount >= clearanceBuffer.Length)
+            {
+                reason = "Driveway clearance could not be verified safely.";
                 return false;
             }
 
