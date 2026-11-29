@@ -325,7 +325,8 @@ namespace SheriffAmericanLife
                 {
                     if (activeTrafficStop.IsPulledOver && activeDriverProfile != null)
                     {
-                        trafficDetails = "DRIVER: " + activeDriverProfile.DriverName +
+                        trafficDetails += (string.IsNullOrEmpty(trafficDetails) ? string.Empty : "\n\n") +
+                            "DRIVER: " + activeDriverProfile.DriverName +
                             "\nPLATE: " + activeDriverProfile.PlateNumber;
                         if (activeDriverBehavior != null)
                         {
