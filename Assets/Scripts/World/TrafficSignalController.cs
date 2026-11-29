@@ -18,11 +18,27 @@ namespace SheriffAmericanLife
         private bool nextGreenEastWest;
 
         public Phase CurrentPhase => phase;
-        public bool CanProceed(bool eastWest) =>
-            eastWest ? phase == Phase.EastWestGreen : phase == Phase.NorthSouthGreen;
+        public bool IsAllRed => phase == Phase.AllRed;
+        public float PhaseTimeRemaining => Mathf.Max(0f, phaseTimer);
+        public bool CanProceed(bool eastWest)
+        {
+            if (phase == Phase.AllRed || phase == Phase.EastWestAmber ||
+                phase == Phase.NorthSouthAmber) return false;
+            return eastWest
+                ? phase == Phase.EastWestGreen
+                : phase == Phase.NorthSouthGreen;
+        }
+
+        private void OnValidate()
+        {
+            greenSeconds = Mathf.Max(5f, greenSeconds);
+            amberSeconds = Mathf.Max(1f, amberSeconds);
+            allRedSeconds = Mathf.Max(1f, allRedSeconds);
+        }
 
         public void Configure()
         {
+            OnValidate();
             phase = Phase.EastWestGreen;
             phaseTimer = greenSeconds;
             CreateSignalHeads();
