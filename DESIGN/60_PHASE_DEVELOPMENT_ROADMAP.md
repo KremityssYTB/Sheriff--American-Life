@@ -53,7 +53,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 46. Add vehicle collision response and recovery behavior with obstruction regression cases.
 47. Add bounded lane-change and obstacle-avoidance planning for traffic agents. [COMPLETED 2026-11-29]
 48. Harden signal phases and four-way-stop conflict arbitration against invalid timing and overlapping right-of-way. [COMPLETED 2026-11-29]
-49. Add emergency vehicle pull-over behavior for civilian traffic.
+49. Add bounded emergency-vehicle shoulder yielding and patrol-lightbar control. [COMPLETED 2026-11-29]
 50. Add a pursuit state machine and safe termination conditions.
 51. Add vehicle roster validation, prefab fallback rules, and ownership-to-prefab mapping.
 52. Add mobile vehicle camera and control calibration options.
@@ -346,3 +346,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - CountyIntersectionRules.MustYieldAtFourWayStop now fails safely by yielding when either arrival timestamp is invalid.
 - Existing four-way-stop arbitration continues to enforce one occupying vehicle, pedestrian conflict blocking, earlier-arrival priority, simultaneous right-side priority, and oncoming left-turn yield rules.
 - Static structural checks only; no Unity compilation, multi-agent intersection simulation, signal-cycle timing test, pedestrian crossing test, or device test has been performed.
+
+
+## Phase 49 — emergency-vehicle traffic yielding (2026-11-29)
+
+- Added an on-duty patrol emergency-light control to the mobile HUD. The control is available only while seated in the patrol SUV and on duty.
+- Nearby civilian traffic within 22 m is asked to move to a clear left/right shoulder position when the patrol lightbar is active. Traffic vehicles validate the shoulder clearance volume, pull over, hold briefly, then resume their route.
+- Yield attempts time out after six seconds if a safe shoulder cannot be reached. Existing player-initiated traffic stops take priority and are not overwritten.
+- The feature uses the existing red/blue lightbar; no siren audio or realistic emergency-response right-of-way model is included.
+- Static source checks only; no Unity compile, multi-vehicle pull-over simulation, shoulder obstruction test, or mobile UI test has been performed.
