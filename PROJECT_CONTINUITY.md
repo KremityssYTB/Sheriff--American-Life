@@ -981,3 +981,13 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - This is a first-pass greybox maneuver. It does not model legal passing, lane graph topology, turn-lane selection, or guarantee collision-free behavior in dense traffic.
 - Static structural checks pending final pass. No Unity compile, Play Mode, traffic simulation, intersection regression, or mobile performance test has been performed.
 - Current next phase: Phase 48 — traffic signal phase controller and intersection conflict checks. Before claiming a playable build, still require Unity compilation, Play Mode, iOS export, signing, and device verification.
+
+
+## Phase 48 — traffic signal and intersection conflict hardening (2026-11-29)
+
+- Updated TrafficSignalController: OnValidate clamps green to at least 5 s, amber to at least 1 s, and all-red to at least 1 s. Added IsAllRed and PhaseTimeRemaining. CanProceed returns true only for the green phase of the requested axis; amber and all-red explicitly block entry.
+- Updated CountyFourWayStopController: arrival registration rejects zero IDs and invalid timestamps; arbitration delay is clamped to 0–2 s and simultaneous-arrival tolerance to 0–1 s.
+- Updated CountyIntersectionRules.MustYieldAtFourWayStop: invalid arrival timestamps force a yield instead of being treated as simultaneous arrivals.
+- Existing four-way-stop arbitration retains exclusive occupancy, pedestrian conflict blocking, earlier-arrival priority, right-side priority for simultaneous arrivals, and oncoming left-turn conflict checks.
+- Static source checks pending. No Unity compile, Play Mode intersection simulation, signal cycle test, multi-vehicle conflict test, pedestrian crossing test, or iPhone/iPad test has been performed.
+- Current next phase: Phase 49 — emergency-vehicle pull-over behavior for civilian traffic.
