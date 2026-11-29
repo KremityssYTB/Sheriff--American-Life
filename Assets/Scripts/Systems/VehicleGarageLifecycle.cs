@@ -17,6 +17,7 @@ namespace SheriffAmericanLife
         private readonly Collider[] clearanceBuffer = new Collider[32];
 
         public bool HasSpawnedVehicle => spawnedVehicle != null;
+        public GameObject SpawnedVehicle => spawnedVehicle;
         public bool CanSpawn
         {
             get
