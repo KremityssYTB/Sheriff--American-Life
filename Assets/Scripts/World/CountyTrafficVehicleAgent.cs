@@ -41,6 +41,12 @@ namespace SheriffAmericanLife
         [SerializeField] private float minimumObstacleClearance = 2.5f;
         [SerializeField] private bool emergencyVehicle;
         private static readonly RaycastHit[] FollowingHits = new RaycastHit[16];
+        private static readonly RaycastHit[] AvoidanceHits = new RaycastHit[12];
+        private static readonly Collider[] LaneClearanceHits = new Collider[24];
+        [Header("Lane Change Avoidance")]
+        [SerializeField] private float avoidanceProbeDistance = 8f;
+        [SerializeField] private float laneChangeOffset = 2.7f;
+        [SerializeField] private float laneChangeLookAhead = 5.5f;
         private bool stopRegistered;
         private bool hasStopReservation;
         private bool trafficStopRequested;
@@ -137,7 +143,11 @@ namespace SheriffAmericanLife
             Transform target = route[waypointIndex];
             if (target == null) { AdvanceWaypoint(); return; }
 
-            Vector3 flatDirection = target.position - transform.position;
+            Vector3 routeTarget = target.position;
+            if (TryGetObstacleAvoidanceOffset(out float avoidanceOffset))
+                routeTarget += transform.right * avoidanceOffset;
+
+            Vector3 flatDirection = routeTarget - transform.position;
             flatDirection.y = 0f;
             bool waitingAtFourWayStopLine = fourWayStop != null && !hasStopReservation && waypointIndex == 0;
             if (flatDirection.sqrMagnitude <= waypointRadius * waypointRadius && !waitingAtFourWayStopLine)
@@ -270,6 +280,69 @@ namespace SheriffAmericanLife
                 body.angularVelocity = Vector3.zero;
                 body.Sleep();
             }
+        }
+
+        private bool TryGetObstacleAvoidanceOffset(out float offset)
+        {
+            offset = 0f;
+            if (body == null || fourWayStop != null) return false;
+
+            Vector3 toStopLine = stopLinePosition - transform.position;
+            toStopLine.y = 0f;
+            float distanceToStopLine = Vector3.Dot(toStopLine, transform.forward);
+            if (trafficSignal != null && distanceToStopLine > 0f &&
+                distanceToStopLine < stopLineDistance * 1.5f)
+                return false;
+
+            Vector3 origin = transform.position + Vector3.up * .65f + transform.forward * 2.1f;
+            int hitCount = Physics.SphereCastNonAlloc(origin, .85f, transform.forward,
+                AvoidanceHits, avoidanceProbeDistance, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            float nearestDistance = float.PositiveInfinity;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider hit = AvoidanceHits[i].collider;
+                if (hit == null || hit.isTrigger || hit.attachedRigidbody == body ||
+                    hit.transform == transform || hit.transform.IsChildOf(transform))
+                    continue;
+                if (hit.GetComponentInParent<CountyTrafficVehicleAgent>() == this) continue;
+                if (hit.bounds.max.y < transform.position.y + .2f) continue;
+                nearestDistance = Mathf.Min(nearestDistance, AvoidanceHits[i].distance);
+            }
+            if (float.IsPositiveInfinity(nearestDistance) || nearestDistance > avoidanceProbeDistance)
+                return false;
+
+            float rightOffset = laneChangeOffset;
+            float leftOffset = -laneChangeOffset;
+            bool rightClear = IsLaneOffsetClear(rightOffset);
+            bool leftClear = IsLaneOffsetClear(leftOffset);
+            if (!rightClear && !leftClear) return false;
+
+            bool preferRight = (GetInstanceID() & 1) == 0;
+            offset = rightClear && leftClear
+                ? (preferRight ? rightOffset : leftOffset)
+                : (rightClear ? rightOffset : leftOffset);
+            return true;
+        }
+
+        private bool IsLaneOffsetClear(float offset)
+        {
+            Vector3 center = transform.position + transform.forward * laneChangeLookAhead +
+                transform.right * offset + Vector3.up * .8f;
+            int count = Physics.OverlapBoxNonAlloc(center, new Vector3(1.05f,.7f,2.1f),
+                LaneClearanceHits, transform.rotation, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            if (count >= LaneClearanceHits.Length) return false;
+            for (int i = 0; i < count; i++)
+            {
+                Collider hit = LaneClearanceHits[i];
+                if (hit == null || hit.isTrigger || hit.attachedRigidbody == body ||
+                    hit.transform == transform || hit.transform.IsChildOf(transform))
+                    continue;
+                if (hit.bounds.max.y < transform.position.y + .2f) continue;
+                return false;
+            }
+            return true;
         }
 
         private float CalculateFollowingSpeedLimit(float currentSpeed)
