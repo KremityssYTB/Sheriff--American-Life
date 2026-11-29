@@ -61,8 +61,9 @@ namespace SheriffAmericanLife
 
             Vector3 spawnPosition = garageSlot.transform.position + Vector3.up * 0.8f;
             Quaternion spawnRotation = garageSlot.transform.rotation;
-            Vector3 halfExtents = new Vector3(2.2f, 1.2f, 4.2f);
-            if (Physics.CheckBox(spawnPosition, halfExtents, spawnRotation,
+            Vector3 clearanceCenter = garageSlot.transform.position + Vector3.up * 1.35f;
+            Vector3 halfExtents = new Vector3(2.2f, 1.1f, 4.2f);
+            if (Physics.CheckBox(clearanceCenter, halfExtents, spawnRotation,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 reason = "Driveway spawn area is obstructed.";
@@ -114,7 +115,13 @@ namespace SheriffAmericanLife
 
         private void OnDestroy()
         {
-            if (spawnedVehicle != null) Destroy(spawnedVehicle);
+            if (spawnedVehicle != null)
+            {
+                if (ownershipBook != null)
+                    ownershipBook.SetStored(StarterVehicleId, true);
+                Destroy(spawnedVehicle);
+                spawnedVehicle = null;
+            }
         }
     }
 }
