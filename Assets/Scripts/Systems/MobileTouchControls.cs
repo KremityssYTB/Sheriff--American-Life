@@ -82,6 +82,14 @@ namespace SheriffAmericanLife
                 repairLabel.text = condition >= 100 ? "CONDITION FULL" : "REPAIR +20%  |  25 CC";
         }
 
+        public void SetEmergencyContext(bool visible, bool enabled)
+        {
+            if (actionButtons.TryGetValue("emergency_lights", out GameObject lightButton))
+                lightButton.SetActive(visible);
+            if (actionLabels.TryGetValue("emergency_lights", out TextMeshProUGUI lightLabel))
+                lightLabel.text = enabled ? "EMERGENCY LIGHTS | ON" : "EMERGENCY LIGHTS | OFF";
+        }
+
         public void SetGarageContext(bool inRange, bool canSpawn, bool hasSpawnedVehicle, string status)
         {
             if (actionButtons.TryGetValue("vehicle_garage_status", out GameObject garageButton))
@@ -348,6 +356,7 @@ namespace SheriffAmericanLife
             AddActionButton("wardrobe", "WARDROBE", new Vector2(.68f,.10f), new Vector2(.82f,.21f));
             AddActionButton("rest", "REST 8 HOURS", new Vector2(.84f,.10f), new Vector2(.975f,.21f));
             AddActionButton("vehicle_garage_status", "GARAGE", new Vector2(.68f,.74f), new Vector2(.82f,.85f));
+            AddActionButton("emergency_lights", "EMERGENCY LIGHTS", new Vector2(.68f,.74f), new Vector2(.82f,.85f));
             AddActionButton("vehicle_garage_return", "RETURN VEHICLE", new Vector2(.68f,.86f), new Vector2(.82f,.96f));
             AddActionButton("vehicle_service_toggle", "VEHICLE SERVICE", new Vector2(.68f,.36f), new Vector2(.82f,.47f));
             AddActionButton("vehicle_service_refuel", "REFUEL 20%  |  10 CC", new Vector2(.68f,.48f), new Vector2(.82f,.59f));
