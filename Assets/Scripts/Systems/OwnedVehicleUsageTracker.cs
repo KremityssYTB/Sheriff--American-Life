@@ -12,6 +12,7 @@ namespace SheriffAmericanLife
         private float fuelDistanceRemainderKm;
         private float conditionDistanceRemainderKm;
         private bool initialized;
+        private int pendingImpactConditionLoss;
 
         public void Configure(VehicleOwnershipBook book, string ownedVehicleId)
         {
@@ -45,18 +46,21 @@ namespace SheriffAmericanLife
 
         private void FlushUsage()
         {
-            if (pendingDistanceKm <= 0f || ownershipBook == null) return;
+            if ((pendingDistanceKm <= 0f && pendingImpactConditionLoss <= 0) || ownershipBook == null)
+                return;
             float fuelDistance = fuelDistanceRemainderKm + pendingDistanceKm;
             float conditionDistance = conditionDistanceRemainderKm + pendingDistanceKm;
             int fuelUsed = Mathf.FloorToInt(fuelDistance / 15f);
-            int conditionLoss = Mathf.FloorToInt(conditionDistance / 30f);
+            int distanceConditionLoss = Mathf.FloorToInt(conditionDistance / 30f);
+            int conditionLoss = distanceConditionLoss + pendingImpactConditionLoss;
 
             if (!ownershipBook.RecordDrivingUsage(vehicleId, pendingDistanceKm, fuelUsed, conditionLoss))
                 return;
 
             fuelDistanceRemainderKm = fuelDistance - fuelUsed * 15f;
-            conditionDistanceRemainderKm = conditionDistance - conditionLoss * 30f;
+            conditionDistanceRemainderKm = conditionDistance - distanceConditionLoss * 30f;
             pendingDistanceKm = 0f;
+            pendingImpactConditionLoss = 0;
         }
 
         public void RecordImpact(float relativeImpactSpeed)
@@ -69,7 +73,10 @@ namespace SheriffAmericanLife
                 relativeImpactSpeed >= 10f ? 2 :
                 relativeImpactSpeed >= 6f ? 1 : 0;
             if (conditionLoss > 0)
-                ownershipBook.RecordDrivingUsage(vehicleId, 0f, 0, conditionLoss);
+            {
+                pendingImpactConditionLoss = Mathf.Min(100, pendingImpactConditionLoss + conditionLoss);
+                FlushUsage();
+            }
         }
 
         private void OnCollisionEnter(Collision collision)
