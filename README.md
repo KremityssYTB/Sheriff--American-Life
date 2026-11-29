@@ -567,3 +567,8 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added an on-duty patrol emergency-light toggle. Nearby civilian traffic detects the active patrol lightbar and attempts to pull over to a clear shoulder.
 - Traffic agents use bounded shoulder-clearance checks, a short hold, and a six-second failure timeout before returning to route following. Active officer-initiated traffic stops are not replaced.
 - This is a greybox behavior and does not include siren audio or complete emergency right-of-way rules. Runtime verification remains outstanding.
+
+
+## Phase 50 — pursuit prototype
+
+A bounded single-player pursuit state machine is now connected to traffic stops. It starts only for an on-duty stop involving a fictional fleeing driver, tracks Active and Searching states, and ends safely when the subject stops, contact is not regained within the search window, duty ends, an actor becomes unavailable, or the two-minute limit is reached. The traffic-stop HUD shows pursuit status, elapsed time, distance, and the latest message. This remains a short greybox prototype, not a full pursuit system. No Unity compile, Play Mode, or device test has been performed.
