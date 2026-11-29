@@ -20,6 +20,9 @@ namespace SheriffAmericanLife
             Approach otherApproach, float otherArrivalTime,
             float simultaneousTolerance = 0.15f)
         {
+            if (float.IsNaN(myArrivalTime) || float.IsInfinity(myArrivalTime) ||
+                float.IsNaN(otherArrivalTime) || float.IsInfinity(otherArrivalTime))
+                return true;
             if (myApproach == otherApproach) return false;
 
             float difference = myArrivalTime - otherArrivalTime;
