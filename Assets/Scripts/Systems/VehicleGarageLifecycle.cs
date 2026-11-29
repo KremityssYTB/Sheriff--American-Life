@@ -99,6 +99,10 @@ namespace SheriffAmericanLife
                 return false;
             }
 
+            OwnedVehicleUsageTracker usageTracker = instance.GetComponent<OwnedVehicleUsageTracker>();
+            if (usageTracker == null) usageTracker = instance.AddComponent<OwnedVehicleUsageTracker>();
+            usageTracker.Configure(ownershipBook, StarterVehicleId);
+
             spawnedVehicle = instance;
             reason = "Starter vehicle spawned.";
             return true;
