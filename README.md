@@ -534,3 +534,12 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Scene teardown destroys any temporary spawned instance and attempts to restore the registry stored state. The garage HUD now displays lifecycle availability/status.
 - No valid personal vehicle prefab is assigned in the repository, so the runtime correctly remains unavailable and actual spawn/return has not been tested.
 - Static source inspection only; no Unity compile, Play Mode, prefab validation, obstruction/save-failure test, or iPhone/iPad test has been performed.
+
+
+## Phases 44–46 — personal vehicle playable prototype (2026-11-29)
+
+- The starter garage now has a functional spawn/return action. When no custom prefab is assigned, the world bootstrap generates a temporary original low-poly sedan template with a Rigidbody, root collider, and the existing mobile arcade vehicle controller.
+- The spawned sedan can be entered within 5 metres. Mobile gas, brake, steering, camera, and exit controls are routed to the selected personal vehicle; the patrol SUV remains independently available. Prisoner transport remains tied to the patrol SUV.
+- Added an owned-vehicle usage tracker. It accumulates odometer distance and persists in 0.1 km batches; fuel decreases by 1% per 15 km and condition decreases by 1% per 30 km. Pending usage remains queued if a save fails.
+- Collision impacts reduce saved condition by 1–3 points at configured relative-speed thresholds. The tracker writes changes through the existing player-owned vehicle ledger.
+- The procedural sedan is a gameplay placeholder, not a production model. The system remains source-only until Unity compile and runtime testing confirm physics, spawn clearance, camera behavior, control routing, save persistence, and return behavior.
