@@ -560,3 +560,10 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Four-way-stop arbitration now rejects invalid arrival timestamps and clamps arbitration timing. Invalid timestamps conservatively yield.
 - Existing occupancy, pedestrian conflict, right-side priority, earlier-arrival priority, and oncoming left-turn checks remain in place.
 - Source review only; runtime intersection behavior remains unverified.
+
+
+## Phase 49 — emergency vehicle traffic yielding (2026-11-29)
+
+- Added an on-duty patrol emergency-light toggle. Nearby civilian traffic detects the active patrol lightbar and attempts to pull over to a clear shoulder.
+- Traffic agents use bounded shoulder-clearance checks, a short hold, and a six-second failure timeout before returning to route following. Active officer-initiated traffic stops are not replaced.
+- This is a greybox behavior and does not include siren audio or complete emergency right-of-way rules. Runtime verification remains outstanding.
