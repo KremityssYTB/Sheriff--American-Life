@@ -82,7 +82,7 @@ namespace SheriffAmericanLife
                 repairLabel.text = condition >= 100 ? "CONDITION FULL" : "REPAIR +20%  |  25 CC";
         }
 
-        public void SetGarageContext(bool inRange, bool prefabReady)
+        public void SetGarageContext(bool inRange, bool canSpawn, string status)
         {
             if (actionButtons.TryGetValue("vehicle_garage_status", out GameObject garageButton))
             {
@@ -91,7 +91,7 @@ namespace SheriffAmericanLife
                 if (button != null) button.interactable = false;
             }
             if (actionLabels.TryGetValue("vehicle_garage_status", out TextMeshProUGUI garageLabel))
-                garageLabel.text = prefabReady ? "GARAGE | READY CHECK" : "GARAGE | PREFAB NEEDED";
+                garageLabel.text = canSpawn ? "GARAGE | READY" : "GARAGE | " + (string.IsNullOrWhiteSpace(status) ? "UNAVAILABLE" : status);
         }
 
         public void SetHomeContext(bool available, bool inside, string homeName)
