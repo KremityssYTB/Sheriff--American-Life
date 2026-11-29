@@ -1,6 +1,6 @@
 # SHERIFF: AMERICAN LIFE
 
-A Florida open-world law-enforcement and civilian life simulator. Target device: iPhone 16e. Engine: Unity 6.3 (6000.3.25f1) with URP 17.3.0.
+A Florida open-world law-enforcement and civilian life simulator. Target platform: compatible iPhone and iPad devices (minimum device requirements pending). Engine: Unity 6.3 (6000.3.25f1) with URP 17.3.0.
 
 ## Core game identity and gameplay
 
