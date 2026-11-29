@@ -543,3 +543,11 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Added an owned-vehicle usage tracker. It accumulates odometer distance and persists in 0.1 km batches; fuel decreases by 1% per 15 km and condition decreases by 1% per 30 km. Pending usage remains queued if a save fails.
 - Collision impacts reduce saved condition by 1–3 points at configured relative-speed thresholds. The tracker writes changes through the existing player-owned vehicle ledger.
 - The procedural sedan is a gameplay placeholder, not a production model. The system remains source-only until Unity compile and runtime testing confirm physics, spawn clearance, camera behavior, control routing, save persistence, and return behavior.
+
+
+## Phase 47 — traffic lane-change avoidance (2026-11-29)
+
+- Added bounded forward obstacle detection and left/right lane-clearance checks to civilian waypoint traffic.
+- Agents choose a clear lateral offset on straight approaches, hold it briefly to reduce oscillation, and preserve existing following/braking behavior when no safe offset is available.
+- Avoidance is suppressed near configured traffic-signal stop lines and while controlled by a four-way-stop intersection controller. Fixed-size physics buffers avoid per-tick allocations.
+- This remains prototype lane-offset behavior; it is not full lane graph navigation or a complete collision-free traffic simulation. Unity runtime verification is still outstanding.
