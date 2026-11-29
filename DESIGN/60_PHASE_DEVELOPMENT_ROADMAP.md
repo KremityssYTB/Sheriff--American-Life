@@ -52,7 +52,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 45. Connect vehicle driving distance, fuel use, and condition loss to the actual civilian vehicle controller.
 46. Add vehicle collision response and recovery behavior with obstruction regression cases.
 47. Add bounded lane-change and obstacle-avoidance planning for traffic agents. [COMPLETED 2026-11-29]
-48. Add a traffic signal phase controller and intersection conflict checks.
+48. Harden signal phases and four-way-stop conflict arbitration against invalid timing and overlapping right-of-way. [COMPLETED 2026-11-29]
 49. Add emergency vehicle pull-over behavior for civilian traffic.
 50. Add a pursuit state machine and safe termination conditions.
 51. Add vehicle roster validation, prefab fallback rules, and ownership-to-prefab mapping.
@@ -337,3 +337,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - The agent selects a clear side using a stable per-instance preference and holds the offset briefly to reduce oscillation. If both paths are blocked or the overlap buffer fills, it does not attempt a lane change and retains existing following/braking behavior.
 - The behavior uses fixed-size non-allocating physics buffers. It is a greybox lane-offset maneuver, not full lane topology, legal passing logic, or a guarantee against every multi-agent collision.
 - Static structural checks only; no Unity compile, Play Mode traffic simulation, dense-traffic test, intersection regression, or mobile performance test has been performed.
+
+
+## Phase 48 — intersection phase and conflict hardening (2026-11-29)
+
+- Hardened TrafficSignalController with clamped minimum green/amber/all-red durations, explicit all-red reporting, remaining-phase time, and a conservative CanProceed gate that permits only the currently green axis.
+- Hardened four-way-stop arrival registration against NaN/infinite timestamps and bounded arbitration timing in the inspector.
+- CountyIntersectionRules.MustYieldAtFourWayStop now fails safely by yielding when either arrival timestamp is invalid.
+- Existing four-way-stop arbitration continues to enforce one occupying vehicle, pedestrian conflict blocking, earlier-arrival priority, simultaneous right-side priority, and oncoming left-turn yield rules.
+- Static structural checks only; no Unity compilation, multi-agent intersection simulation, signal-cycle timing test, pedestrian crossing test, or device test has been performed.
