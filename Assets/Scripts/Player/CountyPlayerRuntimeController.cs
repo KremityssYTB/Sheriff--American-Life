@@ -32,6 +32,8 @@ namespace SheriffAmericanLife
         private readonly Vector3 jailIntakePosition = new Vector3(-102f, 0f, -15f);
         private bool trafficStopDecisionRecorded;
         private readonly Collider[] trafficBuffer = new Collider[48];
+        private readonly Collider[] emergencyYieldBuffer = new Collider[48];
+        private float nextEmergencyYieldScanTime;
         private CameraModeController cameraModes;
         private CharacterController characterController;
         private GameObject player;
@@ -282,6 +284,7 @@ namespace SheriffAmericanLife
         {
             RefreshCivilianFocus();
             RefreshTrafficTarget();
+            RefreshEmergencyTrafficYield();
             UpdatePrisonerEscort();
             RefreshStoreFocus();
             RefreshVehicleServiceFocus();
@@ -289,6 +292,9 @@ namespace SheriffAmericanLife
             if (touchControls != null)
             {
                 touchControls.SetHudState(dutyState != null && dutyState.IsOnDuty, inVehicle);
+                touchControls.SetEmergencyContext(inVehicle && vehicle == patrolVehicleController &&
+                    dutyState != null && dutyState.IsOnDuty,
+                    lightbar != null && lightbar.IsEnabled);
                 touchControls.SetCivilianContext(!inVehicle && focusedCivilian != null && interactions != null,
                     focusedCivilian != null ? focusedCivilian.FullName : null,
                     escortedPrisoner == null);
@@ -399,6 +405,11 @@ namespace SheriffAmericanLife
             {
                 case "vehicle":
                     ToggleVehicle();
+                    break;
+                case "emergency_lights":
+                    if (inVehicle && vehicle == patrolVehicleController &&
+                        dutyState != null && dutyState.IsOnDuty && lightbar != null)
+                        lightbar.SetLightbarEnabled(!lightbar.IsEnabled);
                     break;
                 case "duty":
                     if (dutyState != null && dutyState.IsOnDuty)
@@ -668,6 +679,30 @@ namespace SheriffAmericanLife
             material.color = color;
             segmentRenderer.sharedMaterial = material;
             return segmentRenderer;
+        }
+
+        private void RefreshEmergencyTrafficYield()
+        {
+            if (!inVehicle || vehicle != patrolVehicleController || patrolVehicle == null ||
+                lightbar == null || !lightbar.IsEnabled || Time.time < nextEmergencyYieldScanTime)
+                return;
+
+            nextEmergencyYieldScanTime = Time.time + .6f;
+            int count = Physics.OverlapSphereNonAlloc(patrolVehicle.transform.position, 22f,
+                emergencyYieldBuffer, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Collider hit = emergencyYieldBuffer[i];
+                if (hit == null) continue;
+                CountyTrafficVehicleAgent agent = hit.GetComponentInParent<CountyTrafficVehicleAgent>();
+                if (agent == null || agent.HasActiveTrafficStop) continue;
+                Vector3 rightShoulder = agent.transform.position + agent.transform.right * 3.2f;
+                Vector3 leftShoulder = agent.transform.position - agent.transform.right * 3.2f;
+                if (!agent.RequestEmergencyYield(rightShoulder, 4f))
+                    agent.RequestEmergencyYield(leftShoulder, 4f);
+            }
+            if (count >= emergencyYieldBuffer.Length)
+                Debug.LogWarning("[EMERGENCY] Traffic yield scan reached its collider buffer limit.");
         }
 
         private void RefreshTrafficTarget()
