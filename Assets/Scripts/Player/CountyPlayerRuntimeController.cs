@@ -184,6 +184,9 @@ namespace SheriffAmericanLife
             characterController.radius = .32f;
             characterController.center = new Vector3(0f, .9f, 0f);
             walker = player.AddComponent<ThirdPersonWalker>();
+            if (vehicleGarageLifecycle != null)
+                vehicleGarageLifecycle.Configure(vehiclePrefabReadinessGate, vehicleOwnershipBook,
+                    homeGarageSlot, player.transform);
 
             patrolVehicle = GameObject.CreatePrimitive(PrimitiveType.Cube);
             patrolVehicle.name = "Marion County Sheriff Patrol SUV";
