@@ -62,7 +62,7 @@ namespace SheriffAmericanLife
             GameObject prefab = readinessGate.CandidatePrefab;
             if (prefab == null) return false;
 
-            Vector3 spawnPosition = garageSlot.transform.position + Vector3.up * 0.8f;
+            Vector3 spawnPosition = garageSlot.transform.position + Vector3.up * 0.05f;
             Quaternion spawnRotation = garageSlot.transform.rotation;
             Vector3 clearanceCenter = garageSlot.transform.position + Vector3.up * 1.35f;
             Vector3 halfExtents = new Vector3(2.2f, 1.1f, 4.2f);
@@ -103,6 +103,7 @@ namespace SheriffAmericanLife
             if (usageTracker == null) usageTracker = instance.AddComponent<OwnedVehicleUsageTracker>();
             usageTracker.Configure(ownershipBook, StarterVehicleId);
 
+            instance.SetActive(true);
             spawnedVehicle = instance;
             reason = "Starter vehicle spawned.";
             return true;
