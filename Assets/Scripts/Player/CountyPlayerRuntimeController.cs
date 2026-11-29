@@ -430,6 +430,30 @@ namespace SheriffAmericanLife
                 case "vehicle_service_toggle":
                     if (IsAtVehicleServicePoint()) vehicleServiceOpen = !vehicleServiceOpen;
                     break;
+                case "vehicle_garage_status":
+                    if (!settingsOpen && !inVehicle && dutyState != null && !dutyState.IsOnDuty &&
+                        homeGarageSlot != null && player != null &&
+                        homeGarageSlot.IsInRange(player.transform.position) &&
+                        vehicleGarageLifecycle != null)
+                    {
+                        if (vehicleGarageLifecycle.TrySpawn(out string spawnMessage))
+                            Debug.Log("[GARAGE] " + spawnMessage);
+                        else
+                            Debug.LogWarning("[GARAGE] " + spawnMessage);
+                    }
+                    break;
+                case "vehicle_garage_return":
+                    if (!settingsOpen && !inVehicle && dutyState != null && !dutyState.IsOnDuty &&
+                        homeGarageSlot != null && player != null &&
+                        homeGarageSlot.IsInRange(player.transform.position) &&
+                        vehicleGarageLifecycle != null)
+                    {
+                        if (vehicleGarageLifecycle.TryReturn(out string returnMessage))
+                            Debug.Log("[GARAGE] " + returnMessage);
+                        else
+                            Debug.LogWarning("[GARAGE] " + returnMessage);
+                    }
+                    break;
                 case "vehicle_service_refuel":
                     ServicePlayerVehicle(true);
                     break;
@@ -1040,6 +1064,7 @@ namespace SheriffAmericanLife
                 homeGarageSlot != null && homeGarageSlot.IsInRange(player.transform.position);
             touchControls.SetGarageContext(garageInRange,
                 vehicleGarageLifecycle != null && vehicleGarageLifecycle.CanSpawn,
+                vehicleGarageLifecycle != null && vehicleGarageLifecycle.HasSpawnedVehicle,
                 vehicleGarageLifecycle != null ? vehicleGarageLifecycle.Status : "Garage lifecycle unavailable.");
             bool canRest = homeInteraction.IsInside && !settingsOpen &&
                 dutyState != null && !dutyState.IsOnDuty &&
