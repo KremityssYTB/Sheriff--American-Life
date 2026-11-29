@@ -10,6 +10,8 @@ namespace SheriffAmericanLife
     {
         private GameObject candidatePrefab;
 
+        public GameObject CandidatePrefab => candidatePrefab;
+
         public bool IsReady
         {
             get
