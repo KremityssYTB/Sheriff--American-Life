@@ -2,6 +2,12 @@
 
 This is a planning roadmap, not a claim that planned systems are implemented. Phases 1–10 were completed as source-level work and audits. Phases 11–60 are planned sequential milestones. Each phase should be implemented in small, reviewable commits, with Unity compilation and runtime/device verification reported separately.
 
+## Current execution status (2026-11-29)
+- Completed through Phase 46 in source: personal vehicle garage lifecycle and procedural sedan integration (Phase 44), owned-vehicle usage tracking (Phase 45), and collision-based condition wear (Phase 46).
+- Phases 47–60 remain planned. Source-level completion is not equivalent to Unity compilation or a playable device build.
+- The runtime generates a temporary low-poly starter sedan when no custom prefab is assigned. This is a prototype vehicle, not production vehicle art.
+- Unity Editor compilation, Play Mode, iPhone/iPad testing, iOS export, signing, and installation remain unverified.
+
 ## Data integrity and gameplay foundations
 11. Persist incident reports locally with versioned JSON and stable report numbering.
 12. Persist witness statements and reconcile statement IDs after reload.
