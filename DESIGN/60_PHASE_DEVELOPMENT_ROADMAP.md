@@ -1,10 +1,10 @@
 # SHERIFF: AMERICAN LIFE — 60-Phase Development Roadmap
 
-This is a planning roadmap, not a claim that planned systems are implemented. Phases 1–10 were completed as source-level work and audits. Phases 11–60 are planned sequential milestones. Each phase should be implemented in small, reviewable commits, with Unity compilation and runtime/device verification reported separately.
+This is a planning roadmap, not a claim that every planned system is implemented. Phases 1–49 have committed source-level milestones; Phases 50–60 remain planned. Each phase should be implemented in small, reviewable commits, with Unity compilation and runtime/device verification reported separately.
 
 ## Current execution status (2026-11-29)
-- Completed through Phase 46 in source: personal vehicle garage lifecycle and procedural sedan integration (Phase 44), owned-vehicle usage tracking (Phase 45), and collision-based condition wear (Phase 46).
-- Phases 47–60 remain planned. Source-level completion is not equivalent to Unity compilation or a playable device build.
+- Completed through Phase 49 in source: personal vehicle garage and procedural sedan integration (Phase 44), usage tracking (Phase 45), collision wear (Phase 46), traffic lane-change avoidance (Phase 47), intersection conflict hardening (Phase 48), and emergency traffic yielding (Phase 49).
+- Phases 50–60 remain planned. Source-level completion is not equivalent to Unity compilation or a playable device build.
 - The runtime generates a temporary low-poly starter sedan when no custom prefab is assigned. This is a prototype vehicle, not production vehicle art.
 - Unity Editor compilation, Play Mode, iPhone/iPad testing, iOS export, signing, and installation remain unverified.
 
