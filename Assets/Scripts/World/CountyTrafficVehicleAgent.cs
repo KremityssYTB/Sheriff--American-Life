@@ -56,6 +56,7 @@ namespace SheriffAmericanLife
         private bool emergencyYieldRequested;
         private Vector3 emergencyYieldPosition;
         private float emergencyYieldDuration = 4f;
+        private float emergencyYieldStartedAt;
         private float emergencyYieldStopUntil;
         private Vector3 trafficStopPosition;
         private float evasionUntil;
@@ -148,6 +149,7 @@ namespace SheriffAmericanLife
             }
             emergencyYieldPosition = shoulderPosition;
             emergencyYieldDuration = Mathf.Clamp(holdSeconds, 2f, 10f);
+            emergencyYieldStartedAt = Time.time;
             emergencyYieldStopUntil = 0f;
             emergencyYieldRequested = true;
             body.WakeUp();
@@ -279,6 +281,12 @@ namespace SheriffAmericanLife
 
         private void ProcessEmergencyYield()
         {
+            if (emergencyYieldStopUntil <= 0f && Time.time - emergencyYieldStartedAt > 6f)
+            {
+                emergencyYieldRequested = false;
+                body.WakeUp();
+                return;
+            }
             if (emergencyYieldStopUntil > 0f && Time.time >= emergencyYieldStopUntil)
             {
                 emergencyYieldRequested = false;
