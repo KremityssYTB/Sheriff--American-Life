@@ -3,8 +3,8 @@
 This is a planning roadmap, not a claim that every planned system is implemented. Phases 1–49 have committed source-level milestones; Phases 50–60 remain planned. Each phase should be implemented in small, reviewable commits, with Unity compilation and runtime/device verification reported separately.
 
 ## Current execution status (2026-11-29)
-- Completed through Phase 49 in source: personal vehicle garage and procedural sedan integration (Phase 44), usage tracking (Phase 45), collision wear (Phase 46), traffic lane-change avoidance (Phase 47), intersection conflict hardening (Phase 48), and emergency traffic yielding (Phase 49).
-- Phases 50–60 remain planned. Source-level completion is not equivalent to Unity compilation or a playable device build.
+- Completed through Phase 50 in source: personal vehicle garage and procedural sedan integration (Phases 44–46), traffic lane-change avoidance (Phase 47), intersection conflict hardening (Phase 48), emergency traffic yielding (Phase 49), and a bounded pursuit state machine (Phase 50).
+- Phases 51–60 remain planned. Source-level completion is not equivalent to Unity compilation or a playable device build.
 - The runtime generates a temporary low-poly starter sedan when no custom prefab is assigned. This is a prototype vehicle, not production vehicle art.
 - Unity Editor compilation, Play Mode, iPhone/iPad testing, iOS export, signing, and installation remain unverified.
 
@@ -54,7 +54,7 @@ This is a planning roadmap, not a claim that every planned system is implemented
 47. Add bounded lane-change and obstacle-avoidance planning for traffic agents. [COMPLETED 2026-11-29]
 48. Harden signal phases and four-way-stop conflict arbitration against invalid timing and overlapping right-of-way. [COMPLETED 2026-11-29]
 49. Add bounded emergency-vehicle shoulder yielding and patrol-lightbar control. [COMPLETED 2026-11-29]
-50. Add a pursuit state machine and safe termination conditions.
+50. Add a pursuit state machine and safe termination conditions. [COMPLETED 2026-11-29]
 51. Add vehicle roster validation, prefab fallback rules, and ownership-to-prefab mapping.
 52. Add mobile vehicle camera and control calibration options.
 53. Audit traffic density, physics cost, and mobile performance budgets.
@@ -355,3 +355,12 @@ This is a planning roadmap, not a claim that every planned system is implemented
 - Yield attempts time out after six seconds if a safe shoulder cannot be reached. Existing player-initiated traffic stops take priority and are not overwritten.
 - The feature uses the existing red/blue lightbar; no siren audio or realistic emergency-response right-of-way model is included.
 - Static source checks only; no Unity compile, multi-vehicle pull-over simulation, shoulder obstruction test, or mobile UI test has been performed.
+
+
+## Phase 50 — bounded pursuit state machine (2026-11-29)
+
+- Added a local pursuit lifecycle with Idle, Active, Searching, and Terminated states. Only an on-duty traffic stop involving a fictional Fleeing driver can begin a pursuit.
+- The subject has a six-second initial evasion window, followed by the existing pull-over behavior. The state machine enters Searching beyond 100 m, reacquires within 75 m, and ends the search after 12 seconds without contact.
+- Safe termination occurs when the subject stops, the unit/subject becomes unavailable, duty ends, or the two-minute maximum is reached. The traffic-stop HUD reports state, elapsed time, distance, and the latest message; END / CANCEL STOP clears the subject and pursuit.
+- This is a bounded single-player prototype. It does not include dispatch integration, siren, backup AI, spike strips, roadblocks, or production pursuit driving/navigation.
+- Static source review only. Unity compilation, Play Mode, pursuit physics, HUD layout/touch behavior, and iPhone/iPad tests remain outstanding.
