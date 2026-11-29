@@ -82,16 +82,18 @@ namespace SheriffAmericanLife
                 repairLabel.text = condition >= 100 ? "CONDITION FULL" : "REPAIR +20%  |  25 CC";
         }
 
-        public void SetGarageContext(bool inRange, bool canSpawn, string status)
+        public void SetGarageContext(bool inRange, bool canSpawn, bool hasSpawnedVehicle, string status)
         {
             if (actionButtons.TryGetValue("vehicle_garage_status", out GameObject garageButton))
             {
-                garageButton.SetActive(inRange);
+                garageButton.SetActive(inRange && canSpawn);
                 Button button = garageButton.GetComponent<Button>();
-                if (button != null) button.interactable = false;
+                if (button != null) button.interactable = canSpawn;
             }
             if (actionLabels.TryGetValue("vehicle_garage_status", out TextMeshProUGUI garageLabel))
-                garageLabel.text = canSpawn ? "GARAGE | READY" : "GARAGE | " + (string.IsNullOrWhiteSpace(status) ? "UNAVAILABLE" : status);
+                garageLabel.text = "SPAWN VEHICLE";
+            if (actionButtons.TryGetValue("vehicle_garage_return", out GameObject returnButton))
+                returnButton.SetActive(inRange && hasSpawnedVehicle);
         }
 
         public void SetHomeContext(bool available, bool inside, string homeName)
@@ -345,6 +347,7 @@ namespace SheriffAmericanLife
             AddActionButton("wardrobe", "WARDROBE", new Vector2(.68f,.10f), new Vector2(.82f,.21f));
             AddActionButton("rest", "REST 8 HOURS", new Vector2(.84f,.10f), new Vector2(.975f,.21f));
             AddActionButton("vehicle_garage_status", "GARAGE", new Vector2(.68f,.74f), new Vector2(.82f,.85f));
+            AddActionButton("vehicle_garage_return", "RETURN VEHICLE", new Vector2(.68f,.86f), new Vector2(.82f,.96f));
             AddActionButton("vehicle_service_toggle", "VEHICLE SERVICE", new Vector2(.68f,.36f), new Vector2(.82f,.47f));
             AddActionButton("vehicle_service_refuel", "REFUEL 20%  |  10 CC", new Vector2(.68f,.48f), new Vector2(.82f,.59f));
             AddActionButton("vehicle_service_repair", "REPAIR 20%  |  25 CC", new Vector2(.68f,.60f), new Vector2(.82f,.71f));
