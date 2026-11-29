@@ -1065,6 +1065,8 @@ namespace SheriffAmericanLife
                     homeInteraction.IsInRange(player.transform.position));
             touchControls.SetHomeContext(available, homeInteraction.IsInside, homeInteraction.DisplayName);
             bool garageInRange = !settingsOpen && !inVehicle && player != null &&
+                dutyState != null && !dutyState.IsOnDuty &&
+                (shiftBook == null || shiftBook.ActiveShift == null) &&
                 homeGarageSlot != null && homeGarageSlot.IsInRange(player.transform.position);
             touchControls.SetGarageContext(garageInRange,
                 vehicleGarageLifecycle != null && vehicleGarageLifecycle.CanSpawn,
