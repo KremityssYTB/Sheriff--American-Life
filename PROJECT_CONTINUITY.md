@@ -1,6 +1,6 @@
 # Project Continuity Handoff
 
-Last updated: 2026-11-26 (free Unity Build Automation setup path)
+Last updated: 2026-11-29 (Phase 49 emergency traffic yielding)
 
 This file is the durable handoff for continuing SHERIFF: AMERICAN LIFE across ChatGPT conversations. The GitHub repository on `main` is the source of truth; inspect current file contents and SHAs before every edit.
 
@@ -10,7 +10,7 @@ This file is the durable handoff for continuing SHERIFF: AMERICAN LIFE across Ch
 - Repository: https://github.com/KremityssYTB/Sheriff--American-Life
 - Branch: `main`
 - Engine target: Unity 6.3 (`6000.3.25f1`) + URP 17.3.0
-- Target device: iPhone 16e / A18, iOS 27.2.1 (current device OS)
+- Target platform: compatible iPhone and iPad devices; minimum hardware/iOS requirements are not yet established. User's current test device is iPhone 16e / A18, iOS 27.2.1.
 - Bundle ID: `com.kremityss.sheriffamericanlife`
 - User workflow: iPhone-only; no Mac, PC, or Chromebook available. Do not assume Unity Editor or Xcode can be run locally.
 - Keep changes mobile-conscious and clearly distinguish source checks from Unity compilation, Play Mode, and device tests.
@@ -956,7 +956,7 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - `CountyPlayerRuntimeController.Initialize` configures the lifecycle with the gate, `VehicleOwnershipBook`, and `ResidentialGarageSlot`. The garage HUD displays the lifecycle's availability status.
 - `TrySpawn` requires a valid assigned prefab, player-owned stored starter record, configured home slot, no active spawned instance, and a clear driveway volume. It instantiates only the validated prefab. The ownership registry changes to not-stored only after instantiation succeeds; a failed save cancels and destroys the new instance.
 - `TryReturn` requires the spawned instance to be within the garage slot radius and a successful save of stored=true before destroying it. Scene teardown also destroys the temporary object and attempts to restore stored=true because the spawned object is not serialized.
-- The repository currently has no assigned personal drivable vehicle prefab. Therefore the lifecycle is implemented but correctly unavailable; no false claim of a working personal car or player-control integration is made.
+- At the initial Phase 44 implementation, no personal drivable prefab was assigned. The Phase 44–46 follow-up now creates a temporary low-poly sedan template at runtime and wires personal vehicle entry/controls; this is still unverified in Unity.
 - Static structural checks passed: brace balances are zero with no negative nesting in the prefab gate, garage lifecycle, runtime controller, mobile HUD, and ownership book. Source assertions confirm prefab/ownership guards, non-allocating driveway clearance with player-collider exclusion and conservative buffer-full rejection, registry rollback on failed spawn save, save-before-destroy on return, runtime wiring, and HUD status. This is not a C# compile. No Unity compile, prefab validation, Play Mode spawn/return test, obstruction test, save-failure injection, or iPhone/iPad test has been performed.
 - Current next phase: Phase 45 — connect real vehicle driving distance, fuel consumption, and condition wear to the actual player-controlled vehicle, only after a valid personal vehicle prefab and control path are available.
 
