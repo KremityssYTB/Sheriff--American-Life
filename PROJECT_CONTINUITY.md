@@ -972,3 +972,12 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Static structural checks passed for brace balance across the touched scripts and source assertions for factory, fallback wiring, tracker attachment, odometer/fuel/wear, collision wear, spawn/return controls, active personal-vehicle selection, and off-duty garage guards. This is not a C# compile.
 - No Unity compilation, Play Mode, actual spawn/drive/return test, iOS build, signing, or iPhone/iPad test has been performed. Risks to verify include generated prefab lifecycle, Rigidbody behavior, camera anchor cleanup, overlap-box clearance, and control handoff.
 - Current next phase: Phase 47 — traffic lane-change and obstacle-avoidance planning. For the 5 PM playable target, immediate release blockers are Unity compilation, runtime test, and a verified build/signing route; these cannot be inferred from source checks.
+
+
+## Phase 47 — traffic lane-change avoidance (2026-11-29)
+
+- Updated `Assets/Scripts/World/CountyTrafficVehicleAgent.cs` with forward sphere-cast obstruction detection, fixed-size left/right clearance overlap checks, and a bounded 2.7 m lateral route offset.
+- Avoidance runs only when not managed by a four-way-stop controller and not approaching a configured traffic-signal stop line. It prefers a stable side based on instance ID, holds the selected offset for 1.5 seconds to reduce oscillation, and falls back to existing following/braking if both sides are blocked or the clearance buffer is saturated.
+- This is a first-pass greybox maneuver. It does not model legal passing, lane graph topology, turn-lane selection, or guarantee collision-free behavior in dense traffic.
+- Static structural checks pending final pass. No Unity compile, Play Mode, traffic simulation, intersection regression, or mobile performance test has been performed.
+- Current next phase: Phase 48 — traffic signal phase controller and intersection conflict checks. Before claiming a playable build, still require Unity compilation, Play Mode, iOS export, signing, and device verification.
