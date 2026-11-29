@@ -30,9 +30,16 @@ namespace SheriffAmericanLife
         public bool IsOccupied => occupyingVehicleId != 0;
         public bool IsPedestrianConflictActive => pedestrianConflict;
 
+        private void OnValidate()
+        {
+            simultaneousArrivalTolerance = Mathf.Clamp(simultaneousArrivalTolerance, 0f, 1f);
+            arbitrationDelay = Mathf.Clamp(arbitrationDelay, 0f, 2f);
+        }
+
         public void RegisterStoppedVehicle(int vehicleId, CountyIntersectionRules.Approach approach, CountyIntersectionRules.Movement movement, float stoppedAt, bool emergencyVehicle = false)
         {
-            if (vehicleId == 0 || vehicleId == occupyingVehicleId) return;
+            if (vehicleId == 0 || vehicleId == occupyingVehicleId ||
+                float.IsNaN(stoppedAt) || float.IsInfinity(stoppedAt)) return;
             Arrival existing;
             if (waiting.TryGetValue(vehicleId, out existing))
             {
