@@ -53,6 +53,10 @@ namespace SheriffAmericanLife
         private float avoidanceHoldUntil;
         private bool trafficStopRequested;
         private bool pulledOver;
+        private bool emergencyYieldRequested;
+        private Vector3 emergencyYieldPosition;
+        private float emergencyYieldDuration = 4f;
+        private float emergencyYieldStopUntil;
         private Vector3 trafficStopPosition;
         private float evasionUntil;
         private TrafficStopDriverBehavior driverBehavior;
@@ -124,9 +128,37 @@ namespace SheriffAmericanLife
             return true;
         }
 
+        public bool RequestEmergencyYield(Vector3 shoulderPosition, float holdSeconds = 4f)
+        {
+            if (body == null) body = GetComponent<Rigidbody>();
+            if (body == null || trafficStopRequested || emergencyYieldRequested) return false;
+            shoulderPosition.y = transform.position.y;
+            Vector3 clearanceCenter = shoulderPosition + Vector3.up * .8f;
+            int count = Physics.OverlapBoxNonAlloc(clearanceCenter, new Vector3(1.1f,.7f,2.1f),
+                LaneClearanceHits, transform.rotation, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            if (count >= LaneClearanceHits.Length) return false;
+            for (int i = 0; i < count; i++)
+            {
+                Collider hit = LaneClearanceHits[i];
+                if (hit == null || hit.isTrigger || hit.attachedRigidbody == body ||
+                    hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
+                if (hit.bounds.max.y < transform.position.y + .2f) continue;
+                return false;
+            }
+            emergencyYieldPosition = shoulderPosition;
+            emergencyYieldDuration = Mathf.Clamp(holdSeconds, 2f, 10f);
+            emergencyYieldStopUntil = 0f;
+            emergencyYieldRequested = true;
+            body.WakeUp();
+            return true;
+        }
+
         public void ResumeTraffic()
         {
             trafficStopRequested = false;
+            emergencyYieldRequested = false;
+            emergencyYieldStopUntil = 0f;
             pulledOver = false;
             evasionUntil = 0f;
             if (driverBehavior != null) driverBehavior.ResetStop();
@@ -139,6 +171,11 @@ namespace SheriffAmericanLife
             if (trafficStopRequested)
             {
                 ProcessTrafficStop();
+                return;
+            }
+            if (emergencyYieldRequested)
+            {
+                ProcessEmergencyYield();
                 return;
             }
             if (route == null || route.Length == 0) return;
@@ -238,6 +275,48 @@ namespace SheriffAmericanLife
 
             Vector3 lateral = Vector3.Project(body.velocity, transform.right);
             body.AddForce(-lateral * 1.8f, ForceMode.Acceleration);
+        }
+
+        private void ProcessEmergencyYield()
+        {
+            if (emergencyYieldStopUntil > 0f && Time.time >= emergencyYieldStopUntil)
+            {
+                emergencyYieldRequested = false;
+                emergencyYieldStopUntil = 0f;
+                body.WakeUp();
+                return;
+            }
+
+            Vector3 offset = emergencyYieldPosition - transform.position;
+            offset.y = 0f;
+            float distance = offset.magnitude;
+            float currentSpeed = Vector3.Dot(body.velocity, transform.forward);
+            if (distance > .35f)
+            {
+                Quaternion desired = Quaternion.LookRotation(offset.normalized, Vector3.up);
+                body.MoveRotation(Quaternion.RotateTowards(body.rotation, desired,
+                    steeringRate * Time.fixedDeltaTime));
+            }
+
+            float desiredSpeed = distance > 1.4f
+                ? Mathf.Min(4f, Mathf.Sqrt(2f * braking * Mathf.Max(0f, distance - 1.4f)))
+                : 0f;
+            float speedError = desiredSpeed - currentSpeed;
+            if (speedError >= 0f)
+                body.AddForce(transform.forward * Mathf.Min(acceleration, speedError * 2f), ForceMode.Acceleration);
+            else
+                body.AddForce(-transform.forward * Mathf.Min(braking, -speedError * 2f), ForceMode.Acceleration);
+
+            Vector3 lateral = Vector3.Project(body.velocity, transform.right);
+            body.AddForce(-lateral * 2.2f, ForceMode.Acceleration);
+            if (distance <= 1.4f && Mathf.Abs(currentSpeed) <= .35f)
+            {
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.Sleep();
+                if (emergencyYieldStopUntil <= 0f)
+                    emergencyYieldStopUntil = Time.time + emergencyYieldDuration;
+            }
         }
 
         private void ProcessTrafficStop()
