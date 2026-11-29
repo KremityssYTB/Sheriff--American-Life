@@ -49,6 +49,7 @@ namespace SheriffAmericanLife
         private VehicleOwnershipBook vehicleOwnershipBook;
         private VehiclePrefabReadinessGate vehiclePrefabReadinessGate;
         private VehicleGarageLifecycle vehicleGarageLifecycle;
+        private PursuitStateMachine pursuitState;
         private ResidentialGarageSlot homeGarageSlot;
         private PatrolShiftBook shiftBook;
         private DeputyEquipmentBook equipmentBook;
@@ -105,6 +106,9 @@ namespace SheriffAmericanLife
             if (vehicleGarageLifecycle == null)
                 vehicleGarageLifecycle = worldRoot.gameObject.AddComponent<VehicleGarageLifecycle>();
             vehicleGarageLifecycle.Configure(vehiclePrefabReadinessGate, vehicleOwnershipBook, homeGarageSlot);
+            pursuitState = worldRoot.GetComponent<PursuitStateMachine>();
+            if (pursuitState == null)
+                pursuitState = worldRoot.gameObject.AddComponent<PursuitStateMachine>();
             careerBook = worldRoot.GetComponent<DeputyCareerBook>();
             if (careerBook == null)
                 careerBook = worldRoot.gameObject.AddComponent<DeputyCareerBook>();
@@ -304,6 +308,14 @@ namespace SheriffAmericanLife
                     ? (activeTrafficStop.IsPulledOver ? "TRAFFIC STOP" : "VEHICLE PULLING OVER")
                     : "TRAFFIC CONTACT";
                 string trafficDetails = string.Empty;
+                if (pursuitState != null && pursuitState.Status != PursuitStatus.Idle)
+                {
+                    trafficDetails = "PURSUIT: " + pursuitState.Status.ToString().ToUpperInvariant() +
+                        " | ELAPSED: " + pursuitState.ElapsedSeconds.ToString("0") + "s" +
+                        (pursuitState.SubjectDistance >= 0f
+                            ? " | DISTANCE: " + pursuitState.SubjectDistance.ToString("0") + "m"
+                            : string.Empty) + "\n" + pursuitState.LatestMessage;
+                }
                 System.Collections.Generic.List<string> trafficActions = new System.Collections.Generic.List<string>();
                 if (activeTrafficStop == null)
                 {
@@ -896,6 +908,9 @@ namespace SheriffAmericanLife
             activeTrafficStop = nearbyTrafficVehicle;
             activeDriverProfile = activeTrafficStop.GetComponent<TrafficStopDriverProfile>();
             activeDriverBehavior = activeTrafficStop.GetComponent<TrafficStopDriverBehavior>();
+            if (activeDriverBehavior != null && activeDriverBehavior.Disposition == TrafficDriverDisposition.Fleeing &&
+                pursuitState != null && pursuitState.Begin(activeTrafficStop, patrolVehicle.transform, dutyState))
+                Debug.LogWarning("PURSUIT ACTIVE: fleeing driver initiated a bounded pursuit.");
             if (activeDriverProfile != null) activeDriverProfile.ResetChecks();
             trafficStopDecisionRecorded = false;
             nearbyTrafficVehicle = null;
@@ -983,6 +998,7 @@ namespace SheriffAmericanLife
 
         private void EndTrafficStop()
         {
+            if (pursuitState != null) pursuitState.Reset();
             if (activeTrafficStop != null) activeTrafficStop.ResumeTraffic();
             activeTrafficStop = null;
             activeDriverProfile = null;
