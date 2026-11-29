@@ -948,3 +948,14 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Roadmap Phase 44 is now the safe spawn/return lifecycle, dependent on a validated drivable prefab and player-control integration.
 - Static structural checks passed: brace balances are zero with no negative nesting in `VehiclePrefabReadinessGate`, `CountyWorldBootstrap`, `CountyPlayerRuntimeController`, and `MobileTouchControls`; the root Rigidbody/controller/Collider requirements, serialized prefab handoff, garage-range UI, and disabled-until-ready status are present. The 60-phase roadmap contains all 50 planned entries from 11–60. This is not a Unity compile. No Unity compilation, prefab validation in the Unity Editor, runtime UI test, or iPhone/iPad test has been performed.
 - Current next phase: Phase 44 — implement spawn/return and player-control integration only after a valid drivable prefab is available; if none exists, keep the spawn path safely unavailable and improve the prefab validation/build preflight.
+
+
+## Phase 44 — guarded personal vehicle spawn/return lifecycle (2026-11-29)
+
+- Added `Assets/Scripts/Systems/VehicleGarageLifecycle.cs` and exposed the validated candidate prefab from `VehiclePrefabReadinessGate`.
+- `CountyPlayerRuntimeController.Initialize` configures the lifecycle with the gate, `VehicleOwnershipBook`, and `ResidentialGarageSlot`. The garage HUD displays the lifecycle's availability status.
+- `TrySpawn` requires a valid assigned prefab, player-owned stored starter record, configured home slot, no active spawned instance, and a clear driveway volume. It instantiates only the validated prefab. The ownership registry changes to not-stored only after instantiation succeeds; a failed save cancels and destroys the new instance.
+- `TryReturn` requires the spawned instance to be within the garage slot radius and a successful save of stored=true before destroying it. Scene teardown also destroys the temporary object and attempts to restore stored=true because the spawned object is not serialized.
+- The repository currently has no assigned personal drivable vehicle prefab. Therefore the lifecycle is implemented but correctly unavailable; no false claim of a working personal car or player-control integration is made.
+- Static structural checks pending. No Unity compile, prefab validation, Play Mode spawn/return test, obstruction test, save-failure injection, or iPhone/iPad test has been performed.
+- Current next phase: Phase 45 — connect real vehicle driving distance, fuel consumption, and condition wear to the actual player-controlled vehicle, only after a valid personal vehicle prefab and control path are available.
