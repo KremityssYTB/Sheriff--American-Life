@@ -12,6 +12,7 @@ namespace SheriffAmericanLife
         [SerializeField] private Renderer blueRenderer;
         [SerializeField, Min(0.5f)] private float flashCyclesPerSecond = 2.5f;
         private bool lightbarEnabled;
+        public bool IsEnabled => lightbarEnabled;
 
         public void Configure(Renderer red, Renderer blue, float frequency = 2.5f)
         {
