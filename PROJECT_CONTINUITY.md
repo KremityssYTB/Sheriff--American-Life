@@ -1000,3 +1000,14 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - CountyTrafficVehicleAgent now supports RequestEmergencyYield and a separate pull-over state. It validates shoulder clearance with a fixed-size overlap buffer, steers to the shoulder, stops, holds for four seconds, and resumes traffic. If it cannot reach the shoulder within six seconds, it cancels the attempt. Existing officer traffic stops are not overridden.
 - This does not include siren audio, dispatch-based emergency priority, or real traffic law simulation. Static source checks pending. No Unity compile, runtime traffic simulation, shoulder obstruction test, or iPhone/iPad UI test has been performed.
 - Current next phase: Phase 50 — pursuit state machine and safe termination conditions.
+
+
+## Phase 50 — bounded pursuit state machine (2026-11-29)
+
+- Added `Assets/Scripts/Systems/PursuitStateMachine.cs` with Idle, Active, Searching, and Terminated states. A pursuit begins only when an on-duty deputy initiates a traffic stop on a driver whose fictional disposition is Fleeing.
+- The fleeing driver's initial straight-line evasion window is now six seconds before the existing pull-over steering/braking behavior takes over. This is a short greybox behavior, not a realistic chase-driving AI.
+- The state machine tracks patrol-to-subject distance and elapsed time. It enters Searching after visual contact exceeds 100 m, returns to Active inside 75 m, and terminates after 12 seconds without reacquiring the subject. It also terminates if the subject pulls over, either actor becomes unavailable, duty ends, or the two-minute safety cap is reached.
+- The existing traffic-stop panel displays pursuit state, elapsed time, distance, and the latest state message. The existing END / CANCEL STOP action releases the subject and resets the pursuit state.
+- Pursuit state is runtime-only and single-player. No dispatch pursuit call, siren, spike strips, roadblocks, backup AI, multiplayer, or production pursuit navigation is implemented.
+- Static source checks: replacement anchors verified; braces balanced in the new pursuit class and changed scripts; begin conditions, state transitions, timeout guards, HUD status, and reset wiring inspected. This is not a Unity compile. No Unity compilation, Play Mode pursuit simulation, physics test, iPhone/iPad test, or build/sign/install verification has been performed.
+- Current next phase: Phase 51 — vehicle roster validation, prefab fallback rules, and ownership-to-prefab mapping.
