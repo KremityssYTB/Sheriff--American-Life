@@ -14,7 +14,7 @@ namespace SheriffAmericanLife
         public TrafficDriverDisposition Disposition => disposition;
         public string LatestResponse => latestResponse;
         public bool OfficerSpoke => officerSpoke;
-        public float InitialEvasionSeconds => disposition == TrafficDriverDisposition.Fleeing ? 1.8f : 0f;
+        public float InitialEvasionSeconds => disposition == TrafficDriverDisposition.Fleeing ? 6f : 0f;
 
         public void Configure(TrafficDriverDisposition value)
         {
