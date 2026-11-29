@@ -551,3 +551,12 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - Agents choose a clear lateral offset on straight approaches, hold it briefly to reduce oscillation, and preserve existing following/braking behavior when no safe offset is available.
 - Avoidance is suppressed near configured traffic-signal stop lines and while controlled by a four-way-stop intersection controller. Fixed-size physics buffers avoid per-tick allocations.
 - This remains prototype lane-offset behavior; it is not full lane graph navigation or a complete collision-free traffic simulation. Unity runtime verification is still outstanding.
+
+
+## Phase 48 — traffic signal and intersection conflict hardening (2026-11-29)
+
+- Signal green/amber/all-red timings now have validated minimums, and the controller exposes all-red state and remaining phase time.
+- CanProceed explicitly rejects amber and all-red states; only the active axis green phase may proceed.
+- Four-way-stop arbitration now rejects invalid arrival timestamps and clamps arbitration timing. Invalid timestamps conservatively yield.
+- Existing occupancy, pedestrian conflict, right-side priority, earlier-arrival priority, and oncoming left-turn checks remain in place.
+- Source review only; runtime intersection behavior remains unverified.
