@@ -991,3 +991,12 @@ The Unity iOS workflow's latest run stopped at its explicit preflight: missing `
 - Existing four-way-stop arbitration retains exclusive occupancy, pedestrian conflict blocking, earlier-arrival priority, right-side priority for simultaneous arrivals, and oncoming left-turn conflict checks.
 - Static source checks pending. No Unity compile, Play Mode intersection simulation, signal cycle test, multi-vehicle conflict test, pedestrian crossing test, or iPhone/iPad test has been performed.
 - Current next phase: Phase 49 — emergency-vehicle pull-over behavior for civilian traffic.
+
+
+## Phase 49 — emergency vehicle traffic yielding (2026-11-29)
+
+- Added IsEnabled to CountyEmergencyLightbar and a mobile EMERGENCY LIGHTS action visible only while on duty in the patrol SUV. Toggling it enables/disables the existing red/blue lightbar.
+- CountyPlayerRuntimeController scans nearby traffic within 22 m every 0.6 s while the patrol lightbar is active. Each civilian traffic agent is asked to yield to a clear shoulder on the right, then left as fallback.
+- CountyTrafficVehicleAgent now supports RequestEmergencyYield and a separate pull-over state. It validates shoulder clearance with a fixed-size overlap buffer, steers to the shoulder, stops, holds for four seconds, and resumes traffic. If it cannot reach the shoulder within six seconds, it cancels the attempt. Existing officer traffic stops are not overridden.
+- This does not include siren audio, dispatch-based emergency priority, or real traffic law simulation. Static source checks pending. No Unity compile, runtime traffic simulation, shoulder obstruction test, or iPhone/iPad UI test has been performed.
+- Current next phase: Phase 50 — pursuit state machine and safe termination conditions.
