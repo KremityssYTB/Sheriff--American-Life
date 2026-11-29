@@ -86,12 +86,13 @@ namespace SheriffAmericanLife
         {
             if (actionButtons.TryGetValue("vehicle_garage_status", out GameObject garageButton))
             {
-                garageButton.SetActive(inRange && canSpawn);
+                garageButton.SetActive(inRange);
                 Button button = garageButton.GetComponent<Button>();
                 if (button != null) button.interactable = canSpawn;
             }
             if (actionLabels.TryGetValue("vehicle_garage_status", out TextMeshProUGUI garageLabel))
-                garageLabel.text = "SPAWN VEHICLE";
+                garageLabel.text = canSpawn ? "SPAWN VEHICLE" :
+                    "GARAGE | " + (string.IsNullOrWhiteSpace(status) ? "UNAVAILABLE" : status);
             if (actionButtons.TryGetValue("vehicle_garage_return", out GameObject returnButton))
                 returnButton.SetActive(inRange && hasSpawnedVehicle);
         }
