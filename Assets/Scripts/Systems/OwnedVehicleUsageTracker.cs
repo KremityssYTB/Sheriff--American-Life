@@ -72,6 +72,12 @@ namespace SheriffAmericanLife
                 ownershipBook.RecordDrivingUsage(vehicleId, 0f, 0, conditionLoss);
         }
 
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (collision != null)
+                RecordImpact(collision.relativeVelocity.magnitude);
+        }
+
         private void OnDisable()
         {
             FlushUsage();
