@@ -51,7 +51,7 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 44. Add a safe civilian vehicle spawn/return lifecycle after a validated drivable prefab and player-control integration exist.
 45. Connect vehicle driving distance, fuel use, and condition loss to the actual civilian vehicle controller.
 46. Add vehicle collision response and recovery behavior with obstruction regression cases.
-47. Add lane-change and obstacle-avoidance planning for traffic agents.
+47. Add bounded lane-change and obstacle-avoidance planning for traffic agents. [COMPLETED 2026-11-29]
 48. Add a traffic signal phase controller and intersection conflict checks.
 49. Add emergency vehicle pull-over behavior for civilian traffic.
 50. Add a pursuit state machine and safe termination conditions.
@@ -328,3 +328,12 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - The garage HUD now reports the lifecycle's current unavailable/ready status. The action remains non-interactive until a real prefab is assigned and validated.
 - No personal drivable prefab is assigned in the current repository. Therefore actual spawn/return cannot yet be exercised in-game; Phase 44 provides a fail-closed lifecycle, not a completed player-driving experience.
 - Static structural checks only. No Unity compilation, prefab validation, spawn/return Play Mode test, obstruction test, save-failure injection, or iPhone/iPad test has been performed.
+
+
+## Phase 47 — bounded traffic lane-change avoidance (2026-11-29)
+
+- Added a forward sphere-cast obstruction probe to waypoint-driven civilian traffic.
+- On straight approaches away from configured traffic-signal stop lines and four-way-stop controllers, an approaching obstruction triggers a clearance check for left/right lateral paths.
+- The agent selects a clear side using a stable per-instance preference and holds the offset briefly to reduce oscillation. If both paths are blocked or the overlap buffer fills, it does not attempt a lane change and retains existing following/braking behavior.
+- The behavior uses fixed-size non-allocating physics buffers. It is a greybox lane-offset maneuver, not full lane topology, legal passing logic, or a guarantee against every multi-agent collision.
+- Static structural checks only; no Unity compile, Play Mode traffic simulation, dense-traffic test, intersection regression, or mobile performance test has been performed.
