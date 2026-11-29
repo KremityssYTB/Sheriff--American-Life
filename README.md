@@ -524,3 +524,13 @@ The project is following a 60-phase roadmap. Phases 1–10 are recorded as compl
 - No suitable personal vehicle prefab is currently assigned in the repository. The existing `VehicleModelCatalog.visualPrefab` entries are for traffic visuals and are not automatically accepted as drivable vehicles.
 - This phase deliberately does not instantiate the placeholder sedan or convert a traffic silhouette into a fake owned vehicle. Safe spawn/return and player-control integration remain Phase 44.
 - Static structural checks only; no Unity compilation, prefab asset validation in the Unity Editor, runtime UI test, or iPhone/iPad test has been performed.
+
+
+## Phase 44 — guarded personal vehicle garage lifecycle (2026-11-29)
+
+- Added `VehicleGarageLifecycle`, configured from the validated prefab readiness gate, ownership registry, and starter-home garage slot.
+- Spawn is fail-closed: it requires a validated assigned prefab, player ownership, stored state, a configured slot, no existing spawned instance, and an unobstructed driveway volume. It never creates a vehicle from the metadata-only placeholder or traffic visual catalog.
+- Return requires the spawned instance to be within the home garage slot range and a successful profile-backed stored-state update before the instance is destroyed. Failed registry writes cancel the transition.
+- Scene teardown destroys any temporary spawned instance and attempts to restore the registry stored state. The garage HUD now displays lifecycle availability/status.
+- No valid personal vehicle prefab is assigned in the repository, so the runtime correctly remains unavailable and actual spawn/return has not been tested.
+- Static source inspection only; no Unity compile, Play Mode, prefab validation, obstruction/save-failure test, or iPhone/iPad test has been performed.
