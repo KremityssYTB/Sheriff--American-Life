@@ -311,3 +311,14 @@ This is a planning roadmap, not a claim that planned systems are implemented. Ph
 - MDT vehicle registry now displays fuel, condition, and odometer. Save integrity audit validates percentage ranges and rejects negative, NaN, or infinite odometer values.
 - These APIs are not connected to a drivable civilian vehicle. No fuel consumption, damage, breakdown, repair shop, fuel station, maintenance cost, or driving penalty is implemented.
 - Static source checks passed for brace balance and status/audit/MDT references. No Unity compilation, persistence test, usage bounds test, save-failure injection, or iPhone/iPad test has been performed.
+
+
+## Phase 44 — guarded personal vehicle spawn/return lifecycle (2026-11-29)
+
+- Added `VehicleGarageLifecycle` and connected it to the runtime world root. It uses the readiness gate, player-owned starter vehicle record, and authored home garage slot.
+- Spawn requires a validated prefab, a stored player-owned starter record, a valid garage slot, no already-spawned instance, and a clear driveway clearance volume. It instantiates only the assigned prefab; it never substitutes the traffic catalog mesh or metadata-only placeholder.
+- The registry is marked not stored only after successful instantiation. If the registry save fails, the instance is destroyed and spawn is cancelled. Return requires the spawned instance to be within the garage slot range and a successful stored-state save before destruction.
+- Scene teardown destroys the temporary instance and attempts to restore the stored state, preventing an in-memory-only spawned vehicle from leaving the profile marked as permanently out.
+- The garage HUD now reports the lifecycle's current unavailable/ready status. The action remains non-interactive until a real prefab is assigned and validated.
+- No personal drivable prefab is assigned in the current repository. Therefore actual spawn/return cannot yet be exercised in-game; Phase 44 provides a fail-closed lifecycle, not a completed player-driving experience.
+- Static structural checks only. No Unity compilation, prefab validation, spawn/return Play Mode test, obstruction test, save-failure injection, or iPhone/iPad test has been performed.
