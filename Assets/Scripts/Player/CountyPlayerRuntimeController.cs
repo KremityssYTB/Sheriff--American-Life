@@ -10,6 +10,9 @@ namespace SheriffAmericanLife
     {
         private ThirdPersonWalker walker;
         private PatrolVehicleController vehicle;
+        private PatrolVehicleController patrolVehicleController;
+        private Transform personalVehicleThird;
+        private Transform personalVehicleFirst;
         private CountyEmergencyLightbar lightbar;
         private CountyTrafficVehicleAgent nearbyTrafficVehicle;
         private CountyTrafficVehicleAgent activeTrafficStop;
@@ -196,6 +199,7 @@ namespace SheriffAmericanLife
             patrolVehicle.GetComponent<Renderer>().material.color = new Color(.08f,.1f,.14f);
             patrolVehicle.AddComponent<PatrolSuvVisuals>().Build();
             vehicle = patrolVehicle.AddComponent<PatrolVehicleController>();
+            patrolVehicleController = vehicle;
             vehicle.SetControlsEnabled(false);
 
             Renderer redLight = CreateLightbarSegment("Red Emergency Light", new Vector3(-.42f,1.13f,-.12f),
@@ -842,7 +846,7 @@ namespace SheriffAmericanLife
                 reportBook.AddReport("Jail intake", booking.personName, "Prisoner transport",
                     "Transport completed at Marion County jail intake. Booking " + booking.bookingId + " received.",
                     "Fictional gameplay custody transfer recorded at the Ocala greybox jail intake.", null, booking.caseId);
-            vehicle.StopImmediately();
+            if (patrolVehicleController != null) patrolVehicleController.StopImmediately();
             Debug.Log("Prisoner transport completed: " + booking.bookingId);
         }
 
@@ -1198,7 +1202,23 @@ namespace SheriffAmericanLife
         {
             if (!inVehicle)
             {
-                if (Vector3.Distance(player.transform.position, patrolVehicle.transform.position) > 5f) return;
+                GameObject selectedRoot = patrolVehicle;
+                GameObject personalVehicle = vehicleGarageLifecycle != null
+                    ? vehicleGarageLifecycle.SpawnedVehicle : null;
+                float patrolDistance = patrolVehicle != null
+                    ? Vector3.Distance(player.transform.position, patrolVehicle.transform.position)
+                    : float.MaxValue;
+                float personalDistance = personalVehicle != null
+                    ? Vector3.Distance(player.transform.position, personalVehicle.transform.position)
+                    : float.MaxValue;
+                if (personalDistance <= 5f && personalDistance < patrolDistance)
+                    selectedRoot = personalVehicle;
+                if (selectedRoot == null || Vector3.Distance(player.transform.position, selectedRoot.transform.position) > 5f)
+                    return;
+
+                PatrolVehicleController selectedController = selectedRoot.GetComponent<PatrolVehicleController>();
+                if (selectedController == null) return;
+                vehicle = selectedController;
                 inVehicle = true;
                 if (touchControls != null) touchControls.SetVehicleMode(true);
                 ClearTouchState();
@@ -1206,26 +1226,44 @@ namespace SheriffAmericanLife
                 walker.SetMovementEnabled(false);
                 player.GetComponent<Renderer>().enabled = false;
                 vehicle.SetControlsEnabled(true);
-                cameraModes.Configure(Camera.main, vehicleThird, vehicleFirst);
-                SeatEscortedPrisoner();
+
+                if (selectedRoot == patrolVehicle)
+                {
+                    cameraModes.Configure(Camera.main, vehicleThird, vehicleFirst);
+                    SeatEscortedPrisoner();
+                }
+                else
+                {
+                    personalVehicleThird = MakeAnchor(selectedRoot.transform, "Personal Vehicle Third Person Camera",
+                        new Vector3(0f,2.7f,-5.2f));
+                    personalVehicleFirst = MakeAnchor(selectedRoot.transform, "Personal Vehicle First Person Camera",
+                        new Vector3(0f,1.55f,.35f));
+                    cameraModes.Configure(Camera.main, personalVehicleThird, personalVehicleFirst);
+                }
             }
             else
             {
                 // Do not eject the player into a wall, another vehicle, or an occupied space.
-                // If every candidate is blocked, remain seated and let the player reposition.
                 if (!TryFindSafeExitPosition(out Vector3 exitPosition)) return;
 
+                Transform exitVehicleTransform = vehicle.transform;
+                bool leavingPatrolVehicle = exitVehicleTransform == patrolVehicle.transform;
                 vehicle.StopImmediately();
                 vehicle.SetControlsEnabled(false);
                 inVehicle = false;
                 if (touchControls != null) touchControls.SetVehicleMode(false);
                 ClearTouchState();
-                player.transform.SetPositionAndRotation(exitPosition, patrolVehicle.transform.rotation);
+                player.transform.SetPositionAndRotation(exitPosition, exitVehicleTransform.rotation);
                 player.GetComponent<Renderer>().enabled = true;
                 characterController.enabled = true;
                 walker.SetMovementEnabled(true);
                 cameraModes.Configure(Camera.main, footThird, footFirst);
-                UnseatEscortedPrisoner();
+                if (leavingPatrolVehicle) UnseatEscortedPrisoner();
+                vehicle = patrolVehicleController;
+                if (personalVehicleThird != null) Destroy(personalVehicleThird.gameObject);
+                if (personalVehicleFirst != null) Destroy(personalVehicleFirst.gameObject);
+                personalVehicleThird = null;
+                personalVehicleFirst = null;
                 moveInput = Vector2.zero;
                 throttle = 0f; steering = 0f;
             }
@@ -1234,9 +1272,9 @@ namespace SheriffAmericanLife
         private bool TryFindSafeExitPosition(out Vector3 safePosition)
         {
             safePosition = Vector3.zero;
-            if (patrolVehicle == null) return false;
+            if (vehicle == null) return false;
 
-            Transform vehicleTransform = patrolVehicle.transform;
+            Transform vehicleTransform = vehicle.transform;
             Vector3[] directions =
             {
                 -vehicleTransform.right,
