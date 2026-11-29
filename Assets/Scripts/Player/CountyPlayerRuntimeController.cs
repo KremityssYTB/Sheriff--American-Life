@@ -305,7 +305,9 @@ namespace SheriffAmericanLife
                 bool trafficVisible = inVehicle && (activeTrafficStop != null ||
                     (nearbyTrafficVehicle != null && dutyState != null && dutyState.IsOnDuty));
                 string trafficHeader = activeTrafficStop != null
-                    ? (activeTrafficStop.IsPulledOver ? "TRAFFIC STOP" : "VEHICLE PULLING OVER")
+                    ? (pursuitState != null && pursuitState.IsInProgress
+                        ? "PURSUIT ACTIVE"
+                        : activeTrafficStop.IsPulledOver ? "TRAFFIC STOP" : "VEHICLE PULLING OVER")
                     : "TRAFFIC CONTACT";
                 string trafficDetails = string.Empty;
                 if (pursuitState != null && pursuitState.Status != PursuitStatus.Idle)
