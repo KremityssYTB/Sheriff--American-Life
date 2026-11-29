@@ -49,6 +49,8 @@ namespace SheriffAmericanLife
         [SerializeField] private float laneChangeLookAhead = 5.5f;
         private bool stopRegistered;
         private bool hasStopReservation;
+        private float activeAvoidanceOffset;
+        private float avoidanceHoldUntil;
         private bool trafficStopRequested;
         private bool pulledOver;
         private Vector3 trafficStopPosition;
@@ -310,7 +312,15 @@ namespace SheriffAmericanLife
                 nearestDistance = Mathf.Min(nearestDistance, AvoidanceHits[i].distance);
             }
             if (float.IsPositiveInfinity(nearestDistance) || nearestDistance > avoidanceProbeDistance)
+            {
+                if (Time.time < avoidanceHoldUntil && Mathf.Abs(activeAvoidanceOffset) > .1f)
+                {
+                    offset = activeAvoidanceOffset;
+                    return true;
+                }
+                activeAvoidanceOffset = 0f;
                 return false;
+            }
 
             float rightOffset = laneChangeOffset;
             float leftOffset = -laneChangeOffset;
@@ -322,6 +332,8 @@ namespace SheriffAmericanLife
             offset = rightClear && leftClear
                 ? (preferRight ? rightOffset : leftOffset)
                 : (rightClear ? rightOffset : leftOffset);
+            activeAvoidanceOffset = offset;
+            avoidanceHoldUntil = Time.time + 1.5f;
             return true;
         }
 
