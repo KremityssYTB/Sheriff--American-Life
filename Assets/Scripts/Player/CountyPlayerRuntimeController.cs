@@ -43,6 +43,7 @@ namespace SheriffAmericanLife
         private DeputyCareerBook careerBook;
         private VehicleOwnershipBook vehicleOwnershipBook;
         private VehiclePrefabReadinessGate vehiclePrefabReadinessGate;
+        private VehicleGarageLifecycle vehicleGarageLifecycle;
         private ResidentialGarageSlot homeGarageSlot;
         private PatrolShiftBook shiftBook;
         private DeputyEquipmentBook equipmentBook;
@@ -95,6 +96,10 @@ namespace SheriffAmericanLife
             if (vehicleOwnershipBook != null && homeGarageSlot != null)
                 vehicleOwnershipBook.AssignGarageSlot("PLAYER_STARTER_SEDAN",
                     homeGarageSlot.GarageId, homeGarageSlot.SlotId);
+            vehicleGarageLifecycle = worldRoot.GetComponent<VehicleGarageLifecycle>();
+            if (vehicleGarageLifecycle == null)
+                vehicleGarageLifecycle = worldRoot.gameObject.AddComponent<VehicleGarageLifecycle>();
+            vehicleGarageLifecycle.Configure(vehiclePrefabReadinessGate, vehicleOwnershipBook, homeGarageSlot);
             careerBook = worldRoot.GetComponent<DeputyCareerBook>();
             if (careerBook == null)
                 careerBook = worldRoot.gameObject.AddComponent<DeputyCareerBook>();
@@ -1031,7 +1036,8 @@ namespace SheriffAmericanLife
             bool garageInRange = !settingsOpen && !inVehicle && player != null &&
                 homeGarageSlot != null && homeGarageSlot.IsInRange(player.transform.position);
             touchControls.SetGarageContext(garageInRange,
-                vehiclePrefabReadinessGate != null && vehiclePrefabReadinessGate.IsReady);
+                vehicleGarageLifecycle != null && vehicleGarageLifecycle.CanSpawn,
+                vehicleGarageLifecycle != null ? vehicleGarageLifecycle.Status : "Garage lifecycle unavailable.");
             bool canRest = homeInteraction.IsInside && !settingsOpen &&
                 dutyState != null && !dutyState.IsOnDuty &&
                 (shiftBook == null || shiftBook.ActiveShift == null);
